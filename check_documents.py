@@ -30,7 +30,7 @@ def links(path):
 
 def main():
     manifest=load('content-map.yaml')
-    require(manifest['map_version']=='2.0.0','old preservation contract is still active')
+    require(manifest['map_version']=='3.0.0','old preservation contract is still active')
     title=manifest['title']
     main_path=ROOT/'../two_realm_ontology_revised_manuscript.md'
     current=main_path.read_text(encoding='utf-8')
@@ -39,17 +39,23 @@ def main():
     require(manifest['bridge_kinds']==['ontology','computation','metaphysics'],'wrong bridge core')
     meta=load('m2.meta.yaml');example=load('m1.example.yaml');core=Core(meta)
     require(meta['title']==title,'meta-artefact and manuscript titles differ')
-    require(meta['x-grammar']==(ROOT/'m2-language.ebnf').read_text(encoding='utf-8'),'grammar mirror differs')
+    require(meta['x-grammar']==(ROOT/'m2-language.abnf').read_text(encoding='ascii'),'ABNF mirror differs')
     require(meta['x-witness']==example,'M1 differs from the M2 witness')
     require(set(meta['$defs']['node']['properties']['x-bridges']['properties'])==set(manifest['bridge_kinds']),'schema bridge vocabulary differs')
     core.validate(meta);core.validate(example)
-    require(core.source((ROOT/'m1.example.symbolic').read_text(encoding='utf-8'))==example,'symbolic/YAML M1 fixture differs')
+    ascii_example=load('m1.ascii.yaml');core.validate(ascii_example)
+    require(core.normalized(ascii_example)==core.normalized(example),'ASCII/Unicode notation fixtures differ')
     for name in manifest['active_documents']:
         path=ROOT/name;require(path.is_file(),'active document absent '+name);links(path)
         text=path.read_text(encoding='utf-8')
         require(text.count('```')%2==0,'unbalanced fences in '+name)
         require(not re.search(r'\\(?:\[|\]|\(|\)|Omega|Gamma|frac|mathrm|mathcal|begin|end|forall|vdash)',text),'LaTeX remains in '+name)
     for name in manifest['active_core']:require((ROOT/name).is_file(),'core file absent '+name)
+    for name in manifest['semantic_resources']:load(name)
+    prior=manifest['prior_core'];prior_note=note(prior['source_manuscript']['notes_ref'],prior['revision'])
+    require(sha(prior_note)==prior['source_manuscript']['sha256_utf8'],'prior core manuscript differs')
+    for old,new in prior['retired_files'].items():
+        require(git('show',prior['revision']+':'+old)==(ROOT/new).read_bytes(),'retired source changed '+new)
     history=manifest['historical_partition'];revision=history['revision']
     manuscript=history['source_manuscript']
     previous=note(manuscript['notes_ref'],manuscript['annotated_commit'])
@@ -87,7 +93,8 @@ def main():
     protected=manifest['retained_supplementary_artifact_sha256']
     require(protected==oldmap['protected_artifact_sha256'] and len(protected)==12,'supplementary inventory differs')
     for name,digest in protected.items():require(sha((ROOT/name).read_bytes())==digest,'supplementary file changed '+name)
-    print('Active title, M2/M1 core, three M1 ports, self/conformance checks and document links pass.')
+    print('Active title, M2/M1 2.0 core, ABNF, ASCII aliases, three M1 ports and document links pass.')
+    print('Prior 1.0 core manuscript and two retired grammar/source files remain exactly recoverable.')
     print('Historical preservation: 192 source units, 22 original fenced blocks, 7 unchanged references recovered.')
     print('All 12 supplementary specification/grammar/fixture/checker files remain byte-identical.')
     print('Previous prose/map retained at their declared Git revision; not represented as unchanged active prose.')

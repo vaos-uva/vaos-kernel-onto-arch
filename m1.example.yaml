@@ -1,10 +1,10 @@
-# M1: a declarative concept; bridge targets are illustrative declared ports.
+# Declarative M1; YAML representation, AJSON load target.
 $schema: https://json-schema.org/draft/2020-12/schema
-$id: urn:two-layer:m1:Pair:1.0.0
+$id: urn:two-layer:m1:Pair:2.0.0
 title: Pair
 x-name: Pair
 x-layer: M1
-x-meta: urn:two-layer:m2:1.0.0
+x-meta: urn:two-layer:m2:2.0.0
 type: object
 properties:
   left:
@@ -34,3 +34,4 @@ x-bridges:
     target: urn:example:metaphysics:PairRole
     relation: interpreted_under
     status: declared
+x-notation: M₁ Pair ⊨ M2

@@ -1,5 +1,6 @@
-map_version: 2.0.0
-status: Goal corrected; prior prose partition retained in history, not claimed verbatim in active documents.
+map_version: 3.0.0
+status: 'Stack 2.0.0: active RFC 5234 ABNF and YAML-to-AJSON; semantic graph stages declared, not executed; prior
+  work retained.'
 title: Two-layer Ontology Architecture for Staged Specification
 goal: Self-defined, self-validated M2 meta-model; agnostic closed consistent declarative M1 artefacts satisfying
   M2.
@@ -21,12 +22,16 @@ active_documents:
 - self-definition.md
 - implementation.md
 - README.md
+- standards-stack.md
 active_core:
 - m2.meta.yaml
 - m1.example.yaml
-- m1.example.symbolic
-- m2-language.ebnf
+- m1.ascii.yaml
+- m2-language.abnf
+- abnf_core.py
 - check_m2.py
+- check_semantic_profile.py
+- check_documents.py
 historical_partition:
   revision: cb3a868068c2560d691f637e99cf0b347d86ffe4
   content_map_path: content-map.yaml
@@ -73,3 +78,26 @@ retained_supplementary_artifact_sha256:
   vector.symbolic.tral: a40a3981c45f75f0b96b05ed454e29cfcab086cb5e7cb2c5a3ec8b0be72b9118
 audit_scope: Current core alignment plus exact historical/source retention; no claim of unchanged active prose or
   a natural-language semantic-equivalence proof.
+semantic_resources:
+- semantic-context.yaml
+- semantic-shapes.yaml
+- semantic-ontology.yaml
+- semantic-envelope.schema.yaml
+- semantic-view.yaml
+representation:
+  serialization: YAML 1.2.2 restricted block profile
+  load_target: AJSON
+  printable_json_body: false
+  grammar: RFC 5234 ABNF; x-notation scalar
+  lexical: IEEE Std 1003.1-2024 POSIX ERE; ASCII, C locale
+  semantic_execution: not_executed
+prior_core:
+  revision: 1eec3ca922685ffa740a48ce6a9e39105d121ff3
+  version: 1.0.0
+  source_manuscript:
+    notes_ref: source-manuscript
+    sha256_utf8: 20e218f6e398fbd930d2ff1d5c946fa07362670085a7544baef2576097f02537
+  retired_files:
+    m2-language.ebnf: retired/m2-language.ebnf
+    m1.example.symbolic: retired/m1.example.symbolic
+  evolution: Breaking 2.0.0; no automatic compatibility or migration claim.

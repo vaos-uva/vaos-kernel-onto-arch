@@ -1,0 +1,130 @@
+# Candidate SHACL graph as YAML/AJSON JSON-LD. SHACL execution: not_executed.
+'@context':
+  '@version': 1.1
+  '@protected': true
+  tl:
+    '@id': 'urn:two-layer:vocab:'
+    '@prefix': true
+  rdf:
+    '@id': http://www.w3.org/1999/02/22-rdf-syntax-ns#
+    '@prefix': true
+  rdfs:
+    '@id': http://www.w3.org/2000/01/rdf-schema#
+    '@prefix': true
+  owl:
+    '@id': http://www.w3.org/2002/07/owl#
+    '@prefix': true
+  sh:
+    '@id': http://www.w3.org/ns/shacl#
+    '@prefix': true
+  xsd:
+    '@id': http://www.w3.org/2001/XMLSchema#
+    '@prefix': true
+  prov:
+    '@id': http://www.w3.org/ns/prov#
+    '@prefix': true
+  name: tl:name
+  layer: tl:layer
+  notation: tl:notation
+  meta:
+    '@id': tl:conformsTo
+    '@type': '@id'
+  payload:
+    '@id': tl:payload
+    '@type': '@json'
+  bridges:
+    '@id': tl:bridge
+    '@container': '@set'
+  kind: tl:kind
+  source: tl:sourceTerm
+  target:
+    '@id': tl:target
+    '@type': '@id'
+  relation: tl:relation
+  status: tl:status
+  wasDerivedFrom:
+    '@id': prov:wasDerivedFrom
+    '@type': '@id'
+    '@container': '@set'
+'@graph':
+- '@id': tl:ArtefactShape
+  '@type': sh:NodeShape
+  sh:targetClass:
+  - '@id': tl:Artefact
+  - '@id': tl:MetaModel
+  sh:property:
+  - sh:path:
+      '@id': tl:name
+    sh:minCount: 1
+    sh:maxCount: 1
+    sh:datatype:
+      '@id': xsd:string
+  - sh:path:
+      '@id': tl:layer
+    sh:minCount: 1
+    sh:maxCount: 1
+    sh:datatype:
+      '@id': xsd:string
+    sh:in:
+      '@list':
+      - M1
+      - M2
+  - sh:path:
+      '@id': tl:notation
+    sh:minCount: 1
+    sh:maxCount: 1
+    sh:datatype:
+      '@id': xsd:string
+  - sh:path:
+      '@id': tl:conformsTo
+    sh:minCount: 1
+    sh:maxCount: 1
+    sh:nodeKind:
+      '@id': sh:IRI
+  - sh:path:
+      '@id': tl:payload
+    sh:minCount: 1
+    sh:maxCount: 1
+    sh:nodeKind:
+      '@id': sh:Literal
+- '@id': tl:BridgeShape
+  '@type': sh:NodeShape
+  sh:targetClass:
+    '@id': tl:Bridge
+  sh:property:
+  - sh:path:
+      '@id': tl:kind
+    sh:minCount: 1
+    sh:maxCount: 1
+    sh:datatype:
+      '@id': xsd:string
+    sh:in:
+      '@list':
+      - ontology
+      - computation
+      - metaphysics
+  - sh:path:
+      '@id': tl:sourceTerm
+    sh:minCount: 1
+    sh:maxCount: 1
+    sh:datatype:
+      '@id': xsd:string
+  - sh:path:
+      '@id': tl:target
+    sh:minCount: 1
+    sh:maxCount: 1
+    sh:nodeKind:
+      '@id': sh:IRI
+  - sh:path:
+      '@id': tl:relation
+    sh:minCount: 1
+    sh:maxCount: 1
+    sh:datatype:
+      '@id': xsd:string
+  - sh:path:
+      '@id': tl:status
+    sh:minCount: 1
+    sh:maxCount: 1
+    sh:datatype:
+      '@id': xsd:string
+    sh:hasValue: declared

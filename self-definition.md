@@ -1,42 +1,43 @@
 # M₂ — self-definition and self-validation
 
-## D1 · What the meta-artefact contains
+## D1 · Declared content
 
-[m2.meta.yaml](m2.meta.yaml) is both the M₂ definition and the subject of its self-validation.
+[m2.meta.yaml](m2.meta.yaml) is both the meta-model definition and the subject of its self-check. It is block YAML loaded to AJSON, not a printable JSON body.
 
-| M₂ component | Field |
+| Component | Field |
 |---|---|
-| Own identity and modelling level | $id, x-name, x-layer=M2 |
-| Own meta-model | x-meta=$id |
-| Constraint dialect (not another ontology level) | $schema=JSON Schema Draft 2020-12 |
-| Symbolic grammar | x-grammar; exact mirror in m2-language.ebnf |
-| Closed constructor vocabulary | $defs/node/properties; unknown keywords forbidden |
-| Bridge-record definition | $defs/bridge; three allowed x-bridges keys |
-| Validation program | x-validation; finite declared rule selection |
-| Constructive consistency data | x-witness on the root and named concepts |
+| Identity and level | `$id`, `x-name`, `x-layer: M2` |
+| Own meta-model | `x-meta` equals `$id` |
+| Constraint dialect | `$schema`: JSON Schema Draft 2020-12 |
+| Own symbolic declaration | `x-notation`: `M₂ M2 ≔ self` |
+| Notation grammar | `x-grammar`: RFC 5234 ABNF; readable mirror [m2-language.abnf](m2-language.abnf) |
+| Closed constructor vocabulary | `$defs/node/properties` |
+| Port definition | `$defs/bridge`; only three `x-bridges` keys |
+| Validation policy | `x-validation`: supported finite rule selection |
+| Encoding/serialization/semantic stack | `x-stack`: pinned resources, versions and execution status |
+| Constructive consistency data | Root/named-concept `x-witness` |
 
-The BNF-form productions execute in the Lark EBNF dialect. The symbolic body is JSON; block YAML is another serialization of its data tree, not a claim that the JSON grammar parses arbitrary YAML.
+The M₁ declaration is a YAML field such as `x-notation: M₁ Pair ⊨ M2`; its other fields are ordinary YAML mappings. There is no symbolic prefix followed by an embedded printable body. The ABNF defines this scalar language, while the YAML specification defines serialization.
 
-Schematic surface form:
+ASCII aliases are available at the typed notation field. YAML Unicode escapes also permit ASCII-only serialization without changing loaded strings. These mechanisms are distinguished and tested; no global replacement touches application values.
 
-```text
-M₂ M2 ≔ {…}
-M₁ Pair ⊨ M2 ≔ {…}
-```
-
-The parser checks header names/levels against the body. JSON strings permit standard escapes and Unicode scalar values; identifiers use the declared ASCII token. Raw YAML is restricted to JSON-compatible values; duplicate keys, aliases/tags/merges and native nonfinite numbers fail.
-
-## D2 · The actual self-check
+## D2 · Explicit bootstrap
 
 ```text
 Γ₀ ⊢ V(M₂,M₂) = pass
 Γ₀ ⊢ V(M₁,M₂) = pass
 ```
 
-Γ₀ is the explicit bootstrap: UTF-8/JSON/YAML codecs, a grammar parser, a Draft 2020-12 evaluator, and the finite closure/witness rule interpreter. Rule names have the meanings in [formal-kernel.md](formal-kernel.md); they are implemented by [check_m2.py](check_m2.py), not arbitrary executable strings. Γ₀ is not a third ontology level.
+Γ₀ consists of UTF-8 decoding, the restricted YAML→AJSON loader, a recognizer for the used RFC 5234 ABNF subset, a POSIX ERE processor for the selected lexical profile, the Draft 2020-12 evaluator and the finite closure/guard/witness rule interpreter. It is not M₃.
 
-M₂ declares the syntax and validation contract; the bootstrap executes it. The declared constructor vocabulary and rule list must match the supported bootstrap; unsupported extensions fail. The prototype is self-describing and self-conformant relative to Γ₀. It is not self-hosted and does not prove Γ₀ sound.
+[check_m2.py](check_m2.py) implements the rule meanings in [formal-kernel.md](formal-kernel.md). Rules and constraints are declarations, not embedded host-code strings. The declared vocabulary, rule list and stack must match bootstrap support. Unknown extensions are not silently accepted.
 
-## D3 · Consistency witness
+Exact decimals use a host-number adapter preserving the standard meaning of JSON Schema `integer` across validator/reference dispatch. The two admitted schema regex patterns lie in a tested ECMA-262/Python intersection; POSIX ERE remains a separate identifier check. These implementation limits are part of Γ₀, not hidden standard-equivalence assumptions.
 
-The M₂ root witness is exactly the supplied M₁ example; the M₁ root witness is a small admitted pair value. Named M₂ helper concepts have their own witnesses. Acceptance checks these values, rather than trusting a “self_validated” or “consistent” label. This establishes the bounded non-emptiness criterion, not external ontological/metaphysical truth.
+The prototype is self-describing and self-conformant relative to Γ₀. It is not self-hosted and does not prove Γ₀ correct. JSON-LD, RDF, SHACL, OWL and SPARQL processors are **not** in the executed bootstrap. Their declared resources do not become executed checks merely because M₂ lists them.
+
+## D3 · Constructive witness and semantic boundary
+
+The M₂ root witness is exactly [m1.example.yaml](m1.example.yaml); the M₁ root witness is an admitted pair value. Both named M₂ helper concepts also have witnesses. Acceptance checks values rather than trusting a `self_validated` or `consistent` label.
+
+The semantic-envelope schema is another admitted M₁ concept with its own witness. Its structural envelope check is not SHACL validation. Ontology, computation and metaphysics remain optional declared M₁ ports; no external interpretation is certified by self-validation.

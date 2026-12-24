@@ -1,0 +1,17 @@
+; RFC 5234 ABNF; numeric terminals denote UTF-8 octets.
+; Scope: symbolic scalar values inside YAML, not the complete YAML grammar.
+notation = meta-decl / artefact-decl
+meta-decl = layer2 gap name gap defines gap self
+artefact-decl = layer1 gap name gap satisfies gap name
+layer1 = %x4D.31 / %x4D.E2.82.81
+layer2 = %x4D.32 / %x4D.E2.82.82
+defines = %x3A.3D / %xE2.89.94
+satisfies = %x7C.3D / %xE2.8A.A8
+self = %x73.65.6C.66
+name = initial *continuation
+initial = ALPHA / %x5F
+continuation = initial / DIGIT
+gap = 1*SP
+ALPHA = %x41-5A / %x61-7A
+DIGIT = %x30-39
+SP = %x20

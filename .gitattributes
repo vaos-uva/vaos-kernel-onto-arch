@@ -1,0 +1,2 @@
+# RFC 5234 readable grammar uses CRLF on checkout; Git stores normalized text.
+m2-language.abnf text eol=crlf

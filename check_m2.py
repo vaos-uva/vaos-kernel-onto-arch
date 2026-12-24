@@ -1,43 +1,61 @@
 #!/usr/bin/env python3
-"""M2/M1 conformance, local closure, guarded references and finite witnesses.
+"""M2/M1 2.0: block YAML -> exact AJSON; RFC 5234 scalar notation.
 
-No runtime, remote resolution, theorem prover, registry, or embedded host code.
-The declared rule names are interpreted by this explicit bootstrap checker.
+Explicit bootstrap: restricted YAML loader, ABNF profile recognizer, POSIX ERE
+lexical checks and JSON Schema Draft 2020-12. No RDF/SHACL/OWL engine or runtime.
 """
 from pathlib import Path
+from decimal import Decimal
 import copy
-import json
-import math
+import os
 import re
+import subprocess
 import sys
 import yaml
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, validators
 from jsonschema.exceptions import SchemaError
-from lark import Lark
-from lark.exceptions import LarkError
+from abnf_core import ABNF, ABNFError
 
 ROOT=Path(__file__).resolve().parent
 DIALECT='https://json-schema.org/draft/2020-12/schema'
-RULES=['draft2020-12','meta-conformance','local-references','guarded-recursion','explicit-object-fields','declared-required-fields','witnessed-concepts','local-bridge-sources']
+META_ID='urn:two-layer:m2:2.0.0'
+RULES=['draft2020-12','meta-conformance','local-references','guarded-recursion','explicit-object-fields','declared-required-fields','witnessed-concepts','local-bridge-sources','abnf-notation','posix-lexical-profile','yaml-ajson-profile']
+STACK={
+ 'profile_version':'2.0.0',
+ 'encoding':{'primary':'UTF-8','safe_sublanguage':'ASCII','normalization':'typed-notation-only'},
+ 'lexical':{'standard':'IEEE Std 1003.1-2024','dialect':'POSIX ERE','locale':'C','scope':'ASCII identifiers; whole value'},
+ 'grammar':{'standard':'RFC 5234','resource':'m2-language.abnf','scope':'x-notation scalar; numeric UTF-8 octets'},
+ 'serialization':{'language':'YAML 1.2.2 restricted profile','target':'AJSON','style':'block; empty flow collections only','numbers':'exact finite decimal'},
+ 'schemas':{'dialect':'JSON Schema Draft 2020-12','entry_point':'m2.meta.yaml'},
+ 'semantic':{'mapping':'JSON-LD 1.1','context':'semantic-context.yaml','constraints':'SHACL 2017','shapes':'semantic-shapes.yaml','definitions':'RDF 1.1 / OWL 2','ontology':'semantic-ontology.yaml','provenance':'PROV-O','query':'SPARQL 1.1','execution':'not_executed'}
+}
 POINTER=re.compile(r'#(?:/\$defs/[A-Za-z_][A-Za-z0-9_]*)?\Z')
-NAME=re.compile(r'[A-Za-z_][A-Za-z0-9_]*\Z')
-ROOT_ONLY={'$schema','$id','$defs','x-name','x-layer','x-meta','x-bridges','x-validation','x-grammar'}
+SCHEMA_PATTERNS={r'^[A-Za-z_][A-Za-z0-9_]*$',r'^#(?:/\$defs/[A-Za-z_][A-Za-z0-9_]*)?$'}
+ROOT_ONLY={'$schema','$id','$defs','x-name','x-layer','x-meta','x-bridges','x-validation','x-grammar','x-notation','x-stack'}
 KEYWORDS=set(('$schema $id $ref $defs title description type properties additionalProperties required items '
               'minItems maxItems minLength maxLength minimum maximum pattern uniqueItems enum const allOf anyOf '
-              'x-name x-layer x-meta x-witness x-bridges x-grammar x-validation').split())
+              'x-name x-layer x-meta x-witness x-bridges x-grammar x-validation x-notation x-stack').split())
 
 class M2Error(ValueError): pass
 
 def require(value,message):
-    if not value: raise M2Error(message)
+    if not value:raise M2Error(message)
 
-class Loader(yaml.SafeLoader): pass
+def is_integer(checker,value):
+    return type(value) is int or (isinstance(value,Decimal) and value.is_finite() and value==value.to_integral_value())
+# Register this host-number adapter for the standard dialect too: jsonschema's
+# evolve/$ref paths otherwise select the stock class and lose Decimal integers.
+# This changes the host representation, not JSON Schema's integer semantics.
+Validator=validators.extend(Draft202012Validator,type_checker=Draft202012Validator.TYPE_CHECKER.redefine('integer',is_integer),version='draft2020-12-ajson')
+
+class Loader(yaml.SafeLoader):pass
 Loader.yaml_implicit_resolvers={}
 for tag,pattern,initial in [
  ('bool',r'^(?:true|false)$','tf'),('null',r'^null$','n'),
  ('int',r'^-?(?:0|[1-9][0-9]*)$','-0123456789'),
  ('float',r'^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+(?:[eE][+-]?[0-9]+)?|[eE][+-]?[0-9]+)$','-0123456789')]:
     Loader.add_implicit_resolver('tag:yaml.org,2002:'+tag,re.compile(pattern),list(initial))
+Loader.add_constructor('tag:yaml.org,2002:float',lambda loader,node:Decimal(loader.construct_scalar(node)))
 
 def pairs(values):
     result={}
@@ -50,32 +68,56 @@ def mapping(loader,node,deep=False):
     return pairs((loader.construct_object(k,deep=deep),loader.construct_object(v,deep=deep)) for k,v in node.value)
 Loader.add_constructor('tag:yaml.org,2002:map',mapping)
 
-def json_tree(value):
+def ajson_tree(value):
     if isinstance(value,dict):
         for key,item in value.items():
-            require(isinstance(key,str),'non-string key');json_tree(key);json_tree(item)
+            require(isinstance(key,str),'non-string key');ajson_tree(key);ajson_tree(item)
     elif isinstance(value,list):
-        for item in value: json_tree(item)
+        for item in value:ajson_tree(item)
     elif isinstance(value,str):
         require(not any(0xd800<=ord(c)<=0xdfff for c in value),'non-scalar Unicode character')
-    elif isinstance(value,float): require(math.isfinite(value),'nonfinite number')
-    else: require(value is None or type(value) in (bool,int),'non-JSON value')
+    elif isinstance(value,Decimal):require(value.is_finite(),'nonfinite number')
+    else:require(value is None or type(value) in (bool,int),'value outside exact AJSON profile')
     return value
 
-def parse(text,kind='yaml'):
+def parse(text):
+    """Load one restricted YAML document, never a separate printable JSON body.
+
+    Plain .nan/.inf/on/dates remain strings under this resolver, not native
+    floats/bools/dates. Explicit tags and graph aliasing are rejected. Empty
+    YAML collections {} and [] remain available; nonempty flow syntax is not.
+    """
     try:
-        if kind=='json':
-            def bad(token): raise M2Error('non-JSON number '+token)
-            value=json.loads(text,object_pairs_hook=pairs,parse_constant=bad)
-        else:
-            require(not any(isinstance(t,(yaml.tokens.AliasToken,yaml.tokens.AnchorToken,yaml.tokens.TagToken)) for t in yaml.scan(text)),'YAML alias, anchor or tag')
-            value=yaml.load(text,Loader=Loader)
-        return json_tree(value)
-    except (yaml.YAMLError,json.JSONDecodeError) as exc: raise M2Error(str(exc)) from exc
+        tokens=list(yaml.scan(text))
+        for i,t in enumerate(tokens):
+            require(not isinstance(t,(yaml.tokens.AliasToken,yaml.tokens.AnchorToken,yaml.tokens.TagToken)),'YAML alias, anchor or tag')
+            if isinstance(t,(yaml.tokens.FlowMappingStartToken,yaml.tokens.FlowSequenceStartToken)):
+                end=yaml.tokens.FlowMappingEndToken if isinstance(t,yaml.tokens.FlowMappingStartToken) else yaml.tokens.FlowSequenceEndToken
+                require(i+1<len(tokens) and isinstance(tokens[i+1],end),'nonempty flow collection; use block YAML, not a printable JSON body')
+        return ajson_tree(yaml.load(text,Loader=Loader))
+    except (yaml.YAMLError,UnicodeError,ValueError) as exc:
+        if isinstance(exc,M2Error):raise
+        raise M2Error(str(exc)) from exc
 
-def load(name): return parse((ROOT/name).read_text(encoding='utf-8'),'json' if name.endswith('.json') else 'yaml')
+def load(name):
+    require(name.endswith(('.yaml','.yml')),'only YAML artefact serialization is active')
+    try:return parse((ROOT/name).read_text(encoding='utf-8',errors='strict'))
+    except UnicodeError as exc:raise M2Error('invalid UTF-8') from exc
 
-def esc(key): return key.replace('~','~0').replace('/','~1')
+class Dumper(yaml.SafeDumper):
+    def ignore_aliases(self,data):return True
+Dumper.add_representer(Decimal,lambda dumper,value:dumper.represent_scalar('tag:yaml.org,2002:float',str(value)))
+Dumper.add_representer(str,lambda dumper,value:dumper.represent_scalar('tag:yaml.org,2002:str',value,style='|' if '\n' in value else None))
+def dump(doc,ascii_only=False):
+    return yaml.dump(doc,Dumper=Dumper,allow_unicode=not ascii_only,sort_keys=False,default_flow_style=False,width=110)
+
+def posix_name(value):
+    require(isinstance(value,str) and value.isascii() and all(0x20<=ord(c)<0x7f for c in value),'identifier is outside printable ASCII lexical profile')
+    result=subprocess.run(['grep','-E','-x','--','[A-Za-z_][A-Za-z0-9_]*'],input=value+'\n',text=True,capture_output=True,env={**os.environ,'LC_ALL':'C'},timeout=5)
+    require(result.returncode in (0,1),'POSIX ERE processor failed')
+    require(result.returncode==0,'invalid POSIX identifier '+value)
+
+def esc(key):return key.replace('~','~0').replace('/','~1')
 
 def schemas(doc,path='#'):
     require(isinstance(doc,dict),'schema node is not an object at '+path)
@@ -84,17 +126,17 @@ def schemas(doc,path='#'):
         if key in doc:
             require(isinstance(doc[key],dict),'invalid schema map at '+path)
             for name,child in doc[key].items():
-                if key=='$defs': require(NAME.fullmatch(name),'invalid concept name '+name)
+                if key=='$defs':posix_name(name)
                 yield from schemas(child,path+'/'+key+'/'+esc(name))
     for key in ('items','additionalProperties'):
-        if isinstance(doc.get(key),dict): yield from schemas(doc[key],path+'/'+key)
+        if isinstance(doc.get(key),dict):yield from schemas(doc[key],path+'/'+key)
     for key in ('allOf','anyOf'):
         if key in doc:
             require(isinstance(doc[key],list),'invalid schema alternatives')
-            for index,child in enumerate(doc[key]): yield from schemas(child,path+'/'+key+'/'+str(index))
+            for index,child in enumerate(doc[key]):yield from schemas(child,path+'/'+key+'/'+str(index))
 
 def inspect(doc):
-    json_tree(doc)
+    ajson_tree(doc)
     nodes=dict(schemas(doc));graph={p:[] for p in nodes}
     def resolve(ref):
         require(isinstance(ref,str) and POINTER.fullmatch(ref),'nonlocal or unsupported reference '+str(ref))
@@ -102,21 +144,22 @@ def inspect(doc):
         return ref
     for path,node in nodes.items():
         require(set(node)<=KEYWORDS,'undeclared schema constructor at '+path)
-        if path!='#': require(not ROOT_ONLY.intersection(node),'root-only declaration inside '+path)
-        if '$ref' in node: graph[path].append(resolve(node['$ref']))
+        if path!='#':require(not ROOT_ONLY.intersection(node),'root-only declaration inside '+path)
+        if 'pattern' in node:require(isinstance(node['pattern'],str) and node['pattern'] in SCHEMA_PATTERNS,'pattern outside tested ECMA-262/Python intersection')
+        if '$ref' in node:graph[path].append(resolve(node['$ref']))
         for key in ('allOf','anyOf'):
             graph[path].extend(path+'/'+key+'/'+str(i) for i in range(len(node.get(key,[]))))
         if 'additionalProperties' in node:
             ap=node['additionalProperties']
             require(ap is False or isinstance(ap,dict),'untyped open object fields at '+path)
-    # Non-consuming edges preserve the instance being checked. Properties/items
-    # consume a finite child value and therefore do not form edges in this graph.
+    # Non-consuming edges preserve the instance. Properties/items consume a
+    # finite child value and do not form edges in this guardedness graph.
     grey=set();black=set()
     def visit(path):
         require(path not in grey,'unguarded schema recursion at '+path)
         if path in black:return
         grey.add(path)
-        for target in graph[path]: visit(target)
+        for target in graph[path]:visit(target)
         grey.remove(path);black.add(path)
     for path in nodes:visit(path)
     def fields(path):
@@ -139,8 +182,8 @@ def inspect(doc):
     return nodes
 
 def check_schema(doc):
-    try: Draft202012Validator.check_schema(doc)
-    except SchemaError as exc: raise M2Error('invalid Draft 2020-12 schema: '+exc.message[:180]) from exc
+    try:Validator.check_schema(doc)
+    except SchemaError as exc:raise M2Error('invalid Draft 2020-12 schema: '+exc.message[:180]) from exc
 
 def accepts(validator,value,label):
     error=next(validator.iter_errors(value),None)
@@ -149,22 +192,35 @@ def accepts(validator,value,label):
 class Core:
     def __init__(self,meta):
         inspect(meta);check_schema(meta)
-        require(meta.get('x-layer')=='M2' and meta.get('x-meta')==meta.get('$id'),'M2 does not name itself as its meta-model')
+        require(meta.get('x-layer')=='M2' and meta.get('x-meta')==meta.get('$id')==META_ID,'M2 identity/version mismatch')
         require(meta.get('$schema')==DIALECT,'wrong schema dialect')
         require(meta.get('x-validation')==RULES,'unsupported or incomplete validation policy')
+        require(meta.get('x-stack')==STACK,'unsupported standards profile')
         vocabulary=meta.get('$defs',{}).get('node',{}).get('properties',{})
         require(set(vocabulary)==KEYWORDS,'declared constructor vocabulary differs from the bootstrap')
         require(isinstance(meta.get('x-grammar'),str),'M2 lacks its grammar')
-        try:self.parser=Lark(meta['x-grammar'],parser='lalr',start='start',propagate_positions=True)
-        except LarkError as exc:raise M2Error('invalid M2 grammar') from exc
+        try:self.parser=ABNF(meta['x-grammar'])
+        except ABNFError as exc:raise M2Error('invalid/unsupported ABNF profile') from exc
+        require('notation' in self.parser.rules,'ABNF notation entry rule absent')
         self.meta=meta
+    def notation(self,doc):
+        text=doc.get('x-notation')
+        require(isinstance(text,str) and self.parser.accepts('notation',text),'invalid ABNF notation')
+        tokens=text.replace('M₂','M2').replace('M₁','M1').replace('≔',':=').replace('⊨','|=').split(' ')
+        tokens=[t for t in tokens if t]
+        posix_name(doc['x-name'])
+        if doc['x-layer']=='M2':expected=['M2',doc['x-name'],':=','self']
+        else:expected=['M1',doc['x-name'],'|=',self.meta['x-name']]
+        require(tokens==expected,'notation name/layer/meta-model differs')
+        return ' '.join(tokens)
     def validate(self,doc):
         nodes=inspect(doc);check_schema(doc)
-        accepts(Draft202012Validator(self.meta),doc,'M2 conformance failed')
+        accepts(Validator(self.meta),doc,'M2 conformance failed')
         require(doc['x-meta']==self.meta['$id'],'wrong meta-model')
-        if doc['x-layer']=='M2':require(doc==self.meta,'M2 identity differs from the supplied meta-artefact')
+        if doc['x-layer']=='M2':require(self.normalized(doc)==self.normalized(self.meta),'M2 identity differs from supplied meta-artefact')
         else:require(doc['$id']!=self.meta['$id'],'M1/M2 identity collision')
-        validator=Draft202012Validator(doc)
+        self.notation(doc)
+        validator=Validator(doc)
         concepts=['#']+['#/$defs/'+name for name in doc.get('$defs',{})]
         for path in concepts:
             node=nodes[path]
@@ -172,25 +228,18 @@ class Core:
             accepts(validator.evolve(schema=node),node['x-witness'],'concept witness failed at '+path)
         return len(concepts)
     def source(self,text):
-        try: tree=self.parser.parse(text).children[0]
-        except LarkError as exc:raise M2Error('invalid symbolic declaration') from exc
-        body=tree.children[-1]
-        doc=parse(text[body.meta.start_pos:body.meta.end_pos],'json')
-        name=str(tree.children[0])
-        require(name==doc.get('x-name'),'symbolic name does not match the artefact')
-        if tree.data=='meta':require(doc.get('x-layer')=='M2','M2 header/layer mismatch')
-        else:
-            require(doc.get('x-layer')=='M1','M1 header/layer mismatch')
-            require(str(tree.children[1])==self.meta['x-name'],'symbolic meta-model name mismatch')
-        self.validate(doc)
-        return doc
+        doc=parse(text);self.validate(doc);return doc
+    def normalized(self,doc):
+        # Alias rewriting is confined to the typed root notation; strings in
+        # concepts, witnesses, mappings and human descriptions are unchanged.
+        result=copy.deepcopy(doc);result['x-notation']=self.notation(doc);return result
 
 def tests(core,meta,example):
     count=0
     def rejected(fn,label):
         nonlocal count
         try:fn()
-        except M2Error:count+=1;return
+        except (M2Error,ABNFError):count+=1;return
         raise M2Error('negative test accepted: '+label)
     def mutation(label,change):
         doc=copy.deepcopy(example);change(doc)
@@ -206,60 +255,83 @@ def tests(core,meta,example):
     mutation('unclosed alternative',lambda d:(d.pop('additionalProperties'),d.update(anyOf=[{}, {'additionalProperties':False}])))
     mutation('untyped fields',lambda d:d.update(additionalProperties=True))
     mutation('undeclared required field',lambda d:d['required'].append('missing'))
-    mutation('fourth bridge in core',lambda d:d['x-bridges'].update(empirical=d['x-bridges']['ontology']))
+    mutation('fourth bridge',lambda d:d['x-bridges'].update(empirical=d['x-bridges']['ontology']))
     mutation('missing bridge target',lambda d:d['x-bridges']['ontology'].pop('target'))
     mutation('unresolved bridge source',lambda d:d['x-bridges']['ontology'].update(source='#/$defs/Missing'))
     mutation('unsupported certification',lambda d:d['x-bridges']['ontology'].update(status='proved'))
     mutation('nested identity',lambda d:d['properties']['left'].update({'$id':'urn:hidden'}))
     mutation('empty enum',lambda d:d['properties']['left'].update(enum=[]))
+    mutation('unqualified regex',lambda d:d['properties']['left'].update(pattern='(?P<host>x)'))
     mutation('inconsistent named concept',lambda d:d.update({'$defs':{'Bad':{'type':'string','x-witness':1}}}))
     mutation('unguarded recursion',lambda d:d.update({'$defs':{'Loop':{'$ref':'#/$defs/Loop','x-witness':None}}}))
     mutation('unguarded alternatives',lambda d:d.update({'$defs':{'Loop':{'anyOf':[{'$ref':'#/$defs/Loop'}],'x-witness':None}}}))
+    mutation('old 1.0 identity',lambda d:d.update({'x-meta':'urn:two-layer:m2:1.0.0'}))
+    mutation('missing notation',lambda d:d.pop('x-notation'))
+    mutation('third level',lambda d:d.update({'x-notation':'M₃ Pair ⊨ M2'}))
+    mutation('wrong name',lambda d:d.update({'x-notation':'M₁ Other ⊨ M2'}))
+    mutation('wrong symbolic meta',lambda d:d.update({'x-notation':'M₁ Pair ⊨ Other'}))
+    mutation('case changed numeric terminal',lambda d:d.update({'x-notation':'m1 Pair |= M2'}))
+    mutation('implicit whitespace',lambda d:d.update({'x-notation':'M₁ Pair⊨M2'}))
+    mutation('non-ASCII identifier',lambda d:d.update({'x-name':'Päir','x-notation':'M₁ Päir ⊨ M2'}))
     badmeta=copy.deepcopy(meta);badmeta['self_validated']=True
     rejected(lambda:Core(badmeta).validate(badmeta),'self-certification label')
-    rejected(lambda:parse('x: 1\nx: 2\n'),'duplicate YAML key')
-    rejected(lambda:parse('x: &x 1\ny: *x\n'),'YAML alias')
-    rejected(lambda:parse('{"x":1,"x":2}','json'),'duplicate JSON key')
-    rejected(lambda:parse('{"x":NaN}','json'),'nonfinite number')
-    rejected(lambda:parse('{"x":"\\ud800"}','json'),'non-scalar Unicode')
-    rejected(lambda:core.source('M₃ Pair ≔ {}'),'third layer')
-    rejected(lambda:core.source('M₁ Other ⊨ M2 ≔ '+json.dumps(example)),'symbolic artefact name mismatch')
-    rejected(lambda:core.source('M₁ Pair ⊨ Other ≔ '+json.dumps(example)),'symbolic meta-name mismatch')
-    # Domain agnosticism: an integer concept, not a record or numerical runtime.
+    for text,label in [('x: 1\nx: 2\n','duplicate key'),('x: &x 1\ny: *x\n','alias/anchor'),('1: value\n','non-string key'),('x: !!float .nan\n','explicit tag'),('x: "\\ud800"\n','non-scalar Unicode'),('x:\n  <<: value\n','merge key'),('x: [1, 2]\n','nonempty flow sequence'),('x: {a: 1}\n','nonempty flow map'),('---\nx: 1\n---\nx: 2\n','multiple documents')]:
+        rejected(lambda text=text:parse(text),label)
+    rejected(lambda:ajson_tree(Decimal('NaN')),'nonfinite AJSON number')
+    rejected(lambda:load('old.json'),'printable JSON input path')
+    rejected(lambda:ABNF('r = missing\r\n'),'undefined ABNF rule')
+    rejected(lambda:ABNF('r = r\r\n'),'recursive ABNF outside profile')
+    rejected(lambda:ABNF('r = ["a"]\r\n'),'unsupported ABNF option form')
+    rejected(lambda:ABNF('r = "a""b"\r\n'),'ABNF concatenation without whitespace')
+    rejected(lambda:ABNF('r = 2 "a"\r\n'),'ABNF separated repeat prefix')
+    rejected(lambda:ABNF('r = "é"\r\n'),'non-ASCII ABNF terminal source')
+    rejected(lambda:ABNF(''),'empty ABNF grammar')
+    rejected(lambda:Core({**meta,'x-grammar':'r = "x"\r\n'}),'missing ABNF entry rule')
+    for name in ('bad-name','A\nB','A\x00B','é'):
+        rejected(lambda name=name:posix_name(name),'POSIX lexical rejection')
+    # Exact numeric loading and non-coercing strings under the restricted profile.
+    value=parse('fraction: 0.10000000000000000001\nwhole: 1.0\nlegacy_bool: on\ndate: 2026-12-24\nnonfinite_spelling: .nan\n')
+    require(value['fraction']==Decimal('0.10000000000000000001') and value['whole']==Decimal(1),'decimal precision lost')
+    require(value['legacy_bool']=='on' and value['date']=='2026-12-24' and value['nonfinite_spelling']=='.nan','unexpected YAML scalar coercion')
+    require(parse(dump(value))==value,'exact decimal YAML round-trip failed')
     count_model={k:copy.deepcopy(example[k]) for k in ('$schema','x-layer','x-meta')}
-    count_model.update({'$id':'urn:example:Count','x-name':'Count','type':'integer','minimum':0,'x-witness':0,'x-bridges':{}})
+    count_model.update({'$id':'urn:example:Count:2.0.0','x-name':'Count','x-notation':'M1 Count |= M2','type':'integer','minimum':0,'x-witness':Decimal('1.0'),'x-bridges':{}})
     core.validate(count_model)
-    # A guarded recursive concept with a concrete finite witness and original-root refs.
+    numeric=copy.deepcopy(count_model);numeric.update(type='number',minimum=Decimal('0.10000000000000000001'),**{'x-witness':value['fraction']})
+    core.validate(numeric)
     recursive=copy.deepcopy(example)
-    recursive.update({'$id':'urn:example:Recursive','x-name':'Recursive','$ref':'#/$defs/List',
-      '$defs':{'List':{'anyOf':[{'type':'null'},{'type':'array','items':{'$ref':'#/$defs/List'}}],'x-witness':[None]}},
-      'x-witness':{'left':'a','right':'b'}})
-    # Keep the record concept and test its referenced field rather than conjunctively
-    # requiring that one value be both the original object and a recursive list.
-    recursive.pop('$ref');recursive['x-bridges']={};recursive['properties']['tail']={'$ref':'#/$defs/List'}
-    recursive['x-witness']['tail']=[None,[]]
-    core.validate(recursive)
-    for doc,prefix in [(meta,'M₂ M2 ≔ '),(example,'M₁ Pair ⊨ M2 ≔ ')]:
-        encoded=json.dumps(doc,ensure_ascii=False,separators=(',',':'),allow_nan=False)
-        require(core.source(prefix+encoded)==doc,'symbolic source round-trip differs')
-        require(parse(encoded,'json')==doc,'JSON serialization changes the model')
+    recursive.update({'$id':'urn:example:Recursive:2.0.0','x-name':'Recursive','x-notation':'M1 Recursive |= M2',
+      '$defs':{'List':{'anyOf':[{'type':'null'},{'type':'array','items':{'$ref':'#/$defs/List'}}],'x-witness':[None]}}})
+    recursive['x-bridges']={};recursive['properties']['tail']={'$ref':'#/$defs/List'}
+    recursive['x-witness']['tail']=[None,[]];core.validate(recursive)
+    for doc in (meta,example):
+        require(core.source(dump(doc))==doc,'YAML/AJSON source round-trip differs')
+        require(core.source(dump(doc,ascii_only=True))==doc,'ASCII-escaped YAML/AJSON round-trip differs')
+    ascii_meta=copy.deepcopy(meta);ascii_meta['x-notation']='M2 M2 := self'
+    require(core.normalized(core.source(dump(ascii_meta,ascii_only=True)))==core.normalized(meta),'ASCII-safe M2 alias differs')
+    quoted=ABNF('r = "Ab"\r\n');numeric_terminal=ABNF('r = %x41.62\r\n')
+    require(quoted.accepts('R','aB') and not quoted.accepts('r','Abx'),'RFC 5234 quoted terminal semantics differ')
+    require(numeric_terminal.accepts('r','Ab') and not numeric_terminal.accepts('r','ab'),'RFC 5234 numeric terminal semantics differ')
+    require(ABNF('r = %X41.62\r\n').accepts('r','Ab'),'RFC 5234 numeric prefix case differs')
+    require(ABNF('r = ";" ; comment with an unmatched quote "\r\n').accepts('r',';'),'ABNF quoted semicolon/comment handling differs')
     return count
 
 def main():
-    meta=load('m2.meta.yaml');example=load('m1.example.yaml')
-    require(meta['x-grammar']==(ROOT/'m2-language.ebnf').read_text(encoding='utf-8'),'M2 embedded grammar differs from its readable file')
-    core=Core(meta)
-    witnesses=core.validate(meta)+core.validate(example)
-    require(core.source((ROOT/'m1.example.symbolic').read_text(encoding='utf-8'))==example,'symbolic M1 fixture differs from its YAML tree')
+    meta=load('m2.meta.yaml');example=load('m1.example.yaml');ascii_example=load('m1.ascii.yaml')
+    require(meta['x-grammar']==(ROOT/'m2-language.abnf').read_text(encoding='ascii'),'ABNF mirror differs after line-ending normalization')
+    core=Core(meta);witnesses=core.validate(meta)+core.validate(example)
+    core.validate(ascii_example)
     require(meta['x-witness']==example,'M1 example is not the M2 constructive witness')
+    require(core.normalized(example)==core.normalized(ascii_example),'ASCII/Unicode semantic normalization differs')
+    require((ROOT/'m1.ascii.yaml').read_bytes().isascii(),'ASCII fixture contains non-ASCII octets')
     negative=tests(core,meta,example)
-    print('M₂ ⊨ M₂: PASS; M₁ ⊨ M₂: PASS.')
+    print('M₂ ⊨ M₂: PASS; M₁ ⊨ M₂: PASS (2.0.0).')
     print(f'Base artefacts: {witnesses} root/named-concept witnesses checked; {negative} negative tests rejected.')
-    print('BNF/EBNF symbolic sources parse; JSON/YAML trees agree; alternate and recursive concepts pass.')
-    print('Three declared M1 bridge kinds only: ontology, computation, metaphysics.')
-    print('Consistency here means witnessed non-emptiness, not a proof of an external ontology or of the checker.')
+    print('RFC 5234 notation, ASCII aliases, POSIX ERE identifiers, YAML -> exact AJSON and guarded concepts pass.')
+    print('Three M1 bridge kinds: ontology, computation, metaphysics; declared, not externally certified.')
+    print('RDF/JSON-LD conversion, SHACL execution, OWL reasoning and SPARQL queries: NOT EXECUTED.')
 
 if __name__=='__main__':
     try:main()
-    except (M2Error,RecursionError) as exc:
+    except (M2Error,ABNFError,RecursionError,subprocess.SubprocessError,OSError) as exc:
         print('FAILED: '+str(exc),file=sys.stderr);sys.exit(1)

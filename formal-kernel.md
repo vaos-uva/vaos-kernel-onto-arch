@@ -1,71 +1,88 @@
-# Formal kernel — M₂/M₁
+# Formal kernel — M₂/M₁, stack 2.0.0
 
 **Title:** Two-layer Ontology Architecture for Staged Specification.  
-**Normative scope:** the two-level declarative core, independent of any runtime or chosen external ontology.
+**Core:** self-defined, self-validated M₂; agnostic, closed, witnessed-consistent declarative M₁.
 
-## K1 · Meta-artefact
-
-```text
-M₂ ≔ (L, Σ, R, P)
-L = declared UTF-8 BNF/EBNF grammar
-Σ = closed concept/keyword vocabulary
-R = declared validation rules
-P = {ontology, computation, metaphysics}
-
-M₁ : L, Σ        M₁ ⊨ M₂ ⇔ V(M₁,M₂) = pass
-```
-
-The JSON-compatible record is the artefact; JSON/YAML are serializations. The symbolic envelope identifies M₂ or states M₁'s conformance target. Grammar recognition alone does not imply conformance.
-
-## K2 · Validation
-
-Let B(M₂) require a valid Draft 2020-12 schema, self-reference through x-meta, a compilable declared grammar, the supported constructor vocabulary, and the complete rule selection.
+## K1 · Representation and languages
 
 ```text
-V(A,M₂)=pass ⇔ B(M₂) ∧ WF₂₀₂₀₋₁₂(A) ∧ AcceptSchema(M₂,A)
-               ∧ LocalRefs(A) ∧ Guarded(A) ∧ ExplicitFields(A)
-               ∧ RequiredDeclared(A) ∧ Witnessed(A) ∧ LocalBridgeSources(A)
+Σ_A ⊂ Σ_U                 ASCII ⊂ Unicode scalar alphabet
+UTF8 : Σ_U* → Octet*      encoding
+L_N ⊆ Σ_U*               symbolic notation, defined by RFC 5234 ABNF
+Y_A ──load──→ AJSON       restricted YAML representation
+
+AJSON ≔ Null ⊎ Bool ⊎ Num₁₀ ⊎ String_U ⊎ Seq_f(AJSON) ⊎ Map_f(String_U,AJSON)
 ```
 
-| Declared rule | Acceptance condition |
+Num₁₀ contains exact finite decimal numbers; maps have unique keys. This is an abstract value domain, not a printable grammar. General YAML graphs are excluded. The selected POSIX ERE language handles ASCII identifiers only. The [ABNF](m2-language.abnf) handles `x-notation` scalars; YAML handles the surrounding serialization.
+
+Typed notation examples are `M₂ M2 ≔ self` and `M₁ Pair ⊨ M2`; ASCII aliases are `M2 M2 := self` and `M1 Pair |= M2`. N changes only the root `x-notation` to its common ASCII token form. YAML escaping can preserve a tree exactly; aliases instead give equality after N. Arbitrary strings are not normalized.
+
+## K2 · Meta-artefact and validation
+
+```text
+M₂ ≔ (G_N, K, R, S, P)
+G_N = declared RFC 5234 notation grammar
+K   = closed concept-description vocabulary
+R   = finite validation-rule selection
+S   = versioned standards/representation profile
+P   = {ontology, computation, metaphysics}
+
+M₁ ⊨ M₂ ⇔ VΓ₀(M₁,M₂) = pass
+```
+
+Let BΓ₀(M₂) check the dialect, self identity, supported constructors/rules/profile and recognized ABNF. For a loaded schema artefact A:
+
+```text
+VΓ₀(A,M₂)=pass ⇔ BΓ₀(M₂) ∧ WF₂₀₂₀₋₁₂(A) ∧ AcceptSchema(M₂,A)
+  ∧ Identity(A,M₂) ∧ Notation(A,G_N) ∧ Lexical(A)
+  ∧ LocalRefs(A) ∧ Guarded(A) ∧ ExplicitFields(A)
+  ∧ RequiredDeclared(A) ∧ Witnessed(A) ∧ LocalBridgeSources(A)
+```
+
+Identity requires the selected M₂ target. M₂ identity is equal up to typed root notation normalization; other model content cannot change unnoticed. A source additionally has to load under the YAML→AJSON profile. The self and M₁ cases use the same predicate.
+
+| Rule | Acceptance condition |
 |---|---|
-| draft2020-12 | A is a valid schema in the selected dialect |
-| meta-conformance | A satisfies the schema carried by M₂; metadata identifies the correct level/meta-model |
-| local-references | Every $ref resolves to # or a declared root $defs/name; no external schema fetch |
-| guarded-recursion | The graph of $ref and same-instance allOf/anyOf edges is acyclic; properties/items consume finite child data |
-| explicit-object-fields | Object-field constraints declare/inherit additionalProperties=false or a typed index schema; alternatives cannot bypass closure |
-| declared-required-fields | Required names occur in the local/reference/composition field vocabulary |
-| witnessed-concepts | The root and every root $defs concept have a passing x-witness |
-| local-bridge-sources | Each bridge source resolves within A |
+| draft2020-12 | A is a schema in the selected supported dialect/fragment |
+| meta-conformance | A satisfies M₂ as an AJSON instance |
+| local-references | Every schema `$ref` resolves to `#` or a declared root `$defs/name` |
+| guarded-recursion | Non-consuming `$ref`/`allOf`/`anyOf` edges are acyclic; properties/items consume finite child data |
+| explicit-object-fields | Object constraints declare/inherit `additionalProperties: false` or an explicit index schema; alternatives cannot bypass closure |
+| declared-required-fields | Required names occur in the declared/reference/composition field vocabulary |
+| witnessed-concepts | Root and every root `$defs` concept have an accepted `x-witness` |
+| local-bridge-sources | Each port source resolves locally |
+| abnf-notation | Symbolic scalar parses and matches declared names/layer/target |
+| posix-lexical-profile | Concept identifiers pass the selected whole-value ASCII ERE |
+| yaml-ajson-profile | Source loads as a finite, exact AJSON tree under the restricted loader |
 
-Schema identifiers/level declarations are root-scoped; no nested rebinding. Undeclared constructors and unsupported rules fail. Finite-resource exhaustion is not success.
+Schema identity/profile declarations are root-scoped. Unsupported constructors, regex forms, rules and extensions fail. Resource exhaustion is not success. The limited regex and ABNF support is explicit in [standards-stack.md](standards-stack.md).
 
-## K3 · Self-definition and self-validation
-
-```text
-SelfDefined(M₂) ≔ Declared(L,Σ,R,P)
-SelfValidated(M₂) ≔ V(M₂,M₂) = pass
-Validated(M₁) ≔ V(M₁,M₂) = pass
-```
-
-Self-validation applies the same conformance/closure/witness rules; it does not certify the interpreter that implements them. The explicit bootstrap base is specified in [self-definition.md](self-definition.md).
-
-## K4 · Closed and consistent concepts
+## K3 · Self-definition and consistency
 
 ```text
+SelfDefined(M₂) ≔ Declared(G_N,K,R,S,P)
+SelfValidated(M₂) ≔ VΓ₀(M₂,M₂) = pass
+
 C(A) ≔ {root(A)} ∪ rootDefs(A)
-Witnessed(A) ≔ ∀c ∈ C(A), ∃ recorded w_c : w_c ∈ ⟦c⟧_A
+Witnessed(A) ≔ ∀c ∈ C(A), recorded w_c ∈ ⟦c⟧_A
 Consistent_w(A) ≔ Witnessed(A)
 ```
 
-Thus each named concept has a concrete inhabitant under the declared schema interpretation. This is not a general ontology-consistency decision procedure. Bridge targets are explicit external ports, not unresolved internal references. Arbitrary application assertions are not silently treated as proved constraints.
+This is constructive non-emptiness under the bootstrap schema evaluator, not a proof of Γ₀ soundness or arbitrary ontology consistency. A witness is data, not a third modelling level. See [self-definition.md](self-definition.md).
 
-## K5 · Three interpretation ports
+## K4 · Semantic stack and ports
 
 ```text
-B_O : M₁ ↦ ontology
-B_C : M₁ ↦ computation
-B_H : M₁ ↦ metaphysics
+π : AJSON_artefact → AJSON_JSON-LD-view
+planned: π(A) ──JSON-LD──→ RDF graph ──SHACL──→ constraint report
+                                   └─OWL──→ selected semantic consequences
+
+B_O : M₁ → ontology
+B_C : M₁ → computation
+B_H : M₁ → metaphysics
 ```
 
-A port record is (source, target, relation, status=declared). Its existence/type/source checks do not establish the target's truth, computation correctness, or metaphysical applicability. M₂ fixes no such target. No fourth bridge or runtime construction pipeline defines the core.
+Only π and its AJSON envelope are checked here. RDF conversion, SHACL, OWL and SPARQL execution are not demonstrated. SHACL constraints and OWL semantics are not additional modelling levels or bridge kinds. RDF open-world interpretation does not imply closed-record validation, and core witnesses do not establish external semantic consistency.
+
+Port records contain a local source, external target, relation and `status: declared`. These are explicit external interpretations, not unresolved internal schema references. They do not prove target truth, computational preservation or metaphysical applicability. M₂ chooses no application ontology or runtime realization.

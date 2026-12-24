@@ -1,40 +1,58 @@
-# M2: executable JSON Schema Draft 2020-12 in compact JSON-compatible YAML.
-$schema: "https://json-schema.org/draft/2020-12/schema"
-$id: "urn:two-layer:m2:1.0.0"
-title: "Two-layer Ontology Architecture for Staged Specification"
-x-name: "M2"
-x-layer: "M2"
-x-meta: "urn:two-layer:m2:1.0.0"
-$ref: "#/$defs/node"
-required: ["$schema","$id","x-name","x-layer","x-meta","x-witness","x-bridges"]
-x-validation: ["draft2020-12","meta-conformance","local-references","guarded-recursion","explicit-object-fields","declared-required-fields","witnessed-concepts","local-bridge-sources"]
+# M2 2.0.0: block YAML -> AJSON; symbolic scalar grammar is RFC 5234 ABNF.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: urn:two-layer:m2:2.0.0
+title: Two-layer Ontology Architecture for Staged Specification
+x-name: M2
+x-layer: M2
+x-meta: urn:two-layer:m2:2.0.0
+$ref: '#/$defs/node'
+required:
+- $schema
+- $id
+- x-name
+- x-layer
+- x-meta
+- x-witness
+- x-bridges
+- x-notation
+x-validation:
+- draft2020-12
+- meta-conformance
+- local-references
+- guarded-recursion
+- explicit-object-fields
+- declared-required-fields
+- witnessed-concepts
+- local-bridge-sources
+- abnf-notation
+- posix-lexical-profile
+- yaml-ajson-profile
 x-grammar: |
-  // M2/M1 core: UTF-8; BNF-form productions in executable Lark EBNF.
-  // The body is JSON (therefore JSON-compatible YAML); YAML block form is a separate serialization.
-  start: meta | artefact
-  meta: "M₂" NAME "≔" object
-  artefact: "M₁" NAME "⊨" NAME "≔" object
-  object: "{" members "}"
-  members: pair more_pairs |
-  more_pairs: "," pair more_pairs |
-  pair: STRING ":" value
-  array: "[" elements "]"
-  elements: value more_values |
-  more_values: "," value more_values |
-  ?value: object | array | STRING | NUMBER | "true" | "false" | "null"
-  NAME: /[A-Za-z_][A-Za-z0-9_]*/
-  STRING: /"(?:[^"\\\x00-\x1f]|\\["\\\/bfnrt]|\\u[0-9a-fA-F]{4})*"/
-  NUMBER: /-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/
-  WHITESPACE: /[ \t\r\n]+/
-  %ignore WHITESPACE
+  ; RFC 5234 ABNF; numeric terminals denote UTF-8 octets.
+  ; Scope: symbolic scalar values inside YAML, not the complete YAML grammar.
+  notation = meta-decl / artefact-decl
+  meta-decl = layer2 gap name gap defines gap self
+  artefact-decl = layer1 gap name gap satisfies gap name
+  layer1 = %x4D.31 / %x4D.E2.82.81
+  layer2 = %x4D.32 / %x4D.E2.82.82
+  defines = %x3A.3D / %xE2.89.94
+  satisfies = %x7C.3D / %xE2.8A.A8
+  self = %x73.65.6C.66
+  name = initial *continuation
+  initial = ALPHA / %x5F
+  continuation = initial / DIGIT
+  gap = 1*SP
+  ALPHA = %x41-5A / %x61-7A
+  DIGIT = %x30-39
+  SP = %x20
 x-bridges: {}
 x-witness:
   $schema: https://json-schema.org/draft/2020-12/schema
-  $id: urn:two-layer:m1:Pair:1.0.0
+  $id: urn:two-layer:m1:Pair:2.0.0
   title: Pair
   x-name: Pair
   x-layer: M1
-  x-meta: urn:two-layer:m2:1.0.0
+  x-meta: urn:two-layer:m2:2.0.0
   type: object
   properties:
     left:
@@ -64,45 +82,219 @@ x-witness:
       target: urn:example:metaphysics:PairRole
       relation: interpreted_under
       status: declared
+  x-notation: M₁ Pair ⊨ M2
 $defs:
   node:
     type: object
     properties:
-      "$schema": {"const":"https://json-schema.org/draft/2020-12/schema"}
-      "$id": {"type":"string","minLength":1}
-      "$ref": {"type":"string","pattern":"^#(?:/\\$defs/[A-Za-z_][A-Za-z0-9_]*)?$"}
-      "$defs": {"type":"object","additionalProperties":{"$ref":"#/$defs/node"}}
-      "title": {"type":"string"}
-      "description": {"type":"string"}
-      "type": {"enum":["object","array","string","integer","number","boolean","null"]}
-      "properties": {"type":"object","additionalProperties":{"$ref":"#/$defs/node"}}
-      "additionalProperties": {"anyOf":[{"const":false},{"$ref":"#/$defs/node"}]}
-      "required": {"type":"array","uniqueItems":true,"items":{"type":"string","minLength":1}}
-      "items": {"$ref":"#/$defs/node"}
-      "minItems": {"type":"integer","minimum":0}
-      "maxItems": {"type":"integer","minimum":0}
-      "minLength": {"type":"integer","minimum":0}
-      "maxLength": {"type":"integer","minimum":0}
-      "minimum": {"type":"number"}
-      "maximum": {"type":"number"}
-      "pattern": {"type":"string"}
-      "uniqueItems": {"type":"boolean"}
-      "enum": {"type":"array","minItems":1,"uniqueItems":true,"items":{}}
-      "const": {}
-      "allOf": {"type":"array","minItems":1,"items":{"$ref":"#/$defs/node"}}
-      "anyOf": {"type":"array","minItems":1,"items":{"$ref":"#/$defs/node"}}
-      "x-name": {"type":"string","pattern":"^[A-Za-z_][A-Za-z0-9_]*$"}
-      "x-layer": {"enum":["M2","M1"]}
-      "x-meta": {"const":"urn:two-layer:m2:1.0.0"}
-      "x-witness": {}
-      "x-bridges": {"type":"object","properties":{"ontology":{"$ref":"#/$defs/bridge"},"computation":{"$ref":"#/$defs/bridge"},"metaphysics":{"$ref":"#/$defs/bridge"}},"additionalProperties":false}
-      "x-grammar": {"type":"string","minLength":1}
-      "x-validation": {"const":["draft2020-12","meta-conformance","local-references","guarded-recursion","explicit-object-fields","declared-required-fields","witnessed-concepts","local-bridge-sources"]}
+      $schema:
+        const: https://json-schema.org/draft/2020-12/schema
+      $id:
+        type: string
+        minLength: 1
+      $ref:
+        type: string
+        pattern: ^#(?:/\$defs/[A-Za-z_][A-Za-z0-9_]*)?$
+      $defs:
+        type: object
+        additionalProperties:
+          $ref: '#/$defs/node'
+      title:
+        type: string
+      description:
+        type: string
+      type:
+        enum:
+        - object
+        - array
+        - string
+        - integer
+        - number
+        - boolean
+        - 'null'
+      properties:
+        type: object
+        additionalProperties:
+          $ref: '#/$defs/node'
+      additionalProperties:
+        anyOf:
+        - const: false
+        - $ref: '#/$defs/node'
+      required:
+        type: array
+        uniqueItems: true
+        items:
+          type: string
+          minLength: 1
+      items:
+        $ref: '#/$defs/node'
+      minItems:
+        type: integer
+        minimum: 0
+      maxItems:
+        type: integer
+        minimum: 0
+      minLength:
+        type: integer
+        minimum: 0
+      maxLength:
+        type: integer
+        minimum: 0
+      minimum:
+        type: number
+      maximum:
+        type: number
+      pattern:
+        type: string
+      uniqueItems:
+        type: boolean
+      enum:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        items: {}
+      const: {}
+      allOf:
+        type: array
+        minItems: 1
+        items:
+          $ref: '#/$defs/node'
+      anyOf:
+        type: array
+        minItems: 1
+        items:
+          $ref: '#/$defs/node'
+      x-name:
+        type: string
+        pattern: ^[A-Za-z_][A-Za-z0-9_]*$
+      x-layer:
+        enum:
+        - M2
+        - M1
+      x-meta:
+        const: urn:two-layer:m2:2.0.0
+      x-witness: {}
+      x-bridges:
+        type: object
+        properties:
+          ontology:
+            $ref: '#/$defs/bridge'
+          computation:
+            $ref: '#/$defs/bridge'
+          metaphysics:
+            $ref: '#/$defs/bridge'
+        additionalProperties: false
+      x-grammar:
+        type: string
+        minLength: 1
+      x-validation:
+        const:
+        - draft2020-12
+        - meta-conformance
+        - local-references
+        - guarded-recursion
+        - explicit-object-fields
+        - declared-required-fields
+        - witnessed-concepts
+        - local-bridge-sources
+        - abnf-notation
+        - posix-lexical-profile
+        - yaml-ajson-profile
+      x-notation:
+        type: string
+        minLength: 1
+      x-stack:
+        const:
+          profile_version: 2.0.0
+          encoding:
+            primary: UTF-8
+            safe_sublanguage: ASCII
+            normalization: typed-notation-only
+          lexical:
+            standard: IEEE Std 1003.1-2024
+            dialect: POSIX ERE
+            locale: C
+            scope: ASCII identifiers; whole value
+          grammar:
+            standard: RFC 5234
+            resource: m2-language.abnf
+            scope: x-notation scalar; numeric UTF-8 octets
+          serialization:
+            language: YAML 1.2.2 restricted profile
+            target: AJSON
+            style: block; empty flow collections only
+            numbers: exact finite decimal
+          schemas:
+            dialect: JSON Schema Draft 2020-12
+            entry_point: m2.meta.yaml
+          semantic:
+            mapping: JSON-LD 1.1
+            context: semantic-context.yaml
+            constraints: SHACL 2017
+            shapes: semantic-shapes.yaml
+            definitions: RDF 1.1 / OWL 2
+            ontology: semantic-ontology.yaml
+            provenance: PROV-O
+            query: SPARQL 1.1
+            execution: not_executed
     additionalProperties: false
     x-witness: {}
   bridge:
-    type: "object"
-    properties: {"source":{"type":"string","pattern":"^#(?:/\\$defs/[A-Za-z_][A-Za-z0-9_]*)?$"},"target":{"type":"string","minLength":1},"relation":{"type":"string","minLength":1},"status":{"const":"declared"}}
-    required: ["source","target","relation","status"]
+    type: object
+    properties:
+      source:
+        type: string
+        pattern: ^#(?:/\$defs/[A-Za-z_][A-Za-z0-9_]*)?$
+      target:
+        type: string
+        minLength: 1
+      relation:
+        type: string
+        minLength: 1
+      status:
+        const: declared
+    required:
+    - source
+    - target
+    - relation
+    - status
     additionalProperties: false
-    x-witness: {"source":"#","target":"urn:example:target","relation":"↦","status":"declared"}
+    x-witness:
+      source: '#'
+      target: urn:example:target
+      relation: ↦
+      status: declared
+x-stack:
+  profile_version: 2.0.0
+  encoding:
+    primary: UTF-8
+    safe_sublanguage: ASCII
+    normalization: typed-notation-only
+  lexical:
+    standard: IEEE Std 1003.1-2024
+    dialect: POSIX ERE
+    locale: C
+    scope: ASCII identifiers; whole value
+  grammar:
+    standard: RFC 5234
+    resource: m2-language.abnf
+    scope: x-notation scalar; numeric UTF-8 octets
+  serialization:
+    language: YAML 1.2.2 restricted profile
+    target: AJSON
+    style: block; empty flow collections only
+    numbers: exact finite decimal
+  schemas:
+    dialect: JSON Schema Draft 2020-12
+    entry_point: m2.meta.yaml
+  semantic:
+    mapping: JSON-LD 1.1
+    context: semantic-context.yaml
+    constraints: SHACL 2017
+    shapes: semantic-shapes.yaml
+    definitions: RDF 1.1 / OWL 2
+    ontology: semantic-ontology.yaml
+    provenance: PROV-O
+    query: SPARQL 1.1
+    execution: not_executed
+x-notation: M₂ M2 ≔ self

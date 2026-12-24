@@ -1,0 +1,428 @@
+# Explicit metadata projection; JSON-LD/RDF/SHACL/OWL processing not executed.
+'@context':
+  '@version': 1.1
+  '@protected': true
+  tl:
+    '@id': 'urn:two-layer:vocab:'
+    '@prefix': true
+  rdf:
+    '@id': http://www.w3.org/1999/02/22-rdf-syntax-ns#
+    '@prefix': true
+  rdfs:
+    '@id': http://www.w3.org/2000/01/rdf-schema#
+    '@prefix': true
+  owl:
+    '@id': http://www.w3.org/2002/07/owl#
+    '@prefix': true
+  sh:
+    '@id': http://www.w3.org/ns/shacl#
+    '@prefix': true
+  xsd:
+    '@id': http://www.w3.org/2001/XMLSchema#
+    '@prefix': true
+  prov:
+    '@id': http://www.w3.org/ns/prov#
+    '@prefix': true
+  name: tl:name
+  layer: tl:layer
+  notation: tl:notation
+  meta:
+    '@id': tl:conformsTo
+    '@type': '@id'
+  payload:
+    '@id': tl:payload
+    '@type': '@json'
+  bridges:
+    '@id': tl:bridge
+    '@container': '@set'
+  kind: tl:kind
+  source: tl:sourceTerm
+  target:
+    '@id': tl:target
+    '@type': '@id'
+  relation: tl:relation
+  status: tl:status
+  wasDerivedFrom:
+    '@id': prov:wasDerivedFrom
+    '@type': '@id'
+    '@container': '@set'
+'@graph':
+- '@id': urn:two-layer:m2:2.0.0
+  '@type':
+  - tl:MetaModel
+  - prov:Entity
+  name: M2
+  layer: M2
+  notation: M₂ M2 ≔ self
+  meta: urn:two-layer:m2:2.0.0
+  payload:
+    $schema: https://json-schema.org/draft/2020-12/schema
+    $id: urn:two-layer:m2:2.0.0
+    title: Two-layer Ontology Architecture for Staged Specification
+    x-name: M2
+    x-layer: M2
+    x-meta: urn:two-layer:m2:2.0.0
+    $ref: '#/$defs/node'
+    required:
+    - $schema
+    - $id
+    - x-name
+    - x-layer
+    - x-meta
+    - x-witness
+    - x-bridges
+    - x-notation
+    x-validation:
+    - draft2020-12
+    - meta-conformance
+    - local-references
+    - guarded-recursion
+    - explicit-object-fields
+    - declared-required-fields
+    - witnessed-concepts
+    - local-bridge-sources
+    - abnf-notation
+    - posix-lexical-profile
+    - yaml-ajson-profile
+    x-grammar: |
+      ; RFC 5234 ABNF; numeric terminals denote UTF-8 octets.
+      ; Scope: symbolic scalar values inside YAML, not the complete YAML grammar.
+      notation = meta-decl / artefact-decl
+      meta-decl = layer2 gap name gap defines gap self
+      artefact-decl = layer1 gap name gap satisfies gap name
+      layer1 = %x4D.31 / %x4D.E2.82.81
+      layer2 = %x4D.32 / %x4D.E2.82.82
+      defines = %x3A.3D / %xE2.89.94
+      satisfies = %x7C.3D / %xE2.8A.A8
+      self = %x73.65.6C.66
+      name = initial *continuation
+      initial = ALPHA / %x5F
+      continuation = initial / DIGIT
+      gap = 1*SP
+      ALPHA = %x41-5A / %x61-7A
+      DIGIT = %x30-39
+      SP = %x20
+    x-bridges: {}
+    x-witness:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      $id: urn:two-layer:m1:Pair:2.0.0
+      title: Pair
+      x-name: Pair
+      x-layer: M1
+      x-meta: urn:two-layer:m2:2.0.0
+      type: object
+      properties:
+        left:
+          type: string
+        right:
+          type: string
+      required:
+      - left
+      - right
+      additionalProperties: false
+      x-witness:
+        left: a
+        right: b
+      x-bridges:
+        ontology:
+          source: '#'
+          target: urn:example:ontology:Pair
+          relation: denotes
+          status: declared
+        computation:
+          source: '#'
+          target: urn:example:computation:PairRecord
+          relation: can_be_realized_as
+          status: declared
+        metaphysics:
+          source: '#'
+          target: urn:example:metaphysics:PairRole
+          relation: interpreted_under
+          status: declared
+      x-notation: M₁ Pair ⊨ M2
+    $defs:
+      node:
+        type: object
+        properties:
+          $schema:
+            const: https://json-schema.org/draft/2020-12/schema
+          $id:
+            type: string
+            minLength: 1
+          $ref:
+            type: string
+            pattern: ^#(?:/\$defs/[A-Za-z_][A-Za-z0-9_]*)?$
+          $defs:
+            type: object
+            additionalProperties:
+              $ref: '#/$defs/node'
+          title:
+            type: string
+          description:
+            type: string
+          type:
+            enum:
+            - object
+            - array
+            - string
+            - integer
+            - number
+            - boolean
+            - 'null'
+          properties:
+            type: object
+            additionalProperties:
+              $ref: '#/$defs/node'
+          additionalProperties:
+            anyOf:
+            - const: false
+            - $ref: '#/$defs/node'
+          required:
+            type: array
+            uniqueItems: true
+            items:
+              type: string
+              minLength: 1
+          items:
+            $ref: '#/$defs/node'
+          minItems:
+            type: integer
+            minimum: 0
+          maxItems:
+            type: integer
+            minimum: 0
+          minLength:
+            type: integer
+            minimum: 0
+          maxLength:
+            type: integer
+            minimum: 0
+          minimum:
+            type: number
+          maximum:
+            type: number
+          pattern:
+            type: string
+          uniqueItems:
+            type: boolean
+          enum:
+            type: array
+            minItems: 1
+            uniqueItems: true
+            items: {}
+          const: {}
+          allOf:
+            type: array
+            minItems: 1
+            items:
+              $ref: '#/$defs/node'
+          anyOf:
+            type: array
+            minItems: 1
+            items:
+              $ref: '#/$defs/node'
+          x-name:
+            type: string
+            pattern: ^[A-Za-z_][A-Za-z0-9_]*$
+          x-layer:
+            enum:
+            - M2
+            - M1
+          x-meta:
+            const: urn:two-layer:m2:2.0.0
+          x-witness: {}
+          x-bridges:
+            type: object
+            properties:
+              ontology:
+                $ref: '#/$defs/bridge'
+              computation:
+                $ref: '#/$defs/bridge'
+              metaphysics:
+                $ref: '#/$defs/bridge'
+            additionalProperties: false
+          x-grammar:
+            type: string
+            minLength: 1
+          x-validation:
+            const:
+            - draft2020-12
+            - meta-conformance
+            - local-references
+            - guarded-recursion
+            - explicit-object-fields
+            - declared-required-fields
+            - witnessed-concepts
+            - local-bridge-sources
+            - abnf-notation
+            - posix-lexical-profile
+            - yaml-ajson-profile
+          x-notation:
+            type: string
+            minLength: 1
+          x-stack:
+            const:
+              profile_version: 2.0.0
+              encoding:
+                primary: UTF-8
+                safe_sublanguage: ASCII
+                normalization: typed-notation-only
+              lexical:
+                standard: IEEE Std 1003.1-2024
+                dialect: POSIX ERE
+                locale: C
+                scope: ASCII identifiers; whole value
+              grammar:
+                standard: RFC 5234
+                resource: m2-language.abnf
+                scope: x-notation scalar; numeric UTF-8 octets
+              serialization:
+                language: YAML 1.2.2 restricted profile
+                target: AJSON
+                style: block; empty flow collections only
+                numbers: exact finite decimal
+              schemas:
+                dialect: JSON Schema Draft 2020-12
+                entry_point: m2.meta.yaml
+              semantic:
+                mapping: JSON-LD 1.1
+                context: semantic-context.yaml
+                constraints: SHACL 2017
+                shapes: semantic-shapes.yaml
+                definitions: RDF 1.1 / OWL 2
+                ontology: semantic-ontology.yaml
+                provenance: PROV-O
+                query: SPARQL 1.1
+                execution: not_executed
+        additionalProperties: false
+        x-witness: {}
+      bridge:
+        type: object
+        properties:
+          source:
+            type: string
+            pattern: ^#(?:/\$defs/[A-Za-z_][A-Za-z0-9_]*)?$
+          target:
+            type: string
+            minLength: 1
+          relation:
+            type: string
+            minLength: 1
+          status:
+            const: declared
+        required:
+        - source
+        - target
+        - relation
+        - status
+        additionalProperties: false
+        x-witness:
+          source: '#'
+          target: urn:example:target
+          relation: ↦
+          status: declared
+    x-stack:
+      profile_version: 2.0.0
+      encoding:
+        primary: UTF-8
+        safe_sublanguage: ASCII
+        normalization: typed-notation-only
+      lexical:
+        standard: IEEE Std 1003.1-2024
+        dialect: POSIX ERE
+        locale: C
+        scope: ASCII identifiers; whole value
+      grammar:
+        standard: RFC 5234
+        resource: m2-language.abnf
+        scope: x-notation scalar; numeric UTF-8 octets
+      serialization:
+        language: YAML 1.2.2 restricted profile
+        target: AJSON
+        style: block; empty flow collections only
+        numbers: exact finite decimal
+      schemas:
+        dialect: JSON Schema Draft 2020-12
+        entry_point: m2.meta.yaml
+      semantic:
+        mapping: JSON-LD 1.1
+        context: semantic-context.yaml
+        constraints: SHACL 2017
+        shapes: semantic-shapes.yaml
+        definitions: RDF 1.1 / OWL 2
+        ontology: semantic-ontology.yaml
+        provenance: PROV-O
+        query: SPARQL 1.1
+        execution: not_executed
+    x-notation: M₂ M2 ≔ self
+  bridges: []
+- '@id': urn:two-layer:m1:Pair:2.0.0
+  '@type':
+  - tl:Artefact
+  - prov:Entity
+  name: Pair
+  layer: M1
+  notation: M₁ Pair ⊨ M2
+  meta: urn:two-layer:m2:2.0.0
+  payload:
+    $schema: https://json-schema.org/draft/2020-12/schema
+    $id: urn:two-layer:m1:Pair:2.0.0
+    title: Pair
+    x-name: Pair
+    x-layer: M1
+    x-meta: urn:two-layer:m2:2.0.0
+    type: object
+    properties:
+      left:
+        type: string
+      right:
+        type: string
+    required:
+    - left
+    - right
+    additionalProperties: false
+    x-witness:
+      left: a
+      right: b
+    x-bridges:
+      ontology:
+        source: '#'
+        target: urn:example:ontology:Pair
+        relation: denotes
+        status: declared
+      computation:
+        source: '#'
+        target: urn:example:computation:PairRecord
+        relation: can_be_realized_as
+        status: declared
+      metaphysics:
+        source: '#'
+        target: urn:example:metaphysics:PairRole
+        relation: interpreted_under
+        status: declared
+    x-notation: M₁ Pair ⊨ M2
+  bridges:
+  - '@id': urn:two-layer:m1:Pair:2.0.0:bridge:ontology
+    '@type':
+    - tl:Bridge
+    kind: ontology
+    source: '#'
+    target: urn:example:ontology:Pair
+    relation: denotes
+    status: declared
+  - '@id': urn:two-layer:m1:Pair:2.0.0:bridge:computation
+    '@type':
+    - tl:Bridge
+    kind: computation
+    source: '#'
+    target: urn:example:computation:PairRecord
+    relation: can_be_realized_as
+    status: declared
+  - '@id': urn:two-layer:m1:Pair:2.0.0:bridge:metaphysics
+    '@type':
+    - tl:Bridge
+    kind: metaphysics
+    source: '#'
+    target: urn:example:metaphysics:PairRole
+    relation: interpreted_under
+    status: declared

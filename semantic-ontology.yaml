@@ -1,0 +1,86 @@
+# Candidate RDF/OWL vocabulary as YAML/AJSON JSON-LD. Reasoning: not_executed.
+'@context':
+  '@version': 1.1
+  '@protected': true
+  tl:
+    '@id': 'urn:two-layer:vocab:'
+    '@prefix': true
+  rdf:
+    '@id': http://www.w3.org/1999/02/22-rdf-syntax-ns#
+    '@prefix': true
+  rdfs:
+    '@id': http://www.w3.org/2000/01/rdf-schema#
+    '@prefix': true
+  owl:
+    '@id': http://www.w3.org/2002/07/owl#
+    '@prefix': true
+  sh:
+    '@id': http://www.w3.org/ns/shacl#
+    '@prefix': true
+  xsd:
+    '@id': http://www.w3.org/2001/XMLSchema#
+    '@prefix': true
+  prov:
+    '@id': http://www.w3.org/ns/prov#
+    '@prefix': true
+  name: tl:name
+  layer: tl:layer
+  notation: tl:notation
+  meta:
+    '@id': tl:conformsTo
+    '@type': '@id'
+  payload:
+    '@id': tl:payload
+    '@type': '@json'
+  bridges:
+    '@id': tl:bridge
+    '@container': '@set'
+  kind: tl:kind
+  source: tl:sourceTerm
+  target:
+    '@id': tl:target
+    '@type': '@id'
+  relation: tl:relation
+  status: tl:status
+  wasDerivedFrom:
+    '@id': prov:wasDerivedFrom
+    '@type': '@id'
+    '@container': '@set'
+'@graph':
+- '@id': urn:two-layer:vocab
+  '@type': owl:Ontology
+  owl:versionInfo: 2.0.0
+  rdfs:comment: Semantic vocabulary for projected M2/M1 metadata; no inferred conformance claim.
+- '@id': tl:Artefact
+  '@type': owl:Class
+  rdfs:label: Declarative artefact
+- '@id': tl:MetaModel
+  '@type': owl:Class
+  rdfs:subClassOf:
+    '@id': tl:Artefact
+  rdfs:label: Meta-model
+- '@id': tl:Bridge
+  '@type': owl:Class
+  rdfs:label: Declared interpretation bridge
+- '@id': tl:conformsTo
+  '@type': owl:ObjectProperty
+- '@id': tl:bridge
+  '@type': owl:ObjectProperty
+- '@id': tl:target
+  '@type': owl:ObjectProperty
+- '@id': tl:name
+  '@type': owl:DatatypeProperty
+- '@id': tl:layer
+  '@type': owl:DatatypeProperty
+- '@id': tl:notation
+  '@type': owl:DatatypeProperty
+- '@id': tl:kind
+  '@type': owl:DatatypeProperty
+- '@id': tl:sourceTerm
+  '@type': owl:DatatypeProperty
+- '@id': tl:relation
+  '@type': owl:DatatypeProperty
+- '@id': tl:status
+  '@type': owl:DatatypeProperty
+- '@id': tl:payload
+  '@type': owl:DatatypeProperty
