@@ -1,0 +1,65 @@
+# Two-layer Ontology Architecture for Staged Specification
+
+**Goal:** a self-defined, self-validated meta-artefact M₂ for creating and validating agnostic, closed, consistent declarative artefacts M₁.  
+**Core:** Unicode UTF-8 · BNF/EBNF · JSON-compatible YAML · JSON Schema Draft 2020-12.  
+**Status:** executable minimal prototype; bootstrap checker explicit. Authors/affiliations to be supplied.
+
+## Abstract
+
+M₂ is a meta-model that declares its symbolic grammar, a closed concept-description vocabulary, and a validation policy. M₁ is a declarative artefact conforming to M₂. The same validation predicate checks M₂ against itself and M₁ against M₂. Local-reference closure, guarded recursion, declared fields, and concrete witnesses give executable acceptance conditions; consistency means witnessed non-emptiness of the root and named concepts. Three optional bridges connect M₁ to ontology, computation, and metaphysics. The supplied meta-artefact and example pass these checks. Self-validation does not establish the checker's own correctness or the truth of external interpretations.
+
+## 1 · Two levels; one conformance relation
+
+```text
+M₂ : meta-model
+M₁ : declarative artefact
+
+SelfDefined(M₂) ∧ V(M₂,M₂) = pass
+V(M₁,M₂) = pass ⇔ M₁ ⊨ M₂
+
+define M₂ → validate M₂ → declare M₁ → validate M₁ → interpret M₁
+```
+
+M₂/M₁ are modelling levels, not the earlier abstract/concrete realms or a four-category runtime. A witness is validation data, not another architecture level. No runtime materialization engine is required.
+
+## 2 · Compact language and machine contract
+
+[m2.meta.yaml](formal-specification/m2.meta.yaml) is the meta-artefact: an executable Draft 2020-12 schema in compact YAML, containing its own BNF-form grammar and closed validation-rule selection. [m2-language.ebnf](formal-specification/m2-language.ebnf) exposes that same grammar. JSON and YAML encode the same data tree; [m1.example.symbolic](formal-specification/m1.example.symbolic) shows the Unicode M₂/M₁ conformance envelope.
+
+Self-defined means that grammar, constructors, and validation policy are declared in M₂. Self-validated means that the checker actually evaluates V(M₂,M₂), not that a record asserts its own validity. Agnosticism means no built-in application ontology, runtime representation, or metaphysical position. Closure permits only declared constructors/references and explicit external bridge ports.
+
+## 3 · Exactly three M₁ bridges
+
+| Bridge | Direction | Meaning |
+|---|---|---|
+| B_O | M₁ → ontology | Declared denotation/interpretation |
+| B_C | M₁ → computation | Declared computational realization |
+| B_H | M₁ → metaphysics | Declared metaphysical interpretation |
+
+Each bridge names a local source, external target, and relation. The prototype checks its declaration and source closure; external meaning or preservation requires separate justification. No empirical bridge is mandatory in the core.
+
+## 4 · Reproduction and scope
+
+Run `python3 check_m2.py` from formal-specification/. Results: M₂ self-conformance and M₁ conformance pass; four root/named-concept witnesses pass; 29 negative cases are rejected. Symbolic source and JSON/YAML fixture round-trips pass. A different scalar concept and a guarded recursive concept also pass.
+
+The [formal kernel](formal-specification/formal-kernel.md), [self-definition](formal-specification/self-definition.md), and [implementation](formal-specification/implementation.md) specify the acceptance relation and its trusted base. Consistency is defined within the declared concept fragment, not as arbitrary logical or metaphysical consistency. The earlier four-category/runtime work is retained as historical supplementary material, not the goal. [content-map.yaml](formal-specification/content-map.yaml) records exact recovery points.
+
+## References
+
+[1] Gruber, T. R. (1993). A translation approach to portable ontology specifications. *Knowledge Acquisition, 5*(2), 199–220. https://doi.org/10.1006/knac.1993.1008
+
+[2] Atkinson, C., & Kühne, T. (2001). The essence of multilevel metamodeling. In M. Gogolla & C. Kobryn (Eds.), *«UML» 2001—The Unified Modeling Language: Modeling Languages, Concepts, and Tools* (Lecture Notes in Computer Science, Vol. 2185, pp. 19–33). Springer. https://doi.org/10.1007/3-540-45441-1_3
+
+[3] Jones, N. D., Gomard, C. K., & Sestoft, P. (1993). *Partial evaluation and automatic program generation*. Prentice Hall International. ISBN 0-13-020249-5. Author-maintained description: https://raspi.itu.dk/people/sestoft/pebook/
+
+[4] Meyer, B. (1992). Applying “design by contract.” *Computer, 25*(10), 40–51. https://doi.org/10.1109/2.161279
+
+[5] Moreau, L., & Missier, P. (Eds.). (2013). *PROV-DM: The PROV Data Model*. W3C Recommendation, 30 April 2013. https://www.w3.org/TR/2013/REC-prov-dm-20130430/
+
+[6] Plotkin, G. D. (2004). A structural approach to operational semantics. *The Journal of Logic and Algebraic Programming, 60–61*, 17–139. https://doi.org/10.1016/j.jlap.2004.05.001
+
+[7] Guarino, N. (1995). Formal ontology, conceptual analysis and knowledge representation. *International Journal of Human-Computer Studies, 43*(5–6), 625–640. https://doi.org/10.1006/ijhc.1995.1066
+
+## Authorship and retained context
+
+The stated M₂/M₁ goal governs this revision. References are retained unchanged: [1,2,7] provide the earlier ontology/modelling context; [3–6] also concern the retained staging, contracts, provenance, and operational extensions. They are not evidence that this checker is correct. The present results concern supplied files only. Author metadata and venue-specific disclosures remain to be completed.
