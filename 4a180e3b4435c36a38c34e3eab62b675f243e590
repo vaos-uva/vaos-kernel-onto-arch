@@ -1,0 +1,599 @@
+# A Two-Realm, Four-Category Ontology Architecture for Staged Specification and Materialization
+
+**Manuscript type:** conceptual methods paper with a symbolic language and formal specification
+**Status:** proposed kernel with a parser, typed contract records, and limited conformance checks; no certified runtime, machine-checked metatheory, or measured observations are reported
+**Authors and affiliations:** to be supplied by the authors
+**Notation:** UTF-8 Unicode; no LaTeX
+**Specification layers:** architecture contract 1.1.0; TRAL symbolic kernel 1.0.0; optional vector exchange profile 1.0.0; JSON Schema Draft 2020-12
+
+## Abstract
+
+A reusable modeling architecture must distinguish a domain description from its representation and from materialized values. It must also identify which further claims require computational, ontological, empirical, or metaphysical justification. This paper specifies two realms with four artifact categories: abstract templates (Ω‡), named abstract specializations (Ω†), concrete schemas (β‡), and validated materialized instances (β†). The Two-Realm Abstract Language, TRAL, gives these roles explicit EBNF syntax, typed expressions, and a separate many-sorted contract logic. A signature-closed kernel defines admissible declarations and staged construction without selecting a domain ontology, runtime carrier, or metaphysical position. A machine-readable guarded controller specifies checking, publication readiness, and rejection; publication remains conditional on explicit host judgments. Four bridge contracts connect the kernel to computation, domain interpretation, empirical observations, and metaphysical profiles. The empirical bridge requires contextual provenance and a declared comparison protocol; synthetic fixtures do not count as observations. YAML and JSON records, two Draft 2020-12 schemas, and a symbolic vector example expose the contracts for inspection. Supplied checks cover parsing, selected typing and closure invariants, source-to-AST agreement, and finite controller dispatch. They do not discharge bridge obligations or certify primitive implementations. The contribution is an abstract specification discipline with explicit boundaries between formal derivability, implementation conformance, empirical support, and profile-relative interpretation.
+
+**Keywords:** ontology architecture; abstract symbolic language; EBNF; formal methods; staged computation; empirical correspondence; metaphysical interpretation; JSON Schema
+
+## 1. Introduction
+
+Consider a vector described independently of storage. A template declares an element type, a dimension parameter, and constraints on coordinates. A specialization fixes the dimension. A schema selects an element representation and operations. An instance supplies values and passes validation. These are different commitments. Conflating them obscures when a choice becomes binding and which artifact should be rejected when a requirement fails.
+
+A separate problem concerns interpretation. An accepted three-coordinate record is not automatically an exact mathematical vector, a measured displacement, or a physical particular. Each reading requires a mapping. Correct execution alone does not supply a coordinate frame, measurement protocol, or metaphysical account of the represented entity.
+
+The question examined here is: **how can a self-defined symbolic model govern staged construction while exposing distinct bridges to computation, ontology, empirical evidence, and metaphysical interpretation?** The proposed answer is a signature-closed kernel with explicit syntax and acceptance rules. External commitments are declared through bridge contracts rather than inferred from artifact names.
+
+The term *closed* is restricted. It means that a module’s symbols, AST variants, and admissible rule forms are explicitly enumerated and that free references are rejected. It does not mean that the model describes everything, proves its own consistency, or adopts a closed-world account of reality. Similarly, *agnostic* means independent of a selected application ontology, machine representation, and metaphysical position. The kernel still chooses a finite expression discipline and classical many-sorted contract logic; it is not neutral among all possible logics.
+
+This revision adds an executable EBNF definition and a typed machine-readable kernel above the existing vector realization profile. It also separates empirical correspondence from logical domain interpretation. The supplied parser and inspectors establish only the limited checks reported below, not a verified implementation of the architecture.
+
+## 2. Related foundations and contribution boundary
+
+Gruber’s translation approach connects a shared ontology specification with specialized representation systems while addressing preservation of declarative content [1]. This motivates separating an abstract description from its selected representation. The present architecture makes that separation a construction boundary and requires an explicit specialization artifact.
+
+Atkinson and Kühne examine modeling levels and their relations [2]. Their work motivates keeping construction edges distinct from classification. The four categories proposed here are not identified with a conventional four-level metamodeling stack.
+
+Partial evaluation produces a residual program from a program and known inputs [3]. Specialization uses a related idea: recorded substitutions fix some choices and preserve unresolved ones. This is a design analogy, not an inherited evaluator-correctness theorem. Design by contract gives assertions an explicit role in software construction [4]; the architecture similarly retains named predicates across phase boundaries.
+
+PROV-DM supplies concepts for entities, activities, and derivations [5]. Construction histories could be exported using those concepts. However, this architecture’s specialization relation is not automatically PROV’s specializationOf relation. Construction dependency and a more specific description of the same thing require separate interpretations.
+
+Plotkin’s structural approach specifies computation through inference rules for behavior [6]. This paper uses rules for its own expression language and construction controller, without borrowing another language’s soundness theorem. Guarino examines formal ontological principles in knowledge representation [7]. The proposed ontology and metaphysical bridges record such commitments explicitly rather than treating software roles as an exhaustive account of reality.
+
+The contribution is a specification architecture with a declared symbolic language and four typed bridge interfaces. It is not a general subtyping calculus, a complete satisfiability solver, or a proof of a particular metaphysics. The references provide selected foundations rather than systematic coverage of alternative systems.
+
+## 3. A signature-closed, representation-agnostic kernel
+
+### 3.1 Two realms and four artifact roles
+
+| Realm | Model category | Object category |
+|---|---|---|
+| Abstract Ω | Ω‡: reusable template | Ω†: named abstract specialization |
+| Concrete β | β‡: representation-bound schema | β†: validated materialized instance |
+
+The mandatory path is:
+
+```text
+Ω‡ ──specialize──▶ Ω† ──bind──▶ β‡ ──instantiate──▶ β†
+```
+
+These edges construct distinct artifacts. They do not mutate one artifact’s identity through four roles. Every schema identifies its exact specialization and template root. Direct template-to-schema binding is excluded; an identity specialization may be generated but must remain explicit.
+
+“Concrete” means committed to an execution and representation interpretation. It does not mean physical, independently existing, or mathematically real-valued. A role named “object” does not automatically denote a metaphysical particular.
+
+### 3.2 Kernel definition and closure
+
+Define the formal kernel as:
+
+```text
+𝕂 = (Σ, Ty, Expr, Form, Decl, J, R, I, Ports)
+```
+
+Σ is a finite declared signature; Ty is the inductively generated type language; Expr is the finite computational-expression language; Form is the contract-formula language; Decl contains artifact declarations. J names admissible judgments, R gives their construction rules, I contains required invariants, and Ports identifies explicit interpretation and implementation boundaries.
+
+Closure has five requirements:
+
+1. Every named type, operation, predicate, and artifact reference resolves in its declared namespace.
+2. Type and AST constructors belong to a fixed, versioned grammar.
+3. Formula variables are bound; expression variables are declared or locally bound.
+4. Derived definitions are acyclic and primitive selection is explicit.
+5. A boundary judgment is declared as a port with a contract; hidden evaluators and implicit conversions are forbidden.
+
+A closed module may contain uninterpreted domain sorts and operations. Their interpretations range over structures satisfying the declared contracts. This is parameterization, not permission for unresolved names or arbitrary runtime behavior. An implementation must supply an interpretation before executing the corresponding operation.
+
+The core permits any explicitly declared abstract sort. Bool and finite sequences provide logical and structural organization; Nat and Int are available in the demonstration profile. Float64 belongs to an optional concrete realization. The version 1.0.0 vector inspector’s restricted type catalog is therefore not a restriction of the abstract kernel.
+
+### 3.3 Relations and identities
+
+| Judgment or relation | Meaning | Does not establish |
+|---|---|---|
+| P of M | Specialization source | Subtyping |
+| S specializes P; S :: M | Binding source and template root | Domain membership |
+| o ≔ S(v) | Construction request | Successful publication |
+| o : S | Accepted schema conformance | External existence |
+| MapsC(a,c) | Model/runtime correspondence | Correct compilation by itself |
+| MapsO(a,d) | Model/domain correspondence | Empirical measurement |
+| MapsE(a,o,k) | Model/observation correspondence in context | Support without protocol checks |
+| MapsH(a,h) | Model/profile correspondence | Actual-world truth |
+
+Every artifact has an immutable identity/version pair. Value equality and external-referent identity are different relations. Mutable aliases cannot replace exact dependencies. Similar record layouts or a common template do not imply substitutability; <: is reserved for a separate extension.
+
+## 4. TRAL: the abstract symbolic language
+
+### 4.1 Complete EBNF and lexical boundary
+
+The file symbolic-language.ebnf defines TRAL 1.0 in executable EBNF using the Lark dialect. A colon introduces a production, | denotes alternatives, ? marks optional or inlined productions according to its syntactic position, and * denotes repetition. Quoted strings are terminals; lexical regular expressions are explicitly declared. There are no imported grammar rules or embedded semantic callbacks.
+
+The complete file defines declarations for sorts, logical signatures, definitions, axioms, interfaces, operation profiles, all four artifact roles, and the four bridge kinds. The following is an excerpt; the companion file is the complete grammar:
+
+```text
+?declaration: sort_decl | function_decl | predicate_decl | axiom_decl | definition_decl
+            | interface_decl | profile_decl | template_decl | specialization_decl
+            | schema_decl | instance_decl | bridge_decl
+
+?type: "Bool"                          -> bool_type
+     | "Nat"                           -> nat_type
+     | "Int"                           -> int_type
+     | "sort" "(" NAME ")"            -> named_type
+     | "var" "(" NAME ")"             -> variable_type
+     | "Seq" "⟨" type "⟩"             -> sequence_type
+
+?expression: "lit" "(" type "," value ")"                      -> literal_expression
+           | "ref" "(" NAME ")"                               -> reference_expression
+           | "call" "(" NAME ("," expression)* ")"            -> call_expression
+           | "seq" "(" type ("," expression)* ")"             -> sequence_expression
+           | "map" "(" NAME "↦" expression "," expression ")" -> map_expression
+           | "fold" "(" NAME "," expression "," expression ")" -> fold_expression
+           | "if" "(" expression "," expression "," expression ")" -> conditional_expression
+```
+
+Identifiers use a fixed ASCII lexical rule; architectural and logical punctuation is Unicode. Versions contain three canonical decimal components. Raw quoted strings have no escapes and exclude quotation, backslash, and control characters. The language intentionally has no arbitrary source-code escape. Concrete bit payloads can appear in concrete declarations, but not as implicit interpretations of abstract values.
+
+Parsing establishes grammatical structure only. Scope resolution, abstract closure, and typing are subsequent judgments. A syntactically valid expression can still contain an undeclared operation or an inappropriate concrete type.
+
+### 4.2 Types and computational expressions
+
+The typing judgment is Γ; Δ; Π ⊢ e : τ, where Γ contains declared signatures and exact references, Δ contains type variables, and Π contains value names. Type variables have kind Type and are distinct from unresolved value slots θₚ.
+
+Representative rules are:
+
+```text
+Π(x) = τ
+──────────────
+Π ⊢ ref(x) : τ
+
+f : τ₁ × … × τₙ → τ     ∀i, Π ⊢ eᵢ : τᵢ
+────────────────────────────────────────────
+Π ⊢ call(f, e₁,…,eₙ) : τ
+
+Π ⊢ s : Seq⟨τ⟩     Π, x:τ ⊢ body : υ
+───────────────────────────────────────────
+Π ⊢ map(x ↦ body, s) : Seq⟨υ⟩
+
+Π ⊢ z : τ     Π ⊢ s : Seq⟨υ⟩     f : τ × υ → τ
+────────────────────────────────────────────────
+Π ⊢ fold(f, z, s) : τ
+```
+
+A conditional has a Bool condition and equally typed branches. Map binders may not shadow names in scope. Computational expressions have no unbounded recursion, mutable state, general function values, or implicit coercions. Sequences are finite. Primitives must be total and deterministic on their declared carriers under the selected interpretation.
+
+Opaque abstract sorts do not acquire literal decoders by declaration alone. Their values may be introduced through declared operations or parameters. Literal decoding for a concrete carrier is a separate representation contract. The supplied abstract checker demonstrates typing with an uninterpreted SampleKind, independently of Float64.
+
+### 4.3 Contract logic is separate from executable validation
+
+TRAL also defines many-sorted first-order contract formulas:
+
+```text
+?term: "v" "(" NAME ")"                   -> variable_term
+     | "f" "(" NAME ("," term)* ")"      -> application_term
+
+?formula: "⊤"                              -> true_formula
+        | "⊥"                              -> false_formula
+        | "p" "(" NAME ("," term)* ")"   -> atomic_formula
+        | "eq" "(" term "," term ")"    -> equality_formula
+        | "¬" "(" formula ")"            -> negation_formula
+        | "(" formula "∧" formula ")"   -> conjunction_formula
+        | "(" formula "∨" formula ")"   -> disjunction_formula
+        | "(" formula "⇒" formula ")"   -> implication_formula
+        | "∀" NAME ":" NAME "." formula  -> universal_formula
+        | "∃" NAME ":" NAME "." formula  -> existential_formula
+```
+
+Function and predicate signatures determine argument sorts. Equality requires equally sorted terms; logical binders must be scoped and non-shadowing. Definitions have typed parameters and an acyclic predicate-dependency graph. Closed axioms and obligations have no free variables.
+
+The JSON/YAML representation uses tagged formula and term ASTs rather than opaque formula strings. The supplied inspector checks their structural validity and sorting. It does not prove them. Quantified contract formulas are not admitted as unrestricted runtime validators; residual predicates must remain executable expressions in the restricted computational language.
+
+Classical truth in a declared structure must also be distinguished from a checker’s knowledge state. unknown is an evidence outcome, not a third truth value silently added to the contract logic. Failure to establish φ does not establish ¬φ.
+
+## 5. Artifact declarations and staged acceptance
+
+### 5.1 Templates and specialization
+
+A template is M = (identity, Δ, Pₛ, Pᵢ, I, C, D). Pₛ and Pᵢ contain schema-mode and instance-mode parameters, I contains interface requirements, C contains named Bool predicates, and D contains typed derived definitions.
+
+```text
+scoped(M) ∧ typed(M) ∧ abstractClosed(M) ∧ acyclic(D)
+───────────────────────────────────────────────────
+Γ ⊢ M wf
+
+Γ ⊢ M wf ∧ fresh(identity(M), A)
+────────────────────────────────
+publishTemplate(M) ⇓ published(M)
+```
+
+Template publication does not certify satisfiability. Type and schema-mode bindings must be complete before schema publication; instance-mode values may remain open or be fixed earlier. Derived members are never caller inputs.
+
+A specialization P = (identity, M, σ) records a typed partial substitution:
+
+```text
+published(M) ∧ compatible(σ,M) ∧ typed(σ)
+───────────────────────────────────────
+specialize(M,σ) ⇓ P
+```
+
+It may not add fields, change modes, weaken predicates, or replace derived expressions. Remaining slots are computed from declarations and σ. Fixed choices cannot be overridden downstream. General specialization chains remain outside the core.
+
+### 5.2 Binding and preserved obligations
+
+A binding environment B chooses unresolved carriers, fixed values, representations, operation implementations, and evidence. With σ it defines interpretation μ. A schema records constants Kₛ and open inputs Uₛ, exact sources, derived plans, and obligation evidence.
+
+```text
+published(P) ∧ requiredBindingsClosed(P,B)
+∧ fixedCommitmentsPreserved(σ,μ)
+∧ interfacesAdmissible(B) ∧ representationsAdmissible(B)
+∧ staticDischarged(Cₛ) ∧ faithfulValidatorsAttached(Cᵣ)
+─────────────────────────────────────────────────────
+bind(P,B) ⇓ S
+```
+
+A partial representation must declare its admitted subset. Representation existence, domain coverage, and exact arithmetic preservation are separate obligations. The optional vector profile uses exact typed-value preservation and a single selected interface. The abstract kernel does not prescribe that particular carrier or interface vocabulary.
+
+Dependencies are computed syntactically:
+
+```text
+depₛ(c) = expandDerived(fv(c)) ∩ Uₛ
+Cₛ = {c ∈ C ∣ depₛ(c) = ∅}
+Cᵣ = {c ∈ C ∣ depₛ(c) ≠ ∅}
+Cₛ ∩ Cᵣ = ∅; Cₛ ∪ Cᵣ = C under μ
+```
+
+Local binders are excluded from free references, and derived dependencies are expanded transitively. This is not a semantic-independence solver. An input mentioned in an algebraically constant expression remains a syntactic dependency. Recorded dependencies must match the computation; padding a static predicate’s dependency list cannot move it to runtime.
+
+Binding evaluates any schema-only derived prerequisites before discharging static predicates. Unknown evidence, unsupported computation, or a false static predicate blocks publication. Every residual predicate retains its inherited identity and faithful validator. Predicate identity includes the exact template reference and local identifier.
+
+### 5.3 Instance construction and evidence admission
+
+Let v supply exactly Uₛ, let ρ₀ = Kₛ ⊎ v, and let closeᴰ evaluate the derived plan.
+
+```text
+published(S) ∧ dom(v)=Uₛ ∧ InputsOKₛ(v)
+∧ ρ = closeᴰ(Kₛ ⊎ v)
+∧ ∀c ∈ Cᵣ, ⟨c,ρ⟩ ⇓μ true
+──────────────────────────────────────
+instantiate(S,v) ⇓ o:S
+```
+
+Carrier and structural adapters run before computations relying on them. Constants and derived values cannot be overridden. A dependency-respecting schedule checks each residual predicate and computes each required derived value. Only successful construction publishes an immutable instance. Failed provisional storage is not a valid object.
+
+Evidence admission is a separate judgment admitₚ(E,φ). A satisfied label does not prove itself. Admission requires a matching proposition and either an accepted mechanical check, a verified certificate, or an explicitly allowlisted trusted contract. Unproved assumptions may support conditional statements but are not mechanically checked facts. Unknown and not_checked do not discharge static obligations.
+
+The architecture does not authenticate a malicious evidence record or verify primitive code by declaration. Its preservation arguments are conditional on admitted evidence and selected validators satisfying their contracts.
+
+## 6. Machine-readable computation model
+
+### 6.1 Session controller
+
+The files closed-model.yaml and closed-model.json encode one finite controller with phases template, specialization, binding, and instantiation. Each construction session produces one new artifact. The controller states are checking, ready, published, and rejected.
+
+```text
+q = ⟨A, phase, control, payload, ρ, k⟩
+```
+
+A contains published artifacts. The controller advances a finite check schedule and admits publication only after the appropriate stage judgments have succeeded. It does not silently reinterpret the four artifact categories as control states.
+
+Its finite inputs are step_result and admission_result, each drawn from satisfied, violated, unknown, unsupported, and resource_failure, together with plan_complete and fresh. Guards are tagged Boolean ASTs over these fields. Effects belong to a closed set: advance_cursor, publish_candidate, leave_registry_unchanged, and emit_error. Arbitrary source code is not an effect.
+
+The publication transition is encoded as the following complete transition record:
+
+```yaml
+id: publish
+from: ready
+to: published
+when:
+  node: and
+  left:
+    node: and
+    left:
+      node: test
+      test: {field: admission_result, equals: satisfied}
+    right:
+      node: test
+      test: {field: fresh, equals: true}
+  right:
+    node: and
+    left:
+      node: test
+      test: {field: plan_complete, equals: true}
+    right:
+      node: test
+      test: {field: step_result, equals: satisfied}
+effects: [publish_candidate]
+```
+
+Every unsuccessful required check leads to rejection with the registry unchanged. Terminal states have no outgoing transitions. Publication requires fresh identity and successful admission; other transitions cannot modify the registry. Atomic insertion remains an implementation requirement, especially under concurrency.
+
+### 6.2 Declared host judgments
+
+The model lists the host judgments needed by each phase, including exact source resolution, required binding closure, static-derived evaluation, static evidence admission, representation contracts, and residual validation. admission_result means that every required judgment for that phase has an admissible satisfied result.
+
+These judgments are explicit ports, not hidden solutions. A controller can have correct dispatch while a host checker gives a wrong answer. The finite tests therefore establish controller properties only. They do not prove the host, primitive library, or registry correct. The controller is a finite control projection: payload values, cursor bounds, and the consistency of host-reported plan completion with the actual schedule require a concrete realization. Dispatch coverage alone is not a liveness or full-state reachability proof.
+
+Expression evaluation ⟨e,ρ⟩ ⇓μ w uses left-to-right arguments, ordered folds, and selected branches only. Finite sequences, acyclic derived definitions, and total deterministic primitives give a terminating semantic expression plan. This does not guarantee evidence-search termination or completion within finite resources.
+
+### 6.3 Admitted semantic states
+
+```text
+⟦S⟧μ = {ρ ∣ ∃v:
+  dom(v)=Uₛ ∧ InputsOKₛ(v)
+  ∧ ρ=closeᴰ(Kₛ ⊎ v)
+  ∧ ∀c ∈ Cₛ ∪ Cᵣ, ⟦c⟧μ,ρ=true}
+```
+
+Successful construction belongs to this set under the stated evidence and implementation assumptions. The set may be empty. Publication closure, satisfaction preservation, and non-emptiness are not interchangeable claims.
+
+## 7. Bridge B_C: model to computation
+
+The kernel and an implementation are different objects. B_C relates an admitted model state a to a runtime state c through MapsC(a,c). The realization domain InComputeDomain is explicit; a bounded runtime need not realize the entire abstract carrier.
+
+The machine-readable contract includes:
+
+```text
+∀a: ModelState.
+  ModelAdmitted(a) ∧ InComputeDomain(a)
+  ⇒ ∃c: RuntimeState. MapsC(a,c)
+
+∀a: ModelState. ∀c: RuntimeState.
+  MapsC(a,c) ∧ RuntimeAccepted(c) ⇒ ModelAdmitted(a)
+
+∀a: ModelState. ∀c: RuntimeState. ∀d: RuntimeState.
+  MapsC(a,c) ∧ RuntimeStep(c,d)
+  ⇒ ∃b: ModelState. ModelSteps(a,b) ∧ MapsC(b,d)
+```
+
+ModelSteps is to be interpreted as the permitted source-step closure, including stuttering when appropriate to the binding. The third obligation is forward simulation, not bisimulation. Domain adequacy establishes the existence of a representation, not termination or acceptance-completeness. A separate non-vacuity obligation requires at least one admitted state in the declared realization domain.
+
+For a concrete implementation, these obligations must bind actual encoders, operations, validators, and state relations. The supplied tools do not discharge them. They parse TRAL and lower computational expressions and contract formulas to ASTs. They do not compile a complete artifact bundle into an executing runtime.
+
+This distinction closes a common ambiguity: machine-readable model syntax is not itself a correct implementation. The computation bridge states what evidence would justify that further claim.
+
+## 8. Bridge B_O: model to ontology
+
+An ontology bridge relates a model state a to a domain denotation d. It declares a signature Σₒ, theory Tₒ, interpretation structure 𝔇, and mapping domain. The contract requires domain adequacy where claimed and preservation of the relevant assertions:
+
+```text
+ModelAdmitted(a) ∧ MapsO(a,d) ⇒ DomainAdmissible(d)
+```
+
+More specifically, for an inherited predicate c and a declared map ηₛ:
+
+```text
+ρ ∈ ⟦S⟧μ ∧ ⟦c⟧μ,ρ=true ⇒ 𝔇 ⊨ ĉ(ηₛ(ρ))
+```
+
+The reading ĉ and its transfer evidence must be supplied. Assertions beyond inherited predicates require their own evidence. A claim that 𝔇 satisfies Tₒ also needs justification. Merely naming the theory is insufficient.
+
+An exact operation interpretation may require η(μ(f)(x₁,…,xₙ)) = fᴰ(η(x₁),…,η(xₙ)). Approximate realizations instead need a stated relation or error specification and preservation arguments for the conclusions actually claimed. The architecture supplies no generic numerical approximation theorem.
+
+B_O does not identify artifact provenance with classification. Member(ηₛ(ρ), Vector3) requires a domain predicate and its interpretation contract. A schema’s origin in Vec3 is not sufficient. Neither injectivity nor surjectivity follows from a shared source.
+
+## 9. Bridge B_E: model to empirical evidence
+
+### 9.1 Correspondence and observation context
+
+An empirical bridge relates model state a to observation record o in context k through MapsE(a,o,k). It declares what is predicted, what is observed, and how they are compared. Logical ontology satisfaction alone supplies none of those correspondences.
+
+A protocol must specify a prediction map, an observation-normalization map, and a comparison criterion. In this proposal, the context records the applicable protocol and the designation of the measured quantity. It also identifies coordinate frame and units where applicable. The observation record supplies provenance, observation time, calibration references, measured payload, and uncertainty specification.
+
+The kernel does not prescribe a particular instrument, uncertainty distribution, or statistical test. Those choices must be supplied by the application and fixed before assessing the relevant observations. Calling a numerical tolerance “uncertainty” without defining its meaning is not sufficient. CalibrationAccepted may include a protocol-justified finding that instrument calibration is inapplicable; unit/frame requirements may similarly be justified for dimensionless or nonspatial data. Such applicability findings need explicit evidence and are not automatic true defaults.
+
+### 9.2 Formal evidence gates
+
+The typed kernel defines readiness as a conjunction on the same model, observation, and context:
+
+```text
+EmpiricalReady(a,o,k) ≔
+  HasProvenance(o,k)
+  ∧ ProtocolApplicable(a,o,k)
+  ∧ CalibrationAccepted(o,k)
+  ∧ UnitFrameCompatible(a,o,k)
+  ∧ UncertaintySpecified(o,k)
+  ∧ CriterionDeclared(a,k)
+
+EmpiricalSupports(a,o,k) ≔
+  MapsE(a,o,k) ∧ ModelAdmitted(a)
+  ∧ EmpiricalReady(a,o,k) ∧ WithinCriterion(a,o,k)
+```
+
+CriterionDeclared includes the protocol’s requirement that the comparison rule be established independently of the assessment result. WithinCriterion is not a hidden universal metric: an application must define its inputs, normalization, and pass/fail interpretation. These gates are represented by sorted predicate ASTs; asserting a predicate name does not establish the gate’s empirical truth.
+
+The companion inspector unfolds positive conjunctive definitions and checks that the declared empirical prerequisites apply to the same arguments. This guards against a record retaining the word calibration while applying it to another observation or placing it under a negation. It does not inspect a calibration certificate or validate an instrument.
+
+### 9.3 Support, challenge, and unknown
+
+An assessment may report supported_under_protocol when all prerequisites are justified and the declared criterion passes. It may report challenged_under_protocol when the prerequisites are justified and the criterion fails. Missing correspondence, unavailable calibration, or unsupported uncertainty evaluation gives unknown. A protocol outside its declared applicability gives not_applicable.
+
+These are evidence-status outcomes, not additional truth values of the first-order logic. Absence of an observation record generates neither positive nor negative empirical facts. A failed criterion challenges the specified prediction/correspondence/protocol combination; it is not automatically a disproof of every associated ontological or metaphysical assertion.
+
+The supplied observation list is empty. The vector fixture is synthetic specification data, not a measurement. No empirical support, calibration event, or measured displacement is reported.
+
+## 10. Bridge B_H: model to metaphysical interpretation
+
+A metaphysical profile ℋ = (Σₕ,Tₕ,κ,ℰₕ) declares categories and relations, axioms, a partial typed interpretation, and application assumptions. It may distinguish informational artifacts from represented contents or quantities. The abstract kernel selects no such profile as universally correct.
+
+B_H relates model states to profile objects and requires explicit consistency and applicability premises:
+
+```text
+ModelAdmitted(a) ∧ MapsH(a,h)
+∧ ProfileConsistent(h) ∧ ProfileApplicable(h)
+⇒ ProfileAdmissible(h)
+```
+
+A detailed translation κ must additionally preserve the relevant source axioms. The typed relational contract specifies that obligation’s interface; it is not an implementation or proof of an arbitrary theory translator.
+
+A profile-relative consequence has the form:
+
+```text
+Tₕ ∪ κ(Fₒ) ∪ Eₒ ⊨ χ
+```
+
+A compatibility claim needs a model witness or an explicitly stated consistency assumption to avoid vacuous consequence from inconsistent premises. Conditional consistency cannot be promoted to checked consistency. A logical interpretation’s nonempty sort domains do not by themselves designate actual external entities.
+
+External application requires justification of the profile’s applicability and the relevant premises. In particular:
+
+```text
+o:S ⇏ ∃w Represents(o,w,t)
+```
+
+Represents needs a referent designation and contextual evidence. Neither memory allocation nor satisfaction of a contract formula supplies that evidence.
+
+The four bridges form a set of interfaces rather than a mandatory metaphysical pipeline:
+
+```text
+                         B_C ──▶ runtime interpretation
+                        /
+abstract kernel 𝕂 ─────┼── B_O ──▶ domain interpretation
+                        ├── B_E ──▶ observation + protocol + context
+                        └── B_H ──▶ metaphysical profile
+```
+
+Bridge composition is permitted only when source/target types, contexts, and assumptions match. Computational acceptance cannot bypass empirical correspondence, and empirical agreement cannot silently establish an unrestricted metaphysics. A core application may omit bridges for claims it does not make.
+
+## 11. Vector realization and symbolic example
+
+The canonical file vector.symbolic.tral contains the full declared kernel contract signature, typed empirical definitions, vector declarations, and all four bridge requirements. A template fragment is:
+
+```text
+Ω‡ Vector@1.0.0⟨T⟩ requires VectorArithmetic@1.0.0 {
+  schema dim : Nat;
+  instance coords : Seq⟨var(T)⟩;
+  derived squared_length : var(T) ≔
+    fold(add, call(zero), map(x ↦ call(multiply, ref(x), ref(x)), ref(coords)));
+  derived length : var(T) ≔ call(sqrt, ref(squared_length));
+  ◊ positive_dimension : call(gt, ref(dim), lit(Nat, "0"));
+  ◊ matching_dimension : call(eq, call(size, ref(coords)), ref(dim));
+  ◊ finite_coordinates : call(all, map(x ↦ call(isFinite, ref(x)), ref(coords)));
+  ◊ finite_squared_length : call(isFinite, ref(squared_length));
+  ◊ finite_length : call(isFinite, ref(length));
+}
+```
+
+The source declares VectorArithmetic before use. That interface requires total deterministic zero, add, multiply, sqrt, and isFinite operations. It does not assert real-field laws or norm axioms. Vec3 fixes dim = 3; Float3Vector selects Float64 and F64StrictV1.
+
+F64StrictV1 remains a proposed numerical contract, not a certified library. Its carrier includes finite binary64 values, infinities, and a canonical quiet NaN. It specifies correctly rounded operations with round-to-nearest, ties-to-even, nontrapping exceptions, gradual underflow, and no reassociation, fused substitution, or extended-precision intermediates. The fold preserves coordinate order.
+
+positive_dimension is static. The remaining predicates depend on coords, including through derived definitions. Shape validation precedes fixed-array use. The recorded schedule checks coordinate shape and finiteness, derives squared_length, checks its finiteness, derives length, and checks its finiteness.
+
+For [1.0,2.0,3.0], the analytically specified squared_length is 14.0 and length is approximately 3.7416573867739413 under that profile. The bundle records them as expected_derived metadata. validation.result remains not_executed; the β† record names an intended category, not an already published instance.
+
+The four interpretations differ:
+
+| Bridge | What a completed application would establish | Evidence here |
+|---|---|---|
+| B_C | Correct realization of the admitted symbolic computation in a selected runtime | Source/AST and finite-controller checks only; no runtime proof |
+| B_O | Meaning in a declared operational vector domain, or a separately justified mathematical domain | Conditional mapping; no automatic exact-real norm |
+| B_E | Agreement of a predicted quantity with actual observations under a stated protocol | No observations or empirical support supplied |
+| B_H | Consequences within a declared information-artifact or other metaphysical profile | Conditional profile; no actual-world truth claim |
+
+A different concrete carrier or domain can reuse the abstract commitments if it supplies the required contracts. Such reuse is a specification permission, not demonstrated interoperability between independent implementations.
+
+## 12. Machine-readable package and checks
+
+### 12.1 Layered companion files
+
+All companion files remain in the same formal-specification project.
+
+| Layer | Files | Role |
+|---|---|---|
+| Architecture contract | architecture.spec.yaml; architecture.spec.json | Requirements, scope, and separation of kernel from optional vector profile |
+| Symbolic language | symbolic-language.ebnf; vector.symbolic.tral | Complete executable EBNF and canonical source example |
+| Closed kernel | closed-model.yaml; closed-model.json | Declared signatures, definitions, controller, four bridges, and open obligations |
+| Kernel structure | closed-model.schema.json | Draft 2020-12 schema for typed kernel records |
+| Vector exchange profile | artifact-bundle.schema.json; vector.bundle.yaml; vector.bundle.json | Closed candidate-record syntax and matching example serializations |
+| Inspection tools | check_spec.py; check_model.py | Parsing, selected typing and closure checks, AST agreement, finite dispatch tests |
+| Usage and limits | README.md | Reproduction commands and exact coverage boundaries |
+
+“JSON Schema 12” is interpreted as JSON Schema Draft 2020-12. Both schemas declare the standard dialect URI. Their structural acceptance is distinct from semantic publication.
+
+YAML and JSON mirrors must denote the same data tree. UTF-8 is required. Duplicate keys, YAML aliases/anchors/merge keys/custom tags, native nonfinite JSON numbers, and implicit YAML 1.1 boolean/timestamp coercions are excluded. Nat/Int payloads use canonical decimal strings. Float64 uses 16 lowercase hexadecimal bit digits in most-significant-byte-first order, preserving signed zero and exceptional values without nonstandard JSON numbers.
+
+### 12.2 What is machine-readable and checked
+
+The new kernel is not a prose document merely serialized as YAML. Its logic has tagged term/formula constructors, typed symbol tables, acyclic definitions, and closed variable scopes. Its controller has structured tests and effects. Bridge obligations are parsed ASTs, and the source example’s obligations and definitions are compared against those records.
+
+The older vector profile retains documentary formula fields as an application-level candidate format. Those strings are not promoted to formal proofs. Normative typed kernel contracts now reside in closed-model.*; the profile’s attached commentary does not replace them.
+
+The checks cover both Draft 2020-12 schemas, three YAML/JSON mirror pairs, the original vector fixture invariants, TRAL parsing, abstract expression typing, logical sorting, definition closure, and source-to-AST agreement. They examine all 400 controller state/input combinations in the declared finite dispatch domain, including terminal-state behavior. This is exhaustive for that finite guard table, not a model check of arbitrary value states or host implementations.
+
+Positive syntax/AST checks do not imply a complete source-to-runtime compiler. The supplied lowering covers expressions and formulas and inspects the example’s signatures and definitions; it does not establish full declaration elaboration or compiler correctness. The repository commit records the executed test summary.
+
+### 12.3 Candidate records and evidence
+
+The supplied vector bundle has purpose conformance_fixture. No parser or structural validator publishes artifacts. A satisfied record field, conditional bridge, or expected output is not self-authenticating evidence.
+
+All four kernel bridge records remain conditional with evidence_status not_supplied. Empirical definitions are formal gating rules, not assertions that calibration or observations exist. observation_records is empty. Unknown evidence never becomes a successful publication or a negative empirical conclusion by default.
+
+## 13. Conditional properties and evaluation boundaries
+
+**Proposition 1: signature closure.** An accepted kernel record has no undeclared logical symbols, unbound formula variables, or unsupported term/formula constructors within the inspected fragment.
+
+*Argument.* Closed schemas admit only declared constructor variants. Signature and binder checks inspect each finite AST. Definition checking rejects cycles. This establishes syntactic closure and sorting, not consistency or truth of the formulas.
+
+**Proposition 2: staged provenance and binding closure.** Every published instance has an exact schema/specialization/template path and no unresolved required bindings, assuming the declared publication rules are enforced.
+
+*Argument.* Each stage requires its exact published predecessor and complete stage-specific bindings. Following required references gives the path. Freshness and registry integrity remain implementation assumptions.
+
+**Proposition 3: conditional predicate preservation.** Successful construction satisfies all inherited predicates under μ when substitution, dependency analysis, evidence admission, and validators meet their contracts.
+
+*Argument.* The dependency partition retains the full predicate family. Static predicates hold by admitted evidence after prerequisite evaluation. Residual predicates hold by successful construction checks. Immutability prevents later silent replacement of values or operations. This says nothing about exact-real arithmetic or scientific adequacy unless separately interpreted.
+
+**Proposition 4: finite controller dispatch.** For the supplied guard table, each nonterminal state has exactly one enabled transition for each declared input combination. Terminal states have none. No failure or unready input enables publication.
+
+*Argument.* The supplied inspector enumerates the finite input domain and checks enabled transitions and effect restrictions. Its result is relative to the table and inspector. It does not prove that a host’s satisfied result is sound.
+
+**Proposition 5: conditional bridge transfer.** A target claim follows only when the corresponding mapping, domain, and preservation obligations are met. Agreement of source syntax and target AST is insufficient.
+
+*Argument.* B_C requires representation and simulation evidence; B_O requires domain transfer; B_E requires an applicable empirical protocol and its justified gates; B_H requires profile consistency, applicability, and translation evidence. None is supplied merely by the other three.
+
+These are paper-level arguments and limited executable checks, not machine-checked metatheory. The remaining work includes a full elaborator and construction engine, proof-object and certificate interfaces, numerical-profile verification, and a publication implementation with an explicit trusted base.
+
+Evaluation should also use a structurally different domain and an independent implementation. Empirical validation requires actual observation data and a prospective comparison protocol. Metaphysical interpretation needs a declared position and argument for its applicability. No performance, usability, or empirical-superiority result is reported.
+
+## 14. Evolution and conclusion
+
+Kernel extensions, templates, schemas, operation profiles, and bridges receive successor versions. Existing descendants retain exact dependencies. Migration constructs and validates a target artifact; a failed migration leaves the original intact. A changed correspondence or metaphysical profile requires renewed interpretation evidence even if the stored values are unchanged.
+
+The architecture now specifies an abstract symbolic language and a signature-closed kernel rather than relying only on descriptive notation. Its machine-readable controller separates execution flow from explicit host judgments. Four bridge contracts distinguish realization in computation, domain meaning, empirical correspondence, and metaphysical interpretation.
+
+The result is a self-defined specification discipline with inspectable syntax and stated semantic boundaries. Closure is relative to declared signatures and assumptions. Stronger claims require evidence for the relevant bridge; structural validity, a synthetic example, or a conditional profile cannot substitute for that evidence.
+
+## References
+
+[1] Gruber, T. R. (1993). A translation approach to portable ontology specifications. *Knowledge Acquisition, 5*(2), 199–220. https://doi.org/10.1006/knac.1993.1008
+
+[2] Atkinson, C., & Kühne, T. (2001). The essence of multilevel metamodeling. In M. Gogolla & C. Kobryn (Eds.), *«UML» 2001—The Unified Modeling Language: Modeling Languages, Concepts, and Tools* (Lecture Notes in Computer Science, Vol. 2185, pp. 19–33). Springer. https://doi.org/10.1007/3-540-45441-1_3
+
+[3] Jones, N. D., Gomard, C. K., & Sestoft, P. (1993). *Partial evaluation and automatic program generation*. Prentice Hall International. ISBN 0-13-020249-5. Author-maintained description: https://raspi.itu.dk/people/sestoft/pebook/
+
+[4] Meyer, B. (1992). Applying “design by contract.” *Computer, 25*(10), 40–51. https://doi.org/10.1109/2.161279
+
+[5] Moreau, L., & Missier, P. (Eds.). (2013). *PROV-DM: The PROV Data Model*. W3C Recommendation, 30 April 2013. https://www.w3.org/TR/2013/REC-prov-dm-20130430/
+
+[6] Plotkin, G. D. (2004). A structural approach to operational semantics. *The Journal of Logic and Algebraic Programming, 60–61*, 17–139. https://doi.org/10.1016/j.jlap.2004.05.001
+
+[7] Guarino, N. (1995). Formal ontology, conceptual analysis and knowledge representation. *International Journal of Human-Computer Studies, 43*(5–6), 625–640. https://doi.org/10.1006/ijhc.1995.1066
+
+## Appendix A. Requirement traceability
+
+| Requested requirement | Provision | Claim boundary |
+|---|---|---|
+| Abstract symbolic language defined by BNF/EBNF | Complete symbolic-language.ebnf; parseable canonical source | Parsing is not full elaboration |
+| Abstract agnostic self-defined closed model | Declared signature, inductive ASTs, closure checks, explicit ports | Not closed-world truth or theory-free neutrality |
+| Machine-readable computation model | Structured finite guards, effects, host-check registry, and stage admission table | Host correctness remains an assumption |
+| Model bridge to computation | B_C adequacy, soundness, simulation, and non-vacuity obligations | Not a compiler/runtime proof |
+| Model bridge to ontology | B_O mapping domain and assertion-transfer obligations | Not provenance-based membership |
+| Model bridge to empirical evidence | B_E observation/context relation, readiness gates, comparison criterion | No observations or support supplied |
+| Model bridge to metaphysics | B_H profile mapping, consistency, applicability, and translation obligations | No external existence derived from validation |
+| Unicode and machine exchange | UTF-8 notation, YAML/JSON mirrors, Draft 2020-12 schemas | Serialization does not establish semantics |
+
+## Appendix B. Conformance levels
+
+| Level | Meaning | Supplied status |
+|---|---|---|
+| L0 | Restricted UTF-8 JSON/YAML and TRAL lexical/syntax processing | Parsers and tests supplied |
+| L1 | Draft 2020-12 structural validation | Two schemas supplied |
+| L2 | Selected typing, closure, dependency, source/AST, and controller checks | Explicit subset supplied |
+| L3 | Full construction execution and evidence-content verification | Not supplied |
+| L4 | Bridge-obligation proofs and profile-model certification | Not supplied |
+| L5 | Actual-world applicability and empirical-reference assessment | Not supplied |
+
+## Appendix C. Evidence and reuse notes
+
+The four-category design, parameter modes, and vector scenario originate in the author-supplied design. TRAL and its closed-kernel layer are proposed formal additions. Their inspectable definitions and successful limited checks are not evidence that an independent implementation or empirical application has been evaluated.
+
+References [1]–[7] are retained without changes. This upgrade adds no new literature-dependent effectiveness claim and does not independently re-audit the bibliography. Before submission, supply author and venue metadata, expand relevant system comparisons, and decide whether to instantiate the empirical or metaphysical interfaces. A position-specific metaphysical application requires its own axioms and literature. Actual empirical claims require data and protocol evidence. Required disclosure statements must reflect the authors’ circumstances and venue policy.
