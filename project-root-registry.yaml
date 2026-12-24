@@ -1,0 +1,214 @@
+registry_version: 1.0.0
+project: TWO-LAYER ONTOLOGY ARCHITECTURE
+concern: filesystem_contexts
+status: declared_and_locally_checked
+scope:
+  root: .
+  owner_context: root
+  meaning: Filesystem ownership, naming, references and lifecycle only; not an M2 or M1 ontology.
+  isolation: Namespace and ownership isolation; not an operating-system security sandbox.
+  inheritance: none
+  reference_base: Declaring context directory; never the caller working directory.
+  enforcement: operations/check_root_registry.py
+  limits: No runtime sandbox, semantic inference, provenance authentication or result certification is supplied.
+keywords:
+  context: A directory-owned namespace with explicit exports and imports.
+  export: A named file explicitly available to other contexts.
+  import: An explicit reference to a named export of another context.
+  operation: A reusable procedure or command definition, not a run.
+  execution: A particular invocation and its transient state or logs, not an accepted result.
+  result: A deliberately accepted output, with an explicit execution reference.
+  root_item: An immediate filesystem entry of the project root.
+defs:
+  context_id: ASCII identifier selected from the contexts mapping; no implicit global namespace.
+  local_path: Relative POSIX path without parent traversal, absolute prefixes or symlinks.
+  root_ownership: Every immediate root item has exactly one owning context.
+  directory_ownership: Every immediate root directory is exactly one isolated context.
+  reference: An import names an existing context and one or more of its export identifiers.
+  execution_record: 'A future run record must identify its operation, inputs, environment, start/end times and exit status; none is asserted to exist here.'
+  result_record: 'A future accepted result must identify its source execution, acceptance criterion and decision; no result is asserted to exist here.'
+enums:
+  item_kind:
+  - file
+  - directory
+  context_kind:
+  - filesystem_root
+  - specification
+  - operations
+  - execution
+  - results
+  - repository_metadata
+  execution_state:
+  - planned
+  - running
+  - succeeded
+  - failed
+  - cancelled
+  result_state:
+  - candidate
+  - accepted
+  - rejected
+rules:
+  closed_root: Reject root items or root directories not registered here.
+  no_implicit_imports: A context may reference another only through an explicit import of its exports.
+  no_inherited_definitions: Root definitions and rules describe this registry; child contexts do not inherit a modelling vocabulary.
+  local_ownership: An exported file must belong to its declaring context, not to a nested root context.
+  no_symlinks: Reject symlinks in the delivered tree; do not traverse repository metadata.
+  no_parent_escape: Reject absolute paths and parent-traversing paths.
+  prohibited_extension: Reject case-insensitive .json filename components, including compound suffixes, outside repository metadata.
+  operations_not_executions: Keep reusable procedures in operations; existing specification-local validators stay owned by formal-specification and are explicitly imported.
+  executions_not_results: Execution logs and intermediate state are not accepted results.
+  result_promotion: A separate explicit acceptance decision is required before execution output becomes a result.
+  git_is_internal: Repository metadata is isolated implementation state, never an application import or export.
+root_items:
+  project-root-registry.yaml:
+    kind: file
+    context: root
+    role: filesystem_registry
+  two_realm_ontology_revised_manuscript.md:
+    kind: file
+    context: root
+    role: manuscript
+  formal-specification:
+    kind: directory
+    context: specification
+    role: declarative_specification_and_existing_local_validators
+  operations:
+    kind: directory
+    context: operations
+    role: reusable_procedures
+  execution:
+    kind: directory
+    context: execution
+    role: run_records_and_transient_state
+  results:
+    kind: directory
+    context: results
+    role: accepted_outputs_and_acceptance_records
+  .git:
+    kind: directory
+    context: repository
+    role: internal_version_history
+contexts:
+  root:
+    path: .
+    kind: filesystem_root
+    isolated: true
+    exports:
+      registry: project-root-registry.yaml
+      manuscript: two_realm_ontology_revised_manuscript.md
+    imports:
+    - context: specification
+      items:
+      - meta_artefact
+      - grammar
+      - standards
+      - review
+      - formal_kernel
+      - self_definition
+      - implementation
+      - inventory
+  specification:
+    path: formal-specification
+    kind: specification
+    isolated: true
+    exports:
+      meta_artefact: m2.meta.yaml
+      example_artefact: m1.example.yaml
+      inventory: content-map.yaml
+      grammar: m2-language.abnf
+      standards: standards-stack.md
+      review: review-and-fixes.md
+      formal_kernel: formal-kernel.md
+      self_definition: self-definition.md
+      implementation: implementation.md
+      core_validation: check_m2.py
+      semantic_profile_validation: check_semantic_profile.py
+      document_validation: check_documents.py
+      supplement_validation: check_spec.py
+    imports:
+    - context: root
+      items:
+      - registry
+      - manuscript
+    - context: operations
+      items:
+      - filesystem_validation
+  operations:
+    path: operations
+    kind: operations
+    isolated: true
+    exports:
+      filesystem_validation: check_root_registry.py
+    imports:
+    - context: root
+      items:
+      - registry
+    - context: specification
+      items:
+      - core_validation
+      - semantic_profile_validation
+      - document_validation
+      - supplement_validation
+  execution:
+    path: execution
+    kind: execution
+    isolated: true
+    exports: {}
+    imports:
+    - context: operations
+      items:
+      - filesystem_validation
+  results:
+    path: results
+    kind: results
+    isolated: true
+    exports: {}
+    imports: []
+  repository:
+    path: .git
+    kind: repository_metadata
+    isolated: true
+    exports: {}
+    imports: []
+lifecycle:
+  operations:
+    owns: Reusable validation and maintenance procedures.
+    writes_execution_state: Only through a future explicitly defined run procedure.
+  execution:
+    owns: Per-run manifests, logs and intermediate data.
+    initial_contents: Empty apart from a Git directory marker; no execution record is fabricated.
+  results:
+    owns: Explicitly accepted deliverables and their acceptance records.
+    initial_contents: Empty apart from a Git directory marker; no accepted result is fabricated.
+    promotion: Export a concrete execution record, import it here explicitly, then record the acceptance decision.
+validation:
+  commands:
+  - context: operations
+    export: filesystem_validation
+    argv:
+    - python3
+    - check_root_registry.py
+    - --self-test
+  - context: specification
+    export: core_validation
+    argv:
+    - python3
+    - check_m2.py
+  - context: specification
+    export: semantic_profile_validation
+    argv:
+    - python3
+    - check_semantic_profile.py
+  - context: specification
+    export: document_validation
+    argv:
+    - python3
+    - check_documents.py
+  - context: specification
+    export: supplement_validation
+    argv:
+    - python3
+    - check_spec.py
+  command_working_directory: Owning context path, resolved from the registry root.
+  execution_policy: These are definitions only; this registry never executes commands on load.

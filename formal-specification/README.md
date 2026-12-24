@@ -2,7 +2,7 @@
 
 **Core:** M₂ ⊨ M₂; M₁ ⊨ M₂. Three M₁ ports: ontology, computation, metaphysics.
 
-**Current count:** 27 visible files in this code project, plus 2 hidden configuration files. The manuscript is one level above the code project and is counted separately. No new inventory/report file was added for this reconciliation.
+**Current count:** 27 visible files in this specification context, plus 2 hidden configuration files. The manuscript is one level above and is counted separately. The filesystem registry and other isolated root contexts are outside this specification inventory.
 
 The lists below contain **existing files only**. Historical deleted-path records are stored in the archived Git manifest referenced by [content-map.yaml](content-map.yaml), not in its live inventory. This list is checked against both the manifest and the filesystem.
 
@@ -57,7 +57,9 @@ The nine supplementary files above still exist by design; they are not stale ent
 ## Outside the visible project-file count
 
 - [two_realm_ontology_revised_manuscript.md](../two_realm_ontology_revised_manuscript.md) — current manuscript, one directory above.
-- `.gitattributes`, `.gitignore` — two hidden configuration files; `.git/` is repository metadata, not an artefact-file count.
+- `.gitattributes`, `.gitignore` — two hidden configuration files; the project-root `.git/` is isolated repository metadata, not an artefact-file count.
+
+Filesystem ownership, explicit imports/exports and the separate operations, execution and results contexts are defined in [project-root-registry.yaml](../project-root-registry.yaml). These are filesystem concerns, not additional M₂/M₁ levels. Run `PYTHONDONTWRITEBYTECODE=1 python3 operations/check_root_registry.py --self-test` from the project root to check them. The checker does not execute registered commands, enforce an OS sandbox, scan arbitrary source dependencies or certify future run/result records.
 
 ## Reproduce the review
 

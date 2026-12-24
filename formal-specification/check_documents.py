@@ -85,7 +85,10 @@ def main():
     project=[p for p in delivered if ROOT in p.parents]
     visible={str(p.relative_to(ROOT)) for p in project if not any(part.startswith('.') for part in p.relative_to(ROOT).parts)}
     hidden={str(p.relative_to(ROOT)) for p in project if any(part.startswith('.') for part in p.relative_to(ROOT).parts)}
-    related={str(p.relative_to(ROOT.parent)) for p in delivered if ROOT not in p.parents}
+    # Other root directories are isolated filesystem contexts, not documents
+    # belonging to this specification. Their ownership/imports are checked by
+    # operations/check_root_registry.py against project-root-registry.yaml.
+    related={p.name for p in delivered if p.parent==ROOT.parent and p.name!='project-root-registry.yaml'}
     inventory=manifest['current_inventory'];inventory_policy(inventory,visible,hidden,related)
     inventory_negatives=0
     for change in (
