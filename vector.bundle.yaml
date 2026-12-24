@@ -1,0 +1,442 @@
+format_version: 1.0.0
+purpose: conformance_fixture
+trust_policy:
+  allowed_trusted_evidence:
+  - id: TrustF64StrictV1
+    version: 1.0.0
+artifacts:
+- kind: interface
+  id: VectorArithmetic
+  version: 1.0.0
+  type_parameters:
+  - T
+  operations:
+  - name: zero
+    arguments: []
+    result:
+      var: T
+  - name: add
+    arguments:
+    - var: T
+    - var: T
+    result:
+      var: T
+  - name: multiply
+    arguments:
+    - var: T
+    - var: T
+    result:
+      var: T
+  - name: sqrt
+    arguments:
+    - var: T
+    result:
+      var: T
+  - name: isFinite
+    arguments:
+    - var: T
+    result:
+      name: Bool
+- kind: evidence
+  id: TrustF64StrictV1
+  version: 1.0.0
+  method: trusted_contract
+  result: satisfied
+  subject: F64StrictV1@1.0.0
+  statement: The selected implementations meet F64StrictV1, including total deterministic carrier behavior.
+    This is a declared assumption, not a tested fact.
+  checker: not_applicable_trusted_contract
+  assumptions:
+  - No implementation is supplied or numerically certified.
+- kind: evidence
+  id: PositiveDimension3
+  version: 1.0.0
+  method: mechanical_check
+  result: not_checked
+  subject: Float3Vector@1.0.0#positive_dimension
+  statement: Substitution gives 3 > 0; a future construction checker must discharge this predicate.
+  checker: not_executed
+  assumptions: []
+- kind: evidence
+  id: IdentityTransfer
+  version: 1.0.0
+  method: assumption
+  result: not_checked
+  subject: Float3OperationalBridge@1.0.0
+  statement: The operational ontology reads the same selected carrier and expressions; the stated transfer
+    obligations remain conditional.
+  checker: not_executed
+  assumptions:
+  - The binding and the inherited validators satisfy their contracts.
+- kind: operation_profile
+  id: F64StrictV1
+  version: 1.0.0
+  interface:
+    id: VectorArithmetic
+    version: 1.0.0
+  type_bindings:
+    T:
+      name: Float64
+  carrier: binary64 bit patterns with one canonical quiet NaN
+  semantics:
+    rounding: nearest_ties_to_even
+    invalid: canonical_quiet_nan
+    overflow: signed_infinity
+    underflow: gradual
+    exceptions: nontrapping
+    intermediates: binary64
+    evaluation_order: left_to_right
+    reassociation: forbidden
+    fused_substitution: forbidden
+    canonical_nan_bits: 7ff8000000000000
+    encoding: 16 lowercase hexadecimal digits in most-significant-byte-first order
+  implementations:
+    zero: f64strict.zero@1.0.0
+    add: f64strict.add@1.0.0
+    multiply: f64strict.multiply@1.0.0
+    sqrt: f64strict.sqrt@1.0.0
+    isFinite: f64strict.isFinite@1.0.0
+  evidence:
+  - id: TrustF64StrictV1
+    version: 1.0.0
+- kind: Ω‡
+  id: Vector
+  version: 1.0.0
+  type_parameters:
+  - T
+  parameters:
+  - name: dim
+    mode: schema
+    type:
+      name: Nat
+  - name: coords
+    mode: instance
+    type:
+      seq:
+        var: T
+  requires:
+  - id: VectorArithmetic
+    version: 1.0.0
+  derived:
+  - name: squared_length
+    type:
+      var: T
+    expr:
+      op: fold
+      primitive: add
+      initial:
+        op: call
+        name: zero
+        args: []
+      sequence:
+        op: map
+        binder: x
+        sequence:
+          op: ref
+          name: coords
+        body:
+          op: call
+          name: multiply
+          args:
+          - op: ref
+            name: x
+          - op: ref
+            name: x
+  - name: length
+    type:
+      var: T
+    expr:
+      op: call
+      name: sqrt
+      args:
+      - op: ref
+        name: squared_length
+  predicates:
+  - id: positive_dimension
+    expr:
+      op: call
+      name: gt
+      args:
+      - op: ref
+        name: dim
+      - op: literal
+        literal:
+          type:
+            name: Nat
+          value: '0'
+  - id: matching_dimension
+    expr:
+      op: call
+      name: eq
+      args:
+      - op: call
+        name: size
+        args:
+        - op: ref
+          name: coords
+      - op: ref
+        name: dim
+  - id: finite_coordinates
+    expr:
+      op: call
+      name: all
+      args:
+      - op: map
+        binder: x
+        sequence:
+          op: ref
+          name: coords
+        body:
+          op: call
+          name: isFinite
+          args:
+          - op: ref
+            name: x
+  - id: finite_squared_length
+    expr:
+      op: call
+      name: isFinite
+      args:
+      - op: ref
+        name: squared_length
+  - id: finite_length
+    expr:
+      op: call
+      name: isFinite
+      args:
+      - op: ref
+        name: length
+- kind: Ω†
+  id: Vec3
+  version: 1.0.0
+  template:
+    id: Vector
+    version: 1.0.0
+  type_substitutions: {}
+  value_substitutions:
+    dim:
+      type:
+        name: Nat
+      value: '3'
+  remaining_types:
+  - T
+  remaining_values:
+  - coords
+- kind: β‡
+  id: Float3Vector
+  version: 1.0.0
+  specialization:
+    id: Vec3
+    version: 1.0.0
+  template:
+    id: Vector
+    version: 1.0.0
+  type_bindings:
+    T:
+      name: Float64
+  constants:
+    dim:
+      type:
+        name: Nat
+      value: '3'
+  inputs:
+  - name: coords
+    type:
+      seq:
+        name: Float64
+  representations:
+  - parameter: coords
+    kind: fixed_array
+    length: '3'
+    element_type:
+      name: Float64
+    admissibility: A finite sequence is admitted by the adapter exactly when it has three Float64 carrier
+      values. Predicate checks still reject nonfinite values and nonfinite derived results.
+  operation_profile:
+    id: F64StrictV1
+    version: 1.0.0
+  binding_obligations:
+  - id: operation_contract
+    statement: Every selected implementation satisfies its declared interface in the chosen carrier.
+    evidence:
+    - id: TrustF64StrictV1
+      version: 1.0.0
+  - id: representation_restriction
+    statement: The fixed array realizes only the dim = 3 specialization; no full-Seq coverage is claimed.
+    evidence: []
+  obligations:
+  - predicate_id: positive_dimension
+    classification: static
+    depends_on: []
+    evidence:
+    - id: PositiveDimension3
+      version: 1.0.0
+  - predicate_id: matching_dimension
+    classification: residual
+    depends_on:
+    - coords
+    validator:
+      op: call
+      name: eq
+      args:
+      - op: call
+        name: size
+        args:
+        - op: ref
+          name: coords
+      - op: ref
+        name: dim
+    evidence: []
+  - predicate_id: finite_coordinates
+    classification: residual
+    depends_on:
+    - coords
+    validator:
+      op: call
+      name: all
+      args:
+      - op: map
+        binder: x
+        sequence:
+          op: ref
+          name: coords
+        body:
+          op: call
+          name: isFinite
+          args:
+          - op: ref
+            name: x
+    evidence: []
+  - predicate_id: finite_squared_length
+    classification: residual
+    depends_on:
+    - coords
+    validator:
+      op: call
+      name: isFinite
+      args:
+      - op: ref
+        name: squared_length
+    evidence: []
+  - predicate_id: finite_length
+    classification: residual
+    depends_on:
+    - coords
+    validator:
+      op: call
+      name: isFinite
+      args:
+      - op: ref
+        name: length
+    evidence: []
+  derived_plan:
+  - squared_length
+  - length
+  schedule:
+  - check:matching_dimension
+  - check:finite_coordinates
+  - derive:squared_length
+  - check:finite_squared_length
+  - derive:length
+  - check:finite_length
+- kind: β†
+  id: MyVector
+  version: 1.0.0
+  schema:
+    id: Float3Vector
+    version: 1.0.0
+  inputs:
+    coords:
+      type:
+        seq:
+          name: Float64
+      value:
+      - bits: 3ff0000000000000
+      - bits: '4000000000000000'
+      - bits: '4008000000000000'
+  expected_derived:
+    squared_length:
+      type:
+        name: Float64
+      value:
+        bits: 402c000000000000
+    length:
+      type:
+        name: Float64
+      value:
+        bits: 400deeea11683f49
+  validation:
+    result: not_executed
+    evidence: []
+- kind: ontology_bridge
+  id: Float3OperationalBridge
+  version: 1.0.0
+  schema:
+    id: Float3Vector
+    version: 1.0.0
+  ontology:
+    sorts:
+    - F64Vector3
+    predicates:
+    - positive_dimension
+    - matching_dimension
+    - finite_coordinates
+    - finite_squared_length
+    - finite_length
+    axioms:
+    - Membership in F64Vector3 requires all inherited predicates in the selected operational interpretation.
+  mapping:
+    kind: identity_state
+    definition: η exposes the admitted coordinate state and the results of the selected operations.
+    domain: all admitted Float3Vector states
+  claims:
+  - predicate_id: positive_dimension
+    formula: ĉ_positive_dimension(η(ρ))
+    evidence:
+    - id: IdentityTransfer
+      version: 1.0.0
+  - predicate_id: matching_dimension
+    formula: ĉ_matching_dimension(η(ρ))
+    evidence:
+    - id: IdentityTransfer
+      version: 1.0.0
+  - predicate_id: finite_coordinates
+    formula: ĉ_finite_coordinates(η(ρ))
+    evidence:
+    - id: IdentityTransfer
+      version: 1.0.0
+  - predicate_id: finite_squared_length
+    formula: ĉ_finite_squared_length(η(ρ))
+    evidence:
+    - id: IdentityTransfer
+      version: 1.0.0
+  - predicate_id: finite_length
+    formula: ĉ_finite_length(η(ρ))
+    evidence:
+    - id: IdentityTransfer
+      version: 1.0.0
+  status: conditional
+  assumptions:
+  - No exact-real norm claim is made.
+  - Computational preservation and transfer contracts are assumed, not certified.
+- kind: metaphysical_profile
+  id: InformationArtifactProfile
+  version: 1.0.0
+  bridge:
+    id: Float3OperationalBridge
+    version: 1.0.0
+  vocabulary:
+  - InformationArtifact
+  - OperationalVectorContent
+  - Represents
+  axioms:
+  - Representing a content does not entail that the content has a physical referent.
+  translations:
+  - source_symbol: F64Vector3
+    target_formula: OperationalVectorContent(x)
+  assumptions:
+  - The proposed categories are a profile-relative reading rather than a complete metaphysics.
+  consistency:
+    status: conditional
+    evidence: []
+  actual_world_claim: false

@@ -1,0 +1,195 @@
+specification:
+  id: two-realm-staged-specification
+  version: 1.0.0
+  status: proposed_normative_contract
+  encoding: UTF-8
+  notation: Unicode_plain_text
+  json_schema_dialect: https://json-schema.org/draft/2020-12/schema
+  structural_schema: artifact-bundle.schema.json
+  scope: >-
+    A self-defined contract for typed artifact declarations, staged publication,
+    ontology interpretation, and profile-relative metaphysical interpretation.
+    It is not a theorem prover or a certified construction engine.
+  precedence:
+    - This document defines semantic requirements and their identifiers.
+    - The JSON Schema defines closed record syntax for the companion exchange profile.
+    - The manuscript explains the proposal and its conditional arguments.
+    - Any disagreement is a specification defect; an implementation must report it, not silently choose.
+  json_mirror: architecture.spec.json
+  mirror_rule: YAML and JSON denote the same JSON-compatible data tree.
+
+serialization:
+  json:
+    encoding: UTF-8
+    duplicate_object_keys: reject
+    nonfinite_native_numbers: reject
+    unknown_fields: reject_under_structural_schema
+  yaml:
+    profile: YAML_1_2_JSON_compatible_subset
+    encoding: UTF-8
+    string_keys_only: true
+    duplicate_mapping_keys: reject
+    aliases_anchors_merge_keys_custom_tags: reject
+    implicit_timestamps: forbidden
+    booleans: ["true", "false"]
+    null_spelling: "null"
+    numeric_lexemes: JSON_numeric_grammar_only
+    rule: >-
+      Parse to the JSON data model without coercing quoted strings, dates, yes/no,
+      or on/off. In particular Nat and Int payloads are quoted decimal strings.
+  carrier_values:
+    Bool: JSON_boolean
+    Nat: canonical_decimal_string_matching_0_or_nonzero_digit_followed_by_digits
+    Int: canonical_signed_decimal_string_without_plus_leading_zeros_or_negative_zero
+    Float64: object_with_bits_field_of_16_lowercase_hexadecimal_digits
+    Seq: finite_array_of_payloads_of_the_declared_element_type
+    float64_byte_order: most_significant_byte_first
+    canonical_nan_bits: 7ff8000000000000
+    other_nan_encodings: reject_in_this_exchange_profile
+    note: Bit encodings preserve signed zero and exceptional values without nonstandard JSON numbers.
+
+symbols:
+  realms: [Ω, β]
+  categories:
+    Ω‡: reusable_abstract_template
+    Ω†: named_abstract_specialization
+    β‡: representation_bound_schema
+    β†: validated_materialized_instance
+  judgments:
+    typing: "Γ; Δ; Π ⊢ e : τ"
+    well_formedness: "Γ ⊢ M wf"
+    specialization: "specialize(M, σ) ⇓ P"
+    binding: "bind(P, B) ⇓ S"
+    instantiation: "instantiate(S, v) ⇓ o : S"
+    evaluation: "⟨e, ρ⟩ ⇓μ w"
+    ontology_satisfaction: "𝔇 ⊨ F(η(ρ))"
+    profile_consequence: "Tₕ ∪ κ(Fₒ) ∪ Eₒ ⊨ χ"
+  distinctions:
+    - Construction dependency is not subtype, membership, or external representation.
+    - Artifact identity is not semantic equality or external-referent identity.
+    - The four categories are not asserted to be an exhaustive metaphysics.
+
+language:
+  builtin_abstract_types: [Bool, Nat, Int]
+  builtin_concrete_types: [Bool, Nat, Int, Float64]
+  type_constructors:
+    named: {name: type_name}
+    variable: {var: declared_type_variable}
+    sequence: {seq: element_type}
+  expression_variants:
+    literal: {op: literal, literal: typed_value}
+    reference: {op: ref, name: scoped_value_name}
+    application: {op: call, name: primitive_name, args: expression_array}
+    sequence: {op: sequence, element_type: type_expression, items: expression_array}
+    map: {op: map, binder: fresh_local_name, sequence: expression, body: expression}
+    fold: {op: fold, primitive: primitive_name, initial: expression, sequence: expression}
+    conditional: {op: if, condition: expression, then: expression, else: expression}
+  type_rules:
+    literal: "typeOf(literal(τ, v)) = τ if v inhabits τ"
+    reference: "typeOf(ref(x)) = Π(x)"
+    application: "args : [τ₁, …, τₙ] ∧ f : τ₁ × … × τₙ → τ ⇒ call(f, args) : τ"
+    sequence: "∀e ∈ items, e : τ ⇒ sequence(τ, items) : Seq⟨τ⟩"
+    map: "s : Seq⟨τ⟩ ∧ Π, x:τ ⊢ body : υ ⇒ map(x ↦ body, s) : Seq⟨υ⟩"
+    fold: "z : τ ∧ s : Seq⟨υ⟩ ∧ f : τ × υ → τ ⇒ fold(f, z, s) : τ"
+    conditional: "c : Bool ∧ a : τ ∧ b : τ ⇒ if(c, a, b) : τ"
+  builtin_primitives:
+    gt: "Nat × Nat → Bool; Int × Int → Bool"
+    eq: "τ × τ → Bool with structural value equality for Bool, Nat, Int, and finite sequences thereof"
+    size: "Seq⟨τ⟩ → Nat"
+    all: "Seq⟨Bool⟩ → Bool; all([]) = true"
+  equality_boundary: >-
+    Builtin eq is not Float64 numerical equality, bit equality, artifact identity,
+    or external identity. A Float64 equality operation requires a declared interface operation.
+  interfaces: >-
+    Other operation signatures are declared by exact-version interface artifacts.
+    This exchange profile requires exactly one interface per template; a larger domain
+    can declare a combined interface. Interface type variables must be supplied by
+    the template type context. Multiple independently selected profiles require an extension.
+  binding_hygiene: Map binders cannot shadow a value or derived name in scope.
+  purity: No hidden mutable state, implicit dispatch, or runtime-dependent primitive selection.
+  evaluation_order: left_to_right
+  iteration: finite_sequence_bounded
+  recursion: forbidden
+  implicit_coercions_defaults_extension_fields: forbidden
+
+semantic_requirements:
+  S01: Unique artifact identity/version pairs; every internal reference resolves exactly and has the required kind.
+  S02: Abstract records contain only builtin abstract types or declared abstract variables; no concrete runtime type references.
+  S03: Type, parameter, derived, and predicate names are unambiguous; parameter/derived value names are disjoint.
+  S04: Specialization substitution domains are declared; remaining-type and remaining-value sets are exact complements after substitution.
+  S05: Abstract type substitutions are closed abstract types in this exchange profile; type aliases and general specialization chains require an extension.
+  S06: Every bound value is well typed; a schema preserves fixed substitutions exactly in this profile, or uses an explicitly extended conversion contract.
+  S07: Every expression is scoped and typed; derived dependencies are acyclic; predicates have Bool type.
+  S08: Schema type bindings close precisely the remaining type variables; constants and inputs partition the template value parameters without extra names.
+  S09: Dependency analysis computes exact syntactic free-input dependencies after fixed bindings, expands derived references, and removes locally bound names; selected pure primitives cannot hide value-input dependencies.
+  S10: One obligation exists per inherited predicate; recorded open-input dependencies equal the computed syntactic dependency set. Unproved dependency padding or removal is forbidden.
+  S11: A static obligation has no open-input dependency; a residual obligation has one or more and retains an AST-identical inherited predicate in this profile.
+  S12: Static publication requires evaluation of any schema-only derived prerequisites and satisfied admissible evidence; unknown and not_checked never discharge obligations.
+  S13: Selected operation names and instantiated signatures exactly match the required interface; operation-profile evidence is explicit.
+  S14: A fixed-array representation names an actual Seq input and its element type; its length equals the fixed dimension; its restriction is declared.
+  S15: Every derived definition and residual predicate occurs exactly once in the execution schedule; dependencies precede use; structural adapters precede the schedule.
+  S16: Instance input names and types exactly match the schema; derived members are not caller inputs; expected_derived is fixture metadata, never accepted runtime state.
+  S17: Publication follows validation, not a record's self-reported status; every satisfied construction claim requires admissible evidence and replay or an independently checked trace.
+  S18: Trusted contracts require an exact-reference allowlist; declarations of satisfaction and identifiers are not proof of their content.
+  S19: Evidence subjects and proposition identities must match the obligation; circular proof dependencies do not discharge obligations.
+  S20: Ontology claims name inherited predicates or explicitly justified additional assertions; transfer evidence must establish the declared mapping and domain.
+  S21: A conditional bridge cannot be promoted to certified by changing its label; certification requires accepted evidence for all transfer and theory obligations.
+  S22: Metaphysical translation is typed, partial, and explicit; untranslated assertions have no implied metaphysical reading.
+  S23: Profile compatibility requires a model witness or a stated consistency assumption; unknown is not checked consistency; satisfiability is not actual-world truth.
+  S24: External-reference claims require a separate referent designation, context, and evidence; accepted computational data alone cannot supply them.
+  S25: Publication is atomic in the sequential registry model; concurrent systems must separately enforce fresh exact identities and immutable dependencies.
+  S26: Semantically unknown or unsupported expression, carrier, evidence, and profile features must not be accepted by fallback coercion.
+  S27: Schema conformance and semantic bundle inspection do not imply execution, numerical conformance, proof validity, satisfiability, or empirical reference.
+
+staged_machine:
+  configuration: "q = ⟨A, phase, payload, ρ, k⟩"
+  plans:
+    template: [scope_and_type_check, check_abstract_closure, check_acyclic_derived, publish]
+    specialization: [resolve_template, check_substitutions, compute_exact_remainders, publish]
+    binding: [resolve_specialization, close_bindings, select_profile, check_representations, classify_predicates, evaluate_static_derived_prerequisites, check_evidence_policy, discharge_static, attach_validators, publish]
+    instantiation: [resolve_schema, check_exact_input_names, check_carriers_and_adapters, run_dependency_schedule, publish]
+  step: "aₖ(m, ρ) = ok(m′, ρ′) ∧ k < n ⇒ ⟨A,p,m,ρ,k⟩ → ⟨A,p,m′,ρ′,k+1⟩"
+  failure: "violated ∨ unknown_required ∨ unsupported ∨ resource_failure ⇒ error; A′ = A"
+  publish: "k = n ∧ acceptance_premises ∧ fresh(a) ⇒ A′ = A ∪ {a}"
+  invariant: "a ∈ A ⇒ acceptance_premises_for(a) were satisfied before insertion"
+  determinacy: Semantic values are deterministic for fixed versions and finite inputs, modulo fresh artifact identities.
+  termination: Expression evaluation terminates under total deterministic primitives; evidence discovery and finite-resource completion are not guaranteed.
+  integrity_boundary: The specification does not authenticate records or protect a malicious registry.
+
+obligation_lifecycle:
+  inputs: "Uₛ = names of remaining instance-mode parameters"
+  static: "Cₛ = {c ∣ dep(c) ∩ Uₛ = ∅}"
+  residual: "Cᵣ = {c ∣ dep(c) ∩ Uₛ ≠ ∅}"
+  partition: "Cₛ ∩ Cᵣ = ∅ ∧ Cₛ ∪ Cᵣ = C inherited under the selected interpretation"
+  publication: Every static predicate is discharged and every residual predicate has a faithful validator.
+  predicate_identity: Exact template reference plus local predicate id.
+  validator_identity: Inherited AST plus exact schema and operation-profile references; textual names alone are insufficient.
+
+interpretation_bridges:
+  ontology:
+    contract: "𝒥ₛ = (𝔇, ηₛ, Fₛ, Eₛ)"
+    transfer: "ρ ∈ ⟦S⟧μ ∧ ⟦c⟧μ,ρ = true ⇒ 𝔇 ⊨ ĉ(ηₛ(ρ))"
+    exact_operations: "η(μ(f)(x₁,…,xₙ)) = fᴰ(η(x₁),…,η(xₙ)) only when exact preservation is claimed"
+    approximation: A separately stated relation and proved transfer conditions replace exact equality.
+    result: "instantiate(S,v) ⇓ o:S ∧ Sound(𝒥ₛ) ⇒ 𝔇 ⊨ Fₛ(ρₒ)"
+    domain_coverage: No implicit injectivity, surjectivity, nonemptiness, or full abstract-domain coverage.
+  metaphysical:
+    contract: "ℋ = (Σₕ, Tₕ, κ, ℰₕ)"
+    consequence: "Tₕ ∪ κ(Fₒ) ∪ Eₒ ⊨ χ"
+    compatibility: A model witness or explicit conditional consistency assumption is required to avoid vacuity.
+    actual_world: Applicability and truth of external premises require independent argument or evidence.
+    forbidden_inference: "o:S ⇏ ∃w Represents(o,w,t)"
+
+conformance_levels:
+  L0: Lossless UTF-8 parse with duplicate-key and unsupported-YAML rejection.
+  L1: JSON Schema Draft 2020-12 structural validation.
+  L2: Listed cross-record, typing, dependency, and fixture-invariant checks.
+  L3: Construction execution and independent verification of evidence content; not supplied.
+  L4: Ontology transfer certification and metaphysical-profile compatibility proof; not supplied.
+  L5: Actual-world applicability and external-reference validation; not supplied.
+  fixture_status: >-
+    All exchange records in this version are candidate descriptions, and kind names
+    their intended category. JSON Schema validation does not publish them or establish
+    membership of the validated artifact categories. Expected outputs are fixture
+    metadata, not executed derived state or publication evidence.
+  helper_check_scope: See README.md for the exact implemented subset and exclusions.
