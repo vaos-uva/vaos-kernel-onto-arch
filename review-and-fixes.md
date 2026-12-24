@@ -6,6 +6,16 @@
 
 **Result:** fixes applied and regression-tested; no `.json` files remain in the delivered tree. The core remains 2.0.0; the revised semantic envelope is separately versioned 3.0.0.
 
+## 0 · Current project-file reconciliation
+
+The current project has **27 visible files**, **2 hidden configuration files**, and **1 related manuscript outside the code-project directory**. Of the 27 visible files, 18 are current core/semantic/documentation/audit files and 9 are retained historical-supplement files that still physically exist. No new file was added for this reconciliation.
+
+The former manifest mixed current paths with deleted-path recovery records. Those historical records are now read only from the fixed `d6355d7622538c27a6c7b123b8ac5adbf6ca96f6` Git manifest. The working [content-map.yaml](content-map.yaml) lists existing files only, and [README.md](README.md) provides the complete, checked live list with each file's role and review outcome. Existing legacy files are explicitly labelled retained, not deleted.
+
+The audit now requires exact agreement between disk, manifest, counts and README links. It rejects phantom entries, omitted files, wrong counts, unknown roles and missing hidden-configuration entries. Review covers all Python modules, YAML resources, schema syntax, document links and the executable regression suites; it is not a proof of arbitrary program or graph semantics.
+
+A saved UI tab or cached sidebar is a separate surface. The available file tools cannot unregister such entries; refresh that surface and identify any exact name that still appears. No UI-cache removal is claimed.
+
 ## 1 · Findings and applied fixes
 
 All findings below have **high confidence**, based on file inspection or reproduced behavior. Quotes refer to the reviewed baseline, not the corrected text.
@@ -73,6 +83,9 @@ The envelope is **78.1% smaller by bytes**. These measurements concern resource 
 |---|---|
 | M₂ self-conformance / M₁ conformance | Pass |
 | Base root/named-concept witnesses | 4 checked |
+| Exact current inventory | 27 visible + 2 hidden project files; 1 related manuscript |
+| Inconsistent inventory cases | 5 rejected |
+| Static project review | 6 Python modules, 12 YAML resources, including 5 schemas |
 | Core rejection cases | 64 rejected |
 | Malformed semantic envelopes | 12 rejected |
 | Inconsistent source/projection relations | 3 rejected |

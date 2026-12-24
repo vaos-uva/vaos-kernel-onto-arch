@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Audit corrected M2/M1 core and explicitly retained historical source.
+"""Audit the exact live-file inventory and Git-only historical records.
 
-The previous partition's routes refer to its fixed Git revision, not to the
-rewritten active prose. No natural-language semantic-equivalence proof is claimed.
+A current file list must not mix deleted paths with existing files. Historical
+coverage/migration records are read from an immutable archived manifest in Git.
+No UI cache control or natural-language semantic-equivalence proof is claimed.
 """
 from pathlib import Path
 from decimal import Decimal
+import ast
 import hashlib
 import re
 import subprocess
@@ -13,7 +15,7 @@ import sys
 import copy
 import yaml
 from urllib.parse import unquote
-from check_m2 import Core, M2Error, Loader, ajson_key, ajson_tree, dump, forbidden_extension, load, parse, require
+from check_m2 import Core, DIALECT, M2Error, Loader, ajson_key, ajson_tree, check_schema, dump, forbidden_extension, load, parse, require
 
 ROOT=Path(__file__).resolve().parent
 
@@ -66,11 +68,47 @@ def unique_ajson(entries):
         require(key not in seen,'duplicate whole AJSON artefacts: '+str(seen.get(key))+' / '+str(name))
         seen[key]=name
 
+def inventory_policy(inventory,visible,hidden,related):
+    roles={'documentation','core','semantic','inventory','historical_supplement'}
+    files=inventory['files'];config=inventory['configuration_files'];documents=inventory['related_documents']
+    require(set(files)==set(visible),'current inventory has stale, missing or unlisted visible files')
+    require(set(config)==set(hidden),'hidden configuration inventory differs from disk')
+    require(set(documents)==set(related),'related-document inventory differs from disk')
+    require(inventory['visible_file_count']==len(files) and inventory['configuration_file_count']==len(config) and inventory['related_document_count']==len(documents),'inventory count differs from listed files')
+    require(all(isinstance(record,dict) and record.get('role') in roles and isinstance(record.get('review'),str) and record['review'] for record in files.values()),'inventory has an unsupported role or missing review')
+
 def main():
     manifest=load('content-map.yaml')
-    require(manifest['map_version']=='4.0.0','old preservation contract is still active')
+    require(manifest['map_version']=='5.0.0','old mixed current/history inventory is still active')
     delivered=[p for p in ROOT.parent.rglob('*') if p.is_file() and '.git' not in p.relative_to(ROOT.parent).parts]
     extension_policy(delivered)
+    project=[p for p in delivered if ROOT in p.parents]
+    visible={str(p.relative_to(ROOT)) for p in project if not any(part.startswith('.') for part in p.relative_to(ROOT).parts)}
+    hidden={str(p.relative_to(ROOT)) for p in project if any(part.startswith('.') for part in p.relative_to(ROOT).parts)}
+    related={str(p.relative_to(ROOT.parent)) for p in delivered if ROOT not in p.parents}
+    inventory=manifest['current_inventory'];inventory_policy(inventory,visible,hidden,related)
+    inventory_negatives=0
+    for change in (
+      lambda d:d['files'].update({'deleted-file.yaml':{'role':'core','review':'not present'}}),
+      lambda d:d['files'].pop('m2.meta.yaml'),
+      lambda d:d.update(visible_file_count=999),
+      lambda d:d['files']['m2.meta.yaml'].update(role='unknown'),
+      lambda d:d['configuration_files'].pop('.gitignore')
+    ):
+        bad=copy.deepcopy(inventory);change(bad)
+        try:inventory_policy(bad,visible,hidden,related)
+        except M2Error:inventory_negatives+=1
+        else:raise M2Error('stale/inconsistent inventory accepted')
+    archive=manifest['history_archive']
+    archived_manifest=parse(git('show',archive['revision']+':'+archive['path']).decode('utf-8'))
+    require(archived_manifest['map_version']=='4.0.0','unexpected archived-manifest format')
+    module_count=schema_count=yaml_count=0
+    for name in inventory['files']:
+        path=ROOT/name
+        if path.suffix=='.py':ast.parse(path.read_text(encoding='utf-8'),filename=name);module_count+=1
+        if path.suffix.lower() in ('.yaml','.yml'):
+            value=load(name);yaml_count+=1
+            if isinstance(value,dict) and value.get('$schema')==DIALECT:check_schema(value);schema_count+=1
     for forbidden in ('probe.json','probe.JSON','probe.JsOn','probe.json.gz','probe.json.yaml','.json','.JSON.yaml'):
         try:extension_policy([Path(forbidden)])
         except M2Error:pass
@@ -95,25 +133,28 @@ def main():
     core.validate(meta);core.validate(example)
     ascii_example=core.normalized(example);core.validate(ascii_example)
     require(dump(ascii_example,ascii_only=True).isascii(),'derived ASCII fixture is not ASCII-safe')
-    for name in manifest['active_documents']:
-        path=ROOT/name;require(path.is_file(),'active document absent '+name);links(path)
+    documents=[name for name,record in inventory['files'].items() if record['role']=='documentation']+['../'+name for name in inventory['related_documents']]
+    for name in documents:
+        path=ROOT/name;require(path.is_file(),'current document absent '+name);links(path)
         text=path.read_text(encoding='utf-8')
         require(text.count('```')%2==0,'unbalanced fences in '+name)
         require(not re.search(r'\\(?:\[|\]|\(|\)|Omega|Gamma|frac|mathrm|mathcal|begin|end|forall|vdash)',text),'LaTeX remains in '+name)
-    for name in manifest['active_core']:require((ROOT/name).is_file(),'core file absent '+name)
-    for name in manifest['semantic_resources']:load(name)
-    prior=manifest['prior_core'];prior_note=note(prior['source_manuscript']['notes_ref'],prior['revision'])
+    readme=(ROOT/'README.md').read_text(encoding='utf-8')
+    listed=re.findall(r'^- \[([^\]]+)\]\(([^)]+)\) — ',readme,re.M)
+    current_links=[target for label,target in listed if target in inventory['files']]
+    require(len(current_links)==len(inventory['files']) and set(current_links)==set(inventory['files']),'README live-file list is stale or duplicated')
+    prior=archived_manifest['prior_core'];prior_note=note(prior['source_manuscript']['notes_ref'],prior['revision'])
     require(sha(prior_note)==prior['source_manuscript']['sha256_utf8'],'prior core manuscript differs')
     for old in prior['history_only_files']:
         require(bool(git('show',prior['revision']+':'+old)),'prior source is not recoverable '+old)
-    history=manifest['historical_partition'];revision=history['revision']
+    history=archived_manifest['historical_partition'];revision=history['revision']
     manuscript=history['source_manuscript']
     previous=note(manuscript['notes_ref'],manuscript['annotated_commit'])
     require(sha(previous)==manuscript['sha256_utf8'],'previous manuscript history differs')
     historical={name:(previous.decode('utf-8') if name.startswith('../') else git('show',revision+':'+name).decode('utf-8')) for name in history['documents']}
     oldmap_text=git('show',revision+':'+history['content_map_path']).decode('utf-8')
     oldmap=parse(oldmap_text)
-    origin=manifest['earlier_unpartitioned_source'];origin_history=origin['history']
+    origin=archived_manifest['earlier_unpartitioned_source'];origin_history=origin['history']
     original=note(origin_history['notes_ref'],origin_history['annotated_commit'])
     require(sha(original)==origin['sha256_utf8']==oldmap['source']['sha256_utf8'],'unpartitioned source bytes differ')
     source=original.decode('utf-8');source_lines=source.splitlines();covered=set();ids=set()
@@ -140,11 +181,11 @@ def main():
     entries=[r.strip() for r in re.split(r'\n\s*\n',original_refs) if r.strip()]
     require(len(entries)==history['verbatim_references']==7,'reference count differs')
     require([sha(r.encode('utf-8')) for r in entries]==oldmap['reference_sha256'],'reference fingerprints differ')
-    protected=manifest['historical_supplementary_artifact_sha256']
+    protected=archived_manifest['historical_supplementary_artifact_sha256']
     require(protected==oldmap['protected_artifact_sha256'] and len(protected)==12,'historical supplementary inventory differs')
     for name,digest in protected.items():
         require(sha(git('show',history['revision']+':'+name))==digest,'historical supplementary bytes differ '+name)
-    migration=manifest['yaml_migration'];baseline=migration['baseline_revision']
+    migration=archived_manifest['yaml_migration'];baseline=migration['baseline_revision']
     for old,new in migration['schema_conversions'].items():
         require(historical_value(git('show',baseline+':'+old))==load(new),'schema conversion changed AJSON '+new)
     for old,new in migration['duplicate_mirrors'].items():
@@ -153,9 +194,12 @@ def main():
         require(expected==load(new),'YAML fixture migration differs '+new)
     for name in migration['unchanged_files']:
         require(sha((ROOT/name).read_bytes())==protected[name],'unchanged supplement differs '+name)
-    for name,digest in manifest['deduplication']['history_only_files'].items():
+    for name,digest in archived_manifest['deduplication']['history_only_files'].items():
         require(not (ROOT/name).exists(),'redundant file returned '+name)
         require(sha(git('show',baseline+':'+name))==digest,'removed source is not recoverable '+name)
+    print(f'Live inventory: {len(visible)} visible project files, {len(hidden)} hidden configuration files, {len(related)} related manuscript; exact disk/README agreement.')
+    print(f'Review: {module_count} Python modules parse; {yaml_count} YAML resources load, including {schema_count} valid Draft 2020-12 schemas; {inventory_negatives} inconsistent inventories rejected.')
+    print('Current manifest contains existing paths only; deleted-path recovery records are read from the archived Git manifest.')
     print('Active title, M2/M1 2.0 core, ABNF, ASCII aliases, three M1 ports and document links pass.')
     print('No .json extensions anywhere in the delivered tree; seven case/compound/hidden-name bypass tests rejected.')
     print('Whole-file AJSON duplicates rejected; two duplicate-value bypass tests pass.')

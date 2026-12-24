@@ -12,7 +12,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 check_documents.py
 PYTHONDONTWRITEBYTECODE=1 python3 check_spec.py
 ```
 
-Current counts and review evidence have one home: [review-and-fixes.md](review-and-fixes.md). The stack/standard definitions and proposed capabilities have one home: [standards-stack.md](standards-stack.md).
+Current test counts and review evidence have one home: [review-and-fixes.md](review-and-fixes.md). The exact current-file inventory is [content-map.yaml](content-map.yaml), with a checked readable projection in [README.md](README.md). Historical deleted-path lists are read from its referenced Git manifest, not mixed into the current file list. The stack/standard definitions and proposed capabilities have one home: [standards-stack.md](standards-stack.md).
 
 Dependencies: Python 3, PyYAML, jsonschema, POSIX-compatible `grep`; Git for historical checks. The optional historical TRAL parser also requires Lark. No RDF/SHACL engine is installed; there is no network fallback for context or schema resolution.
 

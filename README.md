@@ -2,30 +2,75 @@
 
 **Core:** M₂ ⊨ M₂; M₁ ⊨ M₂. Three M₁ ports: ontology, computation, metaphysics.
 
-**File policy:** YAML → AJSON. The `.json` filename component is prohibited throughout the delivered tree, including supplements and uppercase/hidden/compound forms. JSON Schema, JSON-LD and the `@json` datatype are standards/data-model terms, not permission to create such files.
+**Current count:** 27 visible files in this code project, plus 2 hidden configuration files. The manuscript is one level above the code project and is counted separately. No new inventory/report file was added for this reconciliation.
 
-## Read
+The lists below contain **existing files only**. Historical deleted-path records are stored in the archived Git manifest referenced by [content-map.yaml](content-map.yaml), not in its live inventory. This list is checked against both the manifest and the filesystem.
 
-- [review-and-fixes.md](review-and-fixes.md) — review findings, applied fixes, deduplication and current test results.
-- [m2.meta.yaml](m2.meta.yaml) · [m1.example.yaml](m1.example.yaml) — self-conformant meta-model and declarative example.
-- [m2-language.abnf](m2-language.abnf) — RFC 5234 grammar for the YAML notation scalar.
-- [Scientific manuscript](../two_realm_ontology_revised_manuscript.md).
-- [standards-stack.md](standards-stack.md) — authoritative stack roles, standards links, limitations and recommendations.
-- [formal-kernel.md](formal-kernel.md) · [self-definition.md](self-definition.md) — acceptance relation and explicit bootstrap.
-- [implementation.md](implementation.md) — reproduction and resource layout.
+**File policy:** YAML → AJSON; no `.json` filename components, including uppercase/hidden/compound forms. Standards names and the `@json` datatype do not authorize JSON-named output files.
 
-## Run
+## Existing project files
+
+### Documentation — 6 files
+
+- [README.md](README.md) — Current live-file navigation; checked against the manifest and disk.
+- [formal-kernel.md](formal-kernel.md) — Formal acceptance relation; local links and notation checked.
+- [self-definition.md](self-definition.md) — Explicit bootstrap and self-conformance scope; links checked.
+- [implementation.md](implementation.md) — Reproduction, canonical resources and version boundaries; links checked.
+- [review-and-fixes.md](review-and-fixes.md) — Applied-fix evidence, current inventory review and remaining limits.
+- [standards-stack.md](standards-stack.md) — Standards roles and unexecuted semantics clearly separated; links checked.
+
+### Active core — 5 files
+
+- [m2.meta.yaml](m2.meta.yaml) — M2 self-conformance, witnesses, stack and grammar agreement pass.
+- [m1.example.yaml](m1.example.yaml) — M1 conformance and equality to the required M2 root witness pass.
+- [m2-language.abnf](m2-language.abnf) — Active RFC 5234 grammar; readable/embedded mirror and recognition tests pass.
+- [abnf_core.py](abnf_core.py) — Active ABNF profile recognizer; syntax and grammar regression tests pass.
+- [check_m2.py](check_m2.py) — Shared AJSON codec and core validator; core regression suite passes.
+
+### Semantic profiles/checker — 5 files
+
+- [semantic-context.yaml](semantic-context.yaml) — Sole context definition; AJSON and offline catalog checks pass.
+- [semantic-shapes.yaml](semantic-shapes.yaml) — Candidate SHACL resource; AJSON/catalog checks only, not SHACL execution.
+- [semantic-ontology.yaml](semantic-ontology.yaml) — Candidate RDF/OWL resource; AJSON/catalog checks only, not inference.
+- [semantic-envelope.schema.yaml](semantic-envelope.schema.yaml) — Envelope profile 3.0.0; M2 conformance, small witness and rejection tests pass.
+- [check_semantic_profile.py](check_semantic_profile.py) — Projection, catalog and envelope tests pass; no graph-processing claim.
+
+### Current inventory/audit — 2 files
+
+- [content-map.yaml](content-map.yaml) — Current existing-file inventory only; historical manifest referenced in Git.
+- [check_documents.py](check_documents.py) — Exact inventory, links, schema/module syntax and Git recovery audit.
+
+### Retained historical supplement — 9 files (not deleted)
+
+- [architecture.spec.yaml](architecture.spec.yaml) — Retained legacy TRAL scope record; migration and AJSON checks pass.
+- [artifact-bundle.schema.yaml](artifact-bundle.schema.yaml) — Retained legacy bundle schema; AJSON-preserving migration and fixtures pass.
+- [closed-model.schema.yaml](closed-model.schema.yaml) — Retained legacy model schema; migration and Draft 2020-12 checks pass.
+- [closed-model.yaml](closed-model.yaml) — Retained legacy controller/contracts; typed-AST and finite dispatch checks pass.
+- [vector.bundle.yaml](vector.bundle.yaml) — Retained legacy fixture; structural and semantic inspection passes.
+- [symbolic-language.ebnf](symbolic-language.ebnf) — Retained legacy TRAL grammar, not the active M2 grammar; parser tests pass.
+- [vector.symbolic.tral](vector.symbolic.tral) — Retained legacy source; source/AST agreement checks pass.
+- [check_spec.py](check_spec.py) — Retained supplementary inspector; uses the shared YAML/AJSON codec.
+- [check_model.py](check_model.py) — Retained supplementary AST/controller inspector; finite regression checks pass.
+
+The nine supplementary files above still exist by design; they are not stale entries and do not define the active M₂/M₁ grammar or a fourth core port. Their presence explains why the current count is not just the active-core count.
+
+## Outside the visible project-file count
+
+- [two_realm_ontology_revised_manuscript.md](../two_realm_ontology_revised_manuscript.md) — current manuscript, one directory above.
+- `.gitattributes`, `.gitignore` — two hidden configuration files; `.git/` is repository metadata, not an artefact-file count.
+
+## Reproduce the review
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 check_m2.py
 PYTHONDONTWRITEBYTECODE=1 python3 check_semantic_profile.py
 PYTHONDONTWRITEBYTECODE=1 python3 check_documents.py
+# Retained historical supplement:
+PYTHONDONTWRITEBYTECODE=1 python3 check_spec.py
 ```
 
-ASCII fixtures and semantic views are derived in memory, not stored as redundant snapshots. The semantic context has one definition in [semantic-context.yaml](semantic-context.yaml); graph resources use its offline catalog identifier. Semantic graph processing remains **not executed**.
+ASCII examples and semantic views are derived in memory. Semantic graph conversion, SHACL validation and OWL/SPARQL execution remain **not executed**.
 
-## Historical supplement
+## If the UI still shows a deleted name
 
-The optional older TRAL supplement uses YAML-only data/schema files and shares the AJSON codec. Its separate regression command is `python3 check_spec.py`. It is not the active M₂/M₁ grammar or a fourth core port.
-
-Superseded representations are recoverable from Git, not copied into a retired working folder. [content-map.yaml](content-map.yaml) audits migrations and historical hashes. Keep the repository and `refs/notes/source-manuscript` when exporting history.
+The checked list above describes the filesystem, not saved chat tabs or a cached sidebar. A deleted name in those surfaces is not evidence that the file exists. Refresh that surface; if it persists, identify the exact filename. The available file tools cannot unregister saved UI entries. Keep the repository and `refs/notes/source-manuscript` when exporting historical evidence.

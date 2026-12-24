@@ -1,6 +1,6 @@
-map_version: 4.0.0
-status: Reviewed YAML-only working tree; .json filename extensions prohibited; generated snapshots deduplicated;
-  semantics not_executed.
+map_version: 5.0.0
+status: 'Current inventory only: every listed working path exists. Deleted-path histories are archived in Git, not
+  mixed into this list.'
 title: Two-layer Ontology Architecture for Staged Specification
 goal: Self-defined, self-validated M2 meta-model; agnostic closed consistent declarative M1 artefacts satisfying
   M2.
@@ -16,60 +16,6 @@ bridge_kinds:
 - computation
 - metaphysics
 consistency_scope: Witnessed non-emptiness of root and every root $defs concept; no claim of arbitrary theory consistency.
-active_documents:
-- ../two_realm_ontology_revised_manuscript.md
-- formal-kernel.md
-- self-definition.md
-- implementation.md
-- README.md
-- standards-stack.md
-- review-and-fixes.md
-active_core:
-- m2.meta.yaml
-- m1.example.yaml
-- m2-language.abnf
-- abnf_core.py
-- check_m2.py
-- check_semantic_profile.py
-- check_documents.py
-historical_partition:
-  revision: cb3a868068c2560d691f637e99cf0b347d86ffe4
-  content_map_path: content-map.yaml
-  source_manuscript:
-    notes_ref: source-manuscript
-    annotated_commit: cb3a868068c2560d691f637e99cf0b347d86ffe4
-    sha256_utf8: 3266e19ed51973628342ee0507d3a0e041f0be1ccd4c66b52eb3bbb6a365c564
-  documents:
-  - ../two_realm_ontology_revised_manuscript.md
-  - formal-kernel.md
-  - self-definition.md
-  - implementation.md
-  source_units: 192
-  verbatim_fenced_blocks: 22
-  verbatim_references: 7
-  recovery: git show REVISION:PATH for tracked files; git notes --ref=source-manuscript show REVISION for the manuscript.
-earlier_unpartitioned_source:
-  path_before_partition: ../two_realm_ontology_revised_manuscript.md
-  sha256_utf8: a1726492e08e94d816b212d8faa0d246b9fd8e207291afd83e0111835a17dadc
-  nonblank_line_count: 398
-  word_count: 6289
-  history:
-    kind: committed_git_note
-    notes_ref: source-manuscript
-    annotated_commit: 4a180e3b4435c36a38c34e3eab62b675f243e590
-    recover_from_project_directory:
-    - git
-    - notes
-    - --ref=source-manuscript
-    - show
-    - 4a180e3b4435c36a38c34e3eab62b675f243e590
-audit_scope: Current core/filename policy, declared migrations and exact historical retention. Historical hashes
-  refer to Git snapshots, not claims that migrated working files are byte-identical.
-semantic_resources:
-- semantic-context.yaml
-- semantic-shapes.yaml
-- semantic-ontology.yaml
-- semantic-envelope.schema.yaml
 representation:
   serialization: YAML 1.2.2 restricted block profile
   load_target: AJSON
@@ -78,59 +24,101 @@ representation:
   lexical: IEEE Std 1003.1-2024 POSIX ERE; ASCII, C locale
   semantic_execution: not_executed
   prohibited_filename_extension: .json (case-insensitive, including compound suffixes)
-prior_core:
-  revision: 1eec3ca922685ffa740a48ce6a9e39105d121ff3
-  version: 1.0.0
-  source_manuscript:
-    notes_ref: source-manuscript
-    sha256_utf8: 20e218f6e398fbd930d2ff1d5c946fa07362670085a7544baef2576097f02537
-  evolution: Breaking 2.0.0; no automatic compatibility or migration claim.
-  history_only_files:
-  - m2-language.ebnf
-  - m1.example.symbolic
-historical_supplementary_artifact_sha256:
-  architecture.spec.json: ec594ace541a10e54e47a47e5e5544ded47519d96f6ae840bc293baced5aa759
-  architecture.spec.yaml: 802ebc17876103501fef67f2cfc79eb5c832fd5cd3c081f5edea15db0aca56ea
-  artifact-bundle.schema.json: 0ce7c0fc6ffb34aeb373a653a8f9756519b050a0d126a961755ea5ad06a0c5c2
-  check_model.py: 662ec5292d5577cc795869ff341bdc56811469195a5675c479e586c1fddcfd7c
-  check_spec.py: 3628769c0989ebd61a20a053b1d228b76010cce06c5e8e0edfe6343a4b80e842
-  closed-model.json: eb5bcb768fbf89b79c98f255fa385878d563aa59990cb4d1474f68a85f6bff11
-  closed-model.schema.json: bdee01dc10b501ebe8effb42bf6caca43a659a44e979b0b44b698a31f228f95c
-  closed-model.yaml: a68a5ffb1f0eb25eefbf5aefcd4372f97d8c21456da16c6cbef37876a8e9fcb3
-  symbolic-language.ebnf: 0eb30aa02a4657ff09b41d1fea69bdc7173aaac9d35186ce7ad205df22e8635a
-  vector.bundle.json: b3c8dc5fb4e64adb5dd2d2d6f5be2bb2183a1230ca94cb113bb2b0050f989440
-  vector.bundle.yaml: 7d7ad290f7903291a87b3c35d20c26f4a4cc3302d4ceca82f3fae55348b4be58
-  vector.symbolic.tral: a40a3981c45f75f0b96b05ed454e29cfcab086cb5e7cb2c5a3ec8b0be72b9118
-yaml_migration:
-  baseline_revision: f4d39d38142bbda8d5c33d526bdbe3012a4f7186
-  schema_conversions:
-    artifact-bundle.schema.json: artifact-bundle.schema.yaml
-    closed-model.schema.json: closed-model.schema.yaml
-  duplicate_mirrors:
-    architecture.spec.json: architecture.spec.yaml
-    closed-model.json: closed-model.yaml
-    vector.bundle.json: vector.bundle.yaml
-  unchanged_files:
-  - closed-model.yaml
-  - vector.bundle.yaml
-  - symbolic-language.ebnf
-  - vector.symbolic.tral
-  architecture_changes: Representation pointers/serialization and historical-supplement status corrected; no TRAL
-    contracts modernized into the M2/M1 core.
-deduplication:
-  history_only_files:
-    artifact-bundle.schema.json: 0ce7c0fc6ffb34aeb373a653a8f9756519b050a0d126a961755ea5ad06a0c5c2
-    closed-model.schema.json: bdee01dc10b501ebe8effb42bf6caca43a659a44e979b0b44b698a31f228f95c
-    architecture.spec.json: ec594ace541a10e54e47a47e5e5544ded47519d96f6ae840bc293baced5aa759
-    closed-model.json: eb5bcb768fbf89b79c98f255fa385878d563aa59990cb4d1474f68a85f6bff11
-    vector.bundle.json: b3c8dc5fb4e64adb5dd2d2d6f5be2bb2183a1230ca94cb113bb2b0050f989440
-    m1.ascii.yaml: 45a0c42b868a95fd38022efba69545b5b289c155a3fd7721e997f89922052ba4
-    semantic-view.yaml: 83b66403ffb171f0597c1dc232c910995c74634510357dd2fc928c77f60ffbd9
-    retired/m2-language.ebnf: 6e6405db6c0df271f9eded58d0d73265ea05f68ec0587db44e48d6a9d5faf306
-    retired/m1.example.symbolic: 853a49f4731b15776a6a542dbf1a5379b4b8528b7b46a243b896b9cf0e6dd04e
-  derived_in_memory:
-  - ASCII alias fixture
-  - semantic view
-  shared_context: urn:two-layer:context:2.0.0
-  intentional_witness_repetition: M2 root witness equals the M1 example; self-conformance data and grammar mirror
-    retained and checked, not independent definitions.
+current_inventory:
+  visible_file_count: 27
+  configuration_file_count: 2
+  related_document_count: 1
+  files:
+    README.md:
+      role: documentation
+      review: Current live-file navigation; checked against the manifest and disk.
+    formal-kernel.md:
+      role: documentation
+      review: Formal acceptance relation; local links and notation checked.
+    self-definition.md:
+      role: documentation
+      review: Explicit bootstrap and self-conformance scope; links checked.
+    implementation.md:
+      role: documentation
+      review: Reproduction, canonical resources and version boundaries; links checked.
+    review-and-fixes.md:
+      role: documentation
+      review: Applied-fix evidence, current inventory review and remaining limits.
+    standards-stack.md:
+      role: documentation
+      review: Standards roles and unexecuted semantics clearly separated; links checked.
+    m2.meta.yaml:
+      role: core
+      review: M2 self-conformance, witnesses, stack and grammar agreement pass.
+    m1.example.yaml:
+      role: core
+      review: M1 conformance and equality to the required M2 root witness pass.
+    m2-language.abnf:
+      role: core
+      review: Active RFC 5234 grammar; readable/embedded mirror and recognition tests pass.
+    abnf_core.py:
+      role: core
+      review: Active ABNF profile recognizer; syntax and grammar regression tests pass.
+    check_m2.py:
+      role: core
+      review: Shared AJSON codec and core validator; core regression suite passes.
+    semantic-context.yaml:
+      role: semantic
+      review: Sole context definition; AJSON and offline catalog checks pass.
+    semantic-shapes.yaml:
+      role: semantic
+      review: Candidate SHACL resource; AJSON/catalog checks only, not SHACL execution.
+    semantic-ontology.yaml:
+      role: semantic
+      review: Candidate RDF/OWL resource; AJSON/catalog checks only, not inference.
+    semantic-envelope.schema.yaml:
+      role: semantic
+      review: Envelope profile 3.0.0; M2 conformance, small witness and rejection tests pass.
+    check_semantic_profile.py:
+      role: semantic
+      review: Projection, catalog and envelope tests pass; no graph-processing claim.
+    content-map.yaml:
+      role: inventory
+      review: Current existing-file inventory only; historical manifest referenced in Git.
+    check_documents.py:
+      role: inventory
+      review: Exact inventory, links, schema/module syntax and Git recovery audit.
+    architecture.spec.yaml:
+      role: historical_supplement
+      review: Retained legacy TRAL scope record; migration and AJSON checks pass.
+    artifact-bundle.schema.yaml:
+      role: historical_supplement
+      review: Retained legacy bundle schema; AJSON-preserving migration and fixtures pass.
+    closed-model.schema.yaml:
+      role: historical_supplement
+      review: Retained legacy model schema; migration and Draft 2020-12 checks pass.
+    closed-model.yaml:
+      role: historical_supplement
+      review: Retained legacy controller/contracts; typed-AST and finite dispatch checks pass.
+    vector.bundle.yaml:
+      role: historical_supplement
+      review: Retained legacy fixture; structural and semantic inspection passes.
+    symbolic-language.ebnf:
+      role: historical_supplement
+      review: Retained legacy TRAL grammar, not the active M2 grammar; parser tests pass.
+    vector.symbolic.tral:
+      role: historical_supplement
+      review: Retained legacy source; source/AST agreement checks pass.
+    check_spec.py:
+      role: historical_supplement
+      review: Retained supplementary inspector; uses the shared YAML/AJSON codec.
+    check_model.py:
+      role: historical_supplement
+      review: Retained supplementary AST/controller inspector; finite regression checks pass.
+  configuration_files:
+    .gitattributes: ABNF checkout newline policy.
+    .gitignore: Generated Python-cache exclusions.
+  related_documents:
+    two_realm_ontology_revised_manuscript.md: Manuscript one level above the code project; not included in its 27
+      visible files.
+history_archive:
+  revision: d6355d7622538c27a6c7b123b8ac5adbf6ca96f6
+  path: content-map.yaml
+  scope: Historical path/hash/migration records only; not a list of current files.
+  recovery: Read this archived manifest from Git; historical filenames must not be restored as current JSON-named
+    artefacts.
