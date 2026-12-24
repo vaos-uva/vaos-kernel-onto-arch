@@ -389,6 +389,8 @@ def main():
     print(f'{count} negative/parser/scalar tests passed.')
     print(detail)
     print('No artifacts were constructed or published. No evidence content or numerical profile was certified.')
+    from check_model import run_checks
+    run_checks()
 
 if __name__=='__main__':
     try: main()

@@ -1,0 +1,946 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:two-realm:closed-kernel-schema:1.0.0",
+  "title": "TRAL signature-closed kernel and four bridge contracts",
+  "type": "object",
+  "properties": {
+    "model_version": {
+      "const": "1.0.0"
+    },
+    "id": {
+      "const": "TRAL_ClosedKernel"
+    },
+    "scope": {
+      "const": "signature_closed_domain_agnostic_kernel"
+    },
+    "grammar_file": {
+      "const": "symbolic-language.ebnf"
+    },
+    "source_example": {
+      "const": "vector.symbolic.tral"
+    },
+    "closure": {
+      "type": "object",
+      "properties": {
+        "undeclared_symbols": {
+          "const": "reject"
+        },
+        "free_formula_variables": {
+          "const": "reject"
+        },
+        "unknown_ast_variants": {
+          "const": "reject"
+        },
+        "hidden_runtime_primitives": {
+          "const": "forbidden"
+        },
+        "worldview_commitment": {
+          "const": "none_implied"
+        },
+        "semantic_closure": {
+          "const": "relative_to_declared_signature_and_assumptions"
+        }
+      },
+      "required": [
+        "undeclared_symbols",
+        "free_formula_variables",
+        "unknown_ast_variants",
+        "hidden_runtime_primitives",
+        "worldview_commitment",
+        "semantic_closure"
+      ],
+      "additionalProperties": false
+    },
+    "signature": {
+      "type": "object",
+      "properties": {
+        "sorts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          },
+          "uniqueItems": true
+        },
+        "functions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Function"
+          }
+        },
+        "predicates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Predicate"
+          }
+        }
+      },
+      "required": [
+        "sorts",
+        "functions",
+        "predicates"
+      ],
+      "additionalProperties": false
+    },
+    "definitions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Definition"
+      }
+    },
+    "axioms": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FormulaItem"
+      }
+    },
+    "computation": {
+      "type": "object",
+      "properties": {
+        "subject": {
+          "const": "one_artifact_construction_session"
+        },
+        "phases": {
+          "const": [
+            "template",
+            "specialization",
+            "binding",
+            "instantiation"
+          ]
+        },
+        "states": {
+          "const": [
+            "checking",
+            "ready",
+            "published",
+            "rejected"
+          ]
+        },
+        "initial": {
+          "const": "checking"
+        },
+        "terminal": {
+          "const": [
+            "published",
+            "rejected"
+          ]
+        },
+        "input_domains": {
+          "type": "object",
+          "properties": {
+            "step_result": {
+              "const": [
+                "satisfied",
+                "violated",
+                "unknown",
+                "unsupported",
+                "resource_failure"
+              ]
+            },
+            "admission_result": {
+              "const": [
+                "satisfied",
+                "violated",
+                "unknown",
+                "unsupported",
+                "resource_failure"
+              ]
+            },
+            "plan_complete": {
+              "const": [
+                false,
+                true
+              ]
+            },
+            "fresh": {
+              "const": [
+                false,
+                true
+              ]
+            }
+          },
+          "required": [
+            "step_result",
+            "admission_result",
+            "plan_complete",
+            "fresh"
+          ],
+          "additionalProperties": false
+        },
+        "host_checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/HostCheck"
+          }
+        },
+        "stage_guards": {
+          "type": "object",
+          "properties": {
+            "template": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+              },
+              "uniqueItems": true
+            },
+            "specialization": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+              },
+              "uniqueItems": true
+            },
+            "binding": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+              },
+              "uniqueItems": true
+            },
+            "instantiation": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "template",
+            "specialization",
+            "binding",
+            "instantiation"
+          ],
+          "additionalProperties": false
+        },
+        "admission_semantics": {
+          "const": "all_required_stage_judgments_satisfied"
+        },
+        "transitions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transition"
+          }
+        }
+      },
+      "required": [
+        "subject",
+        "phases",
+        "states",
+        "initial",
+        "terminal",
+        "input_domains",
+        "host_checks",
+        "stage_guards",
+        "admission_semantics",
+        "transitions"
+      ],
+      "additionalProperties": false
+    },
+    "bridges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Bridge"
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "empirical_protocol_requirements": {
+      "const": [
+        "HasProvenance",
+        "ProtocolApplicable",
+        "CalibrationAccepted",
+        "UnitFrameCompatible",
+        "UncertaintySpecified",
+        "CriterionDeclared",
+        "WithinCriterion"
+      ]
+    },
+    "observation_records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Observation"
+      }
+    },
+    "nonclaims": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "model_version",
+    "id",
+    "scope",
+    "grammar_file",
+    "source_example",
+    "closure",
+    "signature",
+    "definitions",
+    "axioms",
+    "computation",
+    "bridges",
+    "empirical_protocol_requirements",
+    "observation_records",
+    "nonclaims"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Variable": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "sort": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        }
+      },
+      "required": [
+        "name",
+        "sort"
+      ],
+      "additionalProperties": false
+    },
+    "Term": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "node": {
+              "const": "var"
+            },
+            "name": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+            }
+          },
+          "required": [
+            "node",
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "node": {
+              "const": "app"
+            },
+            "symbol": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Term"
+              }
+            }
+          },
+          "required": [
+            "node",
+            "symbol",
+            "args"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Formula": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "node": {
+              "const": "true"
+            }
+          },
+          "required": [
+            "node"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "node": {
+              "const": "false"
+            }
+          },
+          "required": [
+            "node"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "node": {
+              "const": "atom"
+            },
+            "symbol": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+            },
+            "args": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Term"
+              }
+            }
+          },
+          "required": [
+            "node",
+            "symbol",
+            "args"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "node": {
+              "enum": [
+                "eq"
+              ]
+            },
+            "left": {
+              "$ref": "#/$defs/Term"
+            },
+            "right": {
+              "$ref": "#/$defs/Term"
+            }
+          },
+          "required": [
+            "node",
+            "left",
+            "right"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "node": {
+              "const": "not"
+            },
+            "body": {
+              "$ref": "#/$defs/Formula"
+            }
+          },
+          "required": [
+            "node",
+            "body"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "node": {
+              "enum": [
+                "and",
+                "or",
+                "implies"
+              ]
+            },
+            "left": {
+              "$ref": "#/$defs/Formula"
+            },
+            "right": {
+              "$ref": "#/$defs/Formula"
+            }
+          },
+          "required": [
+            "node",
+            "left",
+            "right"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "node": {
+              "enum": [
+                "forall",
+                "exists"
+              ]
+            },
+            "variable": {
+              "$ref": "#/$defs/Variable"
+            },
+            "body": {
+              "$ref": "#/$defs/Formula"
+            }
+          },
+          "required": [
+            "node",
+            "variable",
+            "body"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "FormulaItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "formula": {
+          "$ref": "#/$defs/Formula"
+        }
+      },
+      "required": [
+        "id",
+        "formula"
+      ],
+      "additionalProperties": false
+    },
+    "Function": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "arguments": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          }
+        },
+        "result": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        }
+      },
+      "required": [
+        "name",
+        "arguments",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    "Predicate": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "arguments": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          }
+        }
+      },
+      "required": [
+        "name",
+        "arguments"
+      ],
+      "additionalProperties": false
+    },
+    "Definition": {
+      "type": "object",
+      "properties": {
+        "symbol": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Variable"
+          }
+        },
+        "body": {
+          "$ref": "#/$defs/Formula"
+        }
+      },
+      "required": [
+        "symbol",
+        "parameters",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "Test": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "const": "step_result"
+            },
+            "equals": {
+              "enum": [
+                "satisfied",
+                "violated",
+                "unknown",
+                "unsupported",
+                "resource_failure"
+              ]
+            }
+          },
+          "required": [
+            "field",
+            "equals"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "const": "admission_result"
+            },
+            "equals": {
+              "enum": [
+                "satisfied",
+                "violated",
+                "unknown",
+                "unsupported",
+                "resource_failure"
+              ]
+            }
+          },
+          "required": [
+            "field",
+            "equals"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "const": "plan_complete"
+            },
+            "equals": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "field",
+            "equals"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "field": {
+              "const": "fresh"
+            },
+            "equals": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "field",
+            "equals"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Guard": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "node": {
+              "const": "test"
+            },
+            "test": {
+              "$ref": "#/$defs/Test"
+            }
+          },
+          "required": [
+            "node",
+            "test"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "node": {
+              "const": "not"
+            },
+            "body": {
+              "$ref": "#/$defs/Guard"
+            }
+          },
+          "required": [
+            "node",
+            "body"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "node": {
+              "enum": [
+                "and",
+                "or"
+              ]
+            },
+            "left": {
+              "$ref": "#/$defs/Guard"
+            },
+            "right": {
+              "$ref": "#/$defs/Guard"
+            }
+          },
+          "required": [
+            "node",
+            "left",
+            "right"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Transition": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "from": {
+          "enum": [
+            "checking",
+            "ready",
+            "published",
+            "rejected"
+          ]
+        },
+        "to": {
+          "enum": [
+            "checking",
+            "ready",
+            "published",
+            "rejected"
+          ]
+        },
+        "when": {
+          "$ref": "#/$defs/Guard"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "advance_cursor",
+              "publish_candidate",
+              "leave_registry_unchanged",
+              "emit_error"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "from",
+        "to",
+        "when",
+        "effects"
+      ],
+      "additionalProperties": false
+    },
+    "HostCheck": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "kind": {
+          "enum": [
+            "structural",
+            "evidence",
+            "runtime"
+          ]
+        },
+        "contract": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "contract"
+      ],
+      "additionalProperties": false
+    },
+    "Bridge": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "kind": {
+          "enum": [
+            "computation",
+            "ontology",
+            "empirical",
+            "metaphysical"
+          ]
+        },
+        "source_sort": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "target_sort": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "context_sort": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "relation": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "claim_status": {
+          "const": "conditional"
+        },
+        "evidence_status": {
+          "const": "not_supplied"
+        },
+        "obligations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FormulaItem"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "source_sort",
+        "target_sort",
+        "context_sort",
+        "relation",
+        "claim_status",
+        "evidence_status",
+        "obligations"
+      ],
+      "additionalProperties": false
+    },
+    "Observation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_locator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observation_time": {
+          "type": "string",
+          "minLength": 1
+        },
+        "protocol_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "calibration_locators": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "quantity_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coordinate_frame": {
+          "type": "string",
+          "minLength": 1
+        },
+        "measured_payload": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "uncertainty": {
+          "type": "object",
+          "properties": {
+            "representation": {
+              "type": "string",
+              "minLength": 1
+            },
+            "specification": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "representation",
+            "specification"
+          ],
+          "additionalProperties": false
+        },
+        "assessment_status": {
+          "enum": [
+            "not_assessed",
+            "conditional"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "source_locator",
+        "observation_time",
+        "protocol_id",
+        "calibration_locators",
+        "quantity_name",
+        "unit",
+        "coordinate_frame",
+        "measured_payload",
+        "uncertainty",
+        "assessment_status"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

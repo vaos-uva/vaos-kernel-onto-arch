@@ -1,0 +1,108 @@
+// TRAL 1.0 canonical source; candidate declarations, not publication evidence.
+// Kernel bridge signatures are independent of the optional Float64 vector profile.
+sort ModelState abstract;
+sort RuntimeState abstract;
+sort DomainObject abstract;
+sort Observation abstract;
+sort Context abstract;
+sort ProfileObject abstract;
+sort Float64 concrete;
+function contextOf(Observation) : Context;
+predicate ModelAdmitted(ModelState);
+predicate InComputeDomain(ModelState);
+predicate MapsC(ModelState, RuntimeState);
+predicate RuntimeAccepted(RuntimeState);
+predicate RuntimeStep(RuntimeState, RuntimeState);
+predicate ModelSteps(ModelState, ModelState);
+predicate InOntologyDomain(ModelState);
+predicate MapsO(ModelState, DomainObject);
+predicate DomainAdmissible(DomainObject);
+predicate MapsE(ModelState, Observation, Context);
+predicate HasProvenance(Observation, Context);
+predicate ProtocolApplicable(ModelState, Observation, Context);
+predicate CalibrationAccepted(Observation, Context);
+predicate UnitFrameCompatible(ModelState, Observation, Context);
+predicate UncertaintySpecified(Observation, Context);
+predicate CriterionDeclared(ModelState, Context);
+predicate WithinCriterion(ModelState, Observation, Context);
+predicate EmpiricalReady(ModelState, Observation, Context);
+predicate EmpiricalSupports(ModelState, Observation, Context);
+predicate InProfileDomain(ModelState);
+predicate MapsH(ModelState, ProfileObject);
+predicate ProfileConsistent(ProfileObject);
+predicate ProfileApplicable(ProfileObject);
+predicate ProfileAdmissible(ProfileObject);
+define EmpiricalReady(a:ModelState, o:Observation, k:Context) ≔ (((((p(HasProvenance, v(o), v(k)) ∧ p(ProtocolApplicable, v(a), v(o), v(k))) ∧ p(CalibrationAccepted, v(o), v(k))) ∧ p(UnitFrameCompatible, v(a), v(o), v(k))) ∧ p(UncertaintySpecified, v(o), v(k))) ∧ p(CriterionDeclared, v(a), v(k)));
+define EmpiricalSupports(a:ModelState, o:Observation, k:Context) ≔ (((p(MapsE, v(a), v(o), v(k)) ∧ p(ModelAdmitted, v(a))) ∧ p(EmpiricalReady, v(a), v(o), v(k))) ∧ p(WithinCriterion, v(a), v(o), v(k)));
+
+interface VectorArithmetic@1.0.0⟨T⟩ {
+  op zero() : var(T);
+  op add(var(T), var(T)) : var(T);
+  op multiply(var(T), var(T)) : var(T);
+  op sqrt(var(T)) : var(T);
+  op isFinite(var(T)) : Bool;
+}
+
+Ω‡ Vector@1.0.0⟨T⟩ requires VectorArithmetic@1.0.0 {
+  schema dim : Nat;
+  instance coords : Seq⟨var(T)⟩;
+  derived squared_length : var(T) ≔ fold(add, call(zero), map(x ↦ call(multiply, ref(x), ref(x)), ref(coords)));
+  derived length : var(T) ≔ call(sqrt, ref(squared_length));
+  ◊ positive_dimension : call(gt, ref(dim), lit(Nat, "0"));
+  ◊ matching_dimension : call(eq, call(size, ref(coords)), ref(dim));
+  ◊ finite_coordinates : call(all, map(x ↦ call(isFinite, ref(x)), ref(coords)));
+  ◊ finite_squared_length : call(isFinite, ref(squared_length));
+  ◊ finite_length : call(isFinite, ref(length));
+}
+
+Ω† Vec3@1.0.0 of Vector@1.0.0 {
+  value dim ≔ lit(Nat, "3");
+  open coords;
+}
+
+profile F64StrictV1@1.0.0 realizes VectorArithmetic@1.0.0 {
+  type T ≔ sort(Float64);
+  implements zero ≔ "f64strict.zero@1.0.0";
+  implements add ≔ "f64strict.add@1.0.0";
+  implements multiply ≔ "f64strict.multiply@1.0.0";
+  implements sqrt ≔ "f64strict.sqrt@1.0.0";
+  implements isFinite ≔ "f64strict.isFinite@1.0.0";
+  assume StrictArithmetic : "F64StrictV1 semantics remain an unverified declared contract";
+}
+
+β‡ Float3Vector@1.0.0 specializes Vec3@1.0.0 root Vector@1.0.0 {
+  type T ≔ sort(Float64);
+  constant dim ≔ lit(Nat, "3");
+  select F64StrictV1@1.0.0;
+  represent coords as Array⟨sort(Float64), "3"⟩;
+}
+
+β† MyVector@1.0.0 of Float3Vector@1.0.0 {
+  input coords ≔ lit(Seq⟨sort(Float64)⟩, [bits("3ff0000000000000"), bits("4000000000000000"), bits("4008000000000000")]);
+}
+
+bridge computation B_C@1.0.0 : ModelState → RuntimeState {
+  relation MapsC;
+  require BC_domain_adequacy : ∀a:ModelState. ((p(ModelAdmitted, v(a)) ∧ p(InComputeDomain, v(a))) ⇒ ∃c:RuntimeState. p(MapsC, v(a), v(c)));
+  require BC_acceptance_soundness : ∀a:ModelState. ∀c:RuntimeState. ((p(MapsC, v(a), v(c)) ∧ p(RuntimeAccepted, v(c))) ⇒ p(ModelAdmitted, v(a)));
+  require BC_step_simulation : ∀a:ModelState. ∀c:RuntimeState. ∀d:RuntimeState. ((p(MapsC, v(a), v(c)) ∧ p(RuntimeStep, v(c), v(d))) ⇒ ∃b:ModelState. (p(ModelSteps, v(a), v(b)) ∧ p(MapsC, v(b), v(d))));
+  require BC_nonvacuity : ∃a:ModelState. (p(ModelAdmitted, v(a)) ∧ p(InComputeDomain, v(a)));
+}
+
+bridge ontology B_O@1.0.0 : ModelState → DomainObject {
+  relation MapsO;
+  require BO_domain_adequacy : ∀a:ModelState. ((p(ModelAdmitted, v(a)) ∧ p(InOntologyDomain, v(a))) ⇒ ∃d:DomainObject. p(MapsO, v(a), v(d)));
+  require BO_predicate_transfer : ∀a:ModelState. ∀d:DomainObject. ((p(ModelAdmitted, v(a)) ∧ p(MapsO, v(a), v(d))) ⇒ p(DomainAdmissible, v(d)));
+}
+
+bridge empirical B_E@1.0.0 : ModelState → Observation in Context {
+  relation MapsE;
+  require BE_support_is_gated : ∀a:ModelState. ∀o:Observation. ∀k:Context. (p(EmpiricalSupports, v(a), v(o), v(k)) ⇒ (((p(MapsE, v(a), v(o), v(k)) ∧ p(ModelAdmitted, v(a))) ∧ p(EmpiricalReady, v(a), v(o), v(k))) ∧ p(WithinCriterion, v(a), v(o), v(k))));
+  require BE_failed_criterion : ∀a:ModelState. ∀o:Observation. ∀k:Context. (((p(MapsE, v(a), v(o), v(k)) ∧ p(EmpiricalReady, v(a), v(o), v(k))) ∧ ¬(p(WithinCriterion, v(a), v(o), v(k)))) ⇒ ¬(p(EmpiricalSupports, v(a), v(o), v(k))));
+}
+
+bridge metaphysical B_H@1.0.0 : ModelState → ProfileObject {
+  relation MapsH;
+  require BH_domain_adequacy : ∀a:ModelState. ((p(ModelAdmitted, v(a)) ∧ p(InProfileDomain, v(a))) ⇒ ∃h:ProfileObject. p(MapsH, v(a), v(h)));
+  require BH_profile_transfer : ∀a:ModelState. ∀h:ProfileObject. ((((p(ModelAdmitted, v(a)) ∧ p(MapsH, v(a), v(h))) ∧ p(ProfileConsistent, v(h))) ∧ p(ProfileApplicable, v(h))) ⇒ p(ProfileAdmissible, v(h)));
+}

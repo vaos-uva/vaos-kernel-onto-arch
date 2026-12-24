@@ -1,23 +1,28 @@
-# Two-Realm formal specification — version 1.0.0
+# Two-Realm specification package
 
-This is the companion specification for the revised manuscript. All document notation is UTF-8 Unicode, not LaTeX. **JSON Schema 12 is interpreted as JSON Schema Draft 2020-12.** The schema declares `https://json-schema.org/draft/2020-12/schema`.
+This package accompanies the [upgraded manuscript](../two_realm_ontology_revised_manuscript.md). It now has an explicit symbolic language, a signature-closed abstract kernel, a structured computation controller, and four distinct bridge contracts.
 
-The package supplies a self-defined semantic contract, a structural schema, candidate vector records, and a limited inspector. It does **not** supply a construction engine, proof assistant formalization, certified numerical library, or external-reference validator.
+**Notation:** UTF-8 Unicode, not LaTeX.  
+**Versions:** architecture contract 1.1.0; TRAL kernel 1.0.0; optional vector exchange profile 1.0.0.  
+**Schema dialect:** JSON Schema Draft 2020-12, not an unspecified “draft 12.”
 
-## Files
+## Start here
 
-| File | Purpose |
+| File | Role |
 |---|---|
-| [architecture.spec.yaml](architecture.spec.yaml) | Normative self-defined contract: grammar, semantic rules S01–S27, staged computation, and interpretation obligations |
-| [architecture.spec.json](architecture.spec.json) | The same specification data tree in JSON |
-| [artifact-bundle.schema.json](artifact-bundle.schema.json) | Closed JSON Schema Draft 2020-12 syntax for candidate bundles |
-| [vector.bundle.yaml](vector.bundle.yaml) | Vector template, specialization, schema candidate, instance fixture, evidence declarations, and conditional bridges |
-| [vector.bundle.json](vector.bundle.json) | The same vector bundle data tree in JSON |
-| [check_spec.py](check_spec.py) | Limited strict parser, structural validator, selected semantic inspector, and negative tests |
+| [symbolic-language.ebnf](symbolic-language.ebnf) | Complete executable EBNF, including declarations, computational expressions, and contract logic |
+| [vector.symbolic.tral](vector.symbolic.tral) | Canonical parseable source: kernel signatures/definitions, vector candidates, and four bridge requirements |
+| [closed-model.yaml](closed-model.yaml) · [closed-model.json](closed-model.json) | Same typed kernel data tree: symbols, definitions, guards/effects, stage judgments, and bridge ASTs |
+| [closed-model.schema.json](closed-model.schema.json) | Draft 2020-12 structural schema for the new kernel model |
+| [architecture.spec.yaml](architecture.spec.yaml) · [architecture.spec.json](architecture.spec.json) | Same architecture-level contract, semantic requirements, scope, and trust boundaries |
+| [artifact-bundle.schema.json](artifact-bundle.schema.json) | Existing optional vector-profile candidate-bundle schema |
+| [vector.bundle.yaml](vector.bundle.yaml) · [vector.bundle.json](vector.bundle.json) | Same candidate vector declarations and illustrative interpretation metadata |
+| [check_spec.py](check_spec.py) | Runs the vector-profile checks, then the new kernel checks |
+| [check_model.py](check_model.py) | Independently runnable kernel parser/type/closure/controller checks |
 
-The specification and its JSON mirror are specification documents, **not** artifact bundles. Apply `artifact-bundle.schema.json` to `vector.bundle.*`, not to `architecture.spec.*`. The structural schema is checked against its declared metaschema. The semantic-specification documents are parsed and compared for equality; this package does not supply a separate metaschema for those two documents.
+The two model layers have different roles, not duplicated versions of the same project. The generic kernel permits declared opaque abstract sorts. The older Float64 vector format remains one optional realization profile with its own restricted carrier catalog. All files continue in this original git project.
 
-## Run the supplied checks
+## Run the checks
 
 From this directory:
 
@@ -25,116 +30,151 @@ From this directory:
 PYTHONDONTWRITEBYTECODE=1 python3 check_spec.py
 ```
 
-Dependencies are Python 3, PyYAML, and jsonschema. They are available in the workspace used for this revision. No network requests are required. The helper reads the companion files, tests in-memory mutations, and prints a summary. It writes no reports and publishes no artifacts.
+To inspect only the new kernel:
 
-The repository commit records the actual validation summary. The tests can be rerun from the committed files; no generated build output is needed.
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 check_model.py
+```
 
-## Conformance is layered
+Dependencies are Python 3, PyYAML, jsonschema, and Lark; they were available in this workspace. The tools make no network requests, create no registry objects, and write no reports. Tests operate on in-memory mutations. The repository commit records the executed summary.
 
-| Level | Meaning | This package |
+The artifact-bundle schema applies to `vector.bundle.*`. The kernel schema applies to `closed-model.*`. Both schemas are checked against the Draft 2020-12 metaschema. The architecture-contract documents are parsed and compared as a YAML/JSON pair; they do not have a separate metaschema in this package.
+
+## What “closed” and “agnostic” mean
+
+The model is **closed relative to declared syntax and signatures**:
+
+- Every logical function/predicate has an explicit sorted signature.
+- Every formula variable is scoped; definitions are nonrecursive.
+- Every type and AST constructor belongs to the declared grammar/schema.
+- Every controller field, verdict, effect, and host judgment is declared.
+- No arbitrary embedded code, hidden primitive selection, or unknown AST fallback is allowed.
+
+The kernel is **domain-, representation-, and worldview-agnostic within those choices**. It does not select Float64, a particular application ontology, a measurement referent, or a metaphysical position. Declared abstract sorts remain abstract until an interpretation is supplied. The generic type checker includes an opaque-carrier test independently of the vector profile.
+
+It is not neutral among all logics: its contract language uses classical many-sorted first-order logic, and its computational expressions use a finite pure language. Closure does not mean closed-world truth, logical completeness, consistency, a model of all reality, or verified external reference. All implementation/interpretation ports remain explicit assumptions or open obligations until independently justified.
+
+## Symbolic language
+
+`symbolic-language.ebnf` is executable EBNF in the Lark dialect. It defines its own lexical tokens and imports no grammar modules. It supports:
+
+- Abstract/concrete sort declarations and logical function/predicate signatures.
+- Typed logical definitions and closed axioms.
+- Interfaces and explicit operation profiles.
+- Ω‡ templates, Ω† specializations, β‡ schemas, and candidate β† declarations.
+- Four bridge kinds: computation, ontology, empirical, and metaphysical.
+- Typed computational literals/references/calls, sequences, bounded map/fold, and conditionals.
+- Sorted logical variables, function application, equality, connectives, and quantifiers.
+
+Identifiers are ASCII; mathematical punctuation is Unicode. Raw strings have no escape syntax and cannot contain quotation, backslash, or controls. Concrete representation literals are not a source-code escape.
+
+The parser lowers **expressions and formulas**, not complete artifact programs into a runtime. Checks compare the example’s source signatures, definitions, vector expression ASTs, and bridge-obligation ASTs with their YAML/JSON records. This is not a full elaborator, source-to-runtime compiler, or compiler-correctness result.
+
+The computational expression language and contract logic are separate. Quantified first-order obligations do not become executable validators. Unknown evidence is an assessment status, not a third logical truth value.
+
+## Machine-readable computation controller
+
+The kernel model is more than prose serialized as YAML. Its controller uses closed guard/effect ASTs.
+
+- **Subject:** one construction session, producing one new artifact.
+- **Phases:** template, specialization, binding, instantiation.
+- **States:** checking, ready, published, rejected.
+- **Verdicts:** satisfied, violated, unknown, unsupported, resource_failure.
+- **Inputs:** step_result, admission_result, plan_complete, fresh.
+- **Effects:** advance_cursor, publish_candidate, leave_registry_unchanged, emit_error.
+
+Publication requires ready control, a complete plan, a successful last step, admitted stage judgments, and fresh identity. Failure transitions cannot publish. Terminal states have no outgoing transitions. The inspector exhaustively checks the finite state/input dispatch domain, including effect restrictions.
+
+That check is for a finite control projection. It does not verify arbitrary data states, cursor bounds, consistency of host-reported completion with the real plan, liveness, primitive implementations, evidence checkers, concurrent atomicity, or registry integrity. Host judgments are declared contracts, not solved by naming them. A wrong host can still supply an unsound satisfied result; actual construction must enforce the premises independently.
+
+## Four bridge contracts
+
+| Bridge | Relation | Open obligations and boundaries |
 |---|---|---|
-| L0 | UTF-8 and restricted JSON-compatible YAML/JSON parsing | Supplied parser rejects duplicate keys, non-string mapping keys, native nonfinite numbers, YAML aliases, anchors, merge keys, and explicit tags |
-| L1 | JSON Schema Draft 2020-12 shape | Metaschema validation and candidate-record validation supplied |
-| L2 | Cross-record and expression inspection | The subset below is supplied |
-| L3 | Construction, evidence-content verification, and numerical execution | Not supplied |
-| L4 | Ontology-transfer and metaphysical-model certification | Not supplied |
-| L5 | Actual-world applicability and external reference | Not supplied |
+| **B_C: computation** | MapsC(model, runtime) | Explicit realization domain, representation adequacy, acceptance soundness, forward simulation, and non-vacuity witness; no runtime implementation/proof supplied |
+| **B_O: ontology** | MapsO(model, denotation) | Mapping domain and preservation of declared domain assertions; no automatic exact-real or subtype claim |
+| **B_E: empirical** | MapsE(model, observation, context) | Provenance, applicable protocol, calibration, units/frame, uncertainty, and declared comparison rule; no observations supplied |
+| **B_H: metaphysical** | MapsH(model, profile) | Typed profile interpretation, consistency, applicability, and relevant axiom-transfer evidence; no actual-world truth inferred |
 
-Passing L0–L2 does not imply L3–L5. Even within L2, the helper checks the stated subset rather than every semantic obligation.
+All four are conditional records with `evidence_status: not_supplied`. The logic ASTs are structurally checked and sorted. They are **not proved** by the package. Bridge composition requires matching domains, contexts, and assumptions. No bridge can silently substitute for another.
 
-### Implemented inspection subset
+### Empirical bridge
 
-- Unique exact identity/version pairs, reference resolution, and expected referenced kinds.
-- Abstract/concrete type separation for the restricted builtin type language.
-- Expression scoping and typing, including primitive arity, map binding, fold signatures, and Bool predicates.
-- Parameter/derived name separation and acyclic derived definitions.
-- Declared specialization substitutions and exact remaining-slot lists.
-- Closure of schema types, constants/input partitioning, and preservation of already fixed values.
-- Required interface and selected profile agreement, including selected operation names and type bindings.
-- Canonical decimal and binary64 payload shapes, including rejection of noncanonical NaNs.
-- One obligation per inherited predicate, exact syntactic open-input dependencies, static/residual classification, and unchanged residual ASTs.
-- Complete derived plans and residual-check schedules, including dependency-before-use.
-- Fixed-array declarations for sequence inputs, with declared element type and fixed dimension, plus the corresponding fixture input lengths.
-- Exact instance input names/types and the types/names of expected derived fixture values.
-- Trust-policy reference allowlists; conditional bridge/profile labels and declared source symbols.
-- Refusal to certify construction, ontology transfer, checked metaphysical consistency, or external reference with this inspector.
-
-### Not checked or certified
-
-- Whether a primitive implementation exists or satisfies F64StrictV1.
-- Whether a static predicate is true; the static evidence record remains `not_checked`.
-- Whether `expected_derived` matches an actual numerical execution.
-- Evidence subject-to-proof-content correspondence, certificate replay, authorization authenticity, or trusted-code correctness.
-- Full logical syntax, typing, satisfiability, or truth of ontology and metaphysical statements.
-- A complete proof-dependency graph or formal model witness.
-- Atomic publication, memory safety, persistence integrity, concurrency, or immutability enforcement.
-- Empirical validity of a referent designation or an external-reference assertion.
-
-Fields named `formula`, `axioms`, `definition`, `statement`, `admissibility`, and similar explanatory fields are documentary text in this version. They are not parsed proof objects. A schema-valid formula string cannot promote a bridge to certified status.
-
-## Gaps resolved in the manuscript and contract
-
-| Previous gap | Resolution |
-|---|---|
-| Template publication had no rule | A template must pass scope, typing, abstract-closure, and acyclicity checks before publication |
-| Static predicates could depend on unevaluated derived members | Binding evaluates schema-only derived prerequisites first |
-| Dependency annotations could move difficult static checks to runtime | The exchange profile requires exactly computed syntactic dependency sets; padding and erasure are rejected |
-| A record could declare itself satisfied | Evidence admission is separate from the result label; the inspector cannot publish or certify |
-| Float64 values were not losslessly specified in JSON | Values use exact 16-digit bit payloads, with one canonical NaN encoding |
-| YAML and JSON could differ through coercion | A restricted YAML 1.2 JSON-compatible scalar profile and same-tree checks are explicit |
-| Candidate β† metadata looked like a validated object | `kind` denotes the intended category; `purpose: conformance_fixture` and `validation.result: not_executed` make the candidate status explicit |
-| Ontology or metaphysical labels implied too much | Conditional transfer, consistency, and external-reference obligations remain separate |
-
-## Normative exchange choices
-
-### Restricted types and interfaces
-
-Type expressions are exactly `{name: …}`, `{var: …}`, and `{seq: …}`. Abstract named types in this profile are Bool, Nat, and Int. Concrete bindings may additionally select Float64. Abstract type substitutions are closed. This deliberately narrow exchange profile does not implement alias chains, arbitrary domain type constructors, model-valued parameters, or higher-kinded types.
-
-A template has exactly one required interface and a schema selects exactly one operation profile. A larger domain may declare a combined interface. Multiple independent profiles need an explicit extension. The core architectural proposal is not restricted to this exchange-profile choice.
-
-### Typed values and numerical encoding
-
-```yaml
-type: {name: Nat}
-value: '3'
-```
-
-```json
-{"type":{"name":"Float64"},"value":{"bits":"3ff0000000000000"}}
-```
-
-Nat/Int values are canonical decimal strings. Float64 values are bit encodings, not JSON decimal approximations. Their byte order is most-significant-byte first. Both signed zeros and infinities can be encoded. Only `7ff8000000000000` represents NaN in this profile. A well-formed Float64 payload may still fail a domain predicate such as isFinite during construction.
-
-The YAML reader preserves unquoted `yes`, `on`, and date-looking tokens as strings; it recognizes only JSON-compatible boolean/null/numeric spellings as those native scalar types. It does not enable YAML 1.1 boolean or timestamp coercions.
-
-### Predicate identity and dependencies
-
-A predicate is identified by its exact template reference plus local identifier. A residual validator retains the inherited AST under the selected schema interpretation. Names alone do not establish semantic equivalence.
+The kernel definitions require the same model, observation, and context in all empirical gates:
 
 ```text
-depₛ(c) = expandDerived(fv(c)) ∩ Uₛ
-static(c) ⇔ depₛ(c) = ∅
-residual(c) ⇔ depₛ(c) ≠ ∅
+EmpiricalReady(a,o,k) ≔
+  HasProvenance(o,k) ∧ ProtocolApplicable(a,o,k)
+  ∧ CalibrationAccepted(o,k) ∧ UnitFrameCompatible(a,o,k)
+  ∧ UncertaintySpecified(o,k) ∧ CriterionDeclared(a,k)
+
+EmpiricalSupports(a,o,k) ≔
+  MapsE(a,o,k) ∧ ModelAdmitted(a)
+  ∧ EmpiricalReady(a,o,k) ∧ WithinCriterion(a,o,k)
 ```
 
-This is syntactic dependence, not a semantic-independence solver. For example, an expression that mentions an input but always returns true can remain residual. Unproved changes to its dependency record are not allowed. A future certified simplifier would need a versioned transformation contract.
+The model schema fixes the required gate catalog. The inspector unfolds positive conjunctions and checks that the gates apply to the correct argument tuple, not another observation or a negated/disjunctive substitute. It does not inspect actual calibration evidence or decide a numerical tolerance criterion.
 
-### Candidate instance and evidence status
+An application protocol must instantiate the prediction, observation normalization, uncertainty meaning, and comparison procedure. CalibrationAccepted may include an explicitly justified non-applicability finding, and unit/frame compatibility may cover dimensionless or nonspatial data. These are documented applicability judgments, not automatic exemptions. A justified passing comparison may support the declared claim under that protocol. A justified failure may challenge it. Missing evidence yields unknown rather than a positive or negative conclusion. An inapplicable protocol yields not_applicable.
 
-The vector record uses intended kind β† but is not asserted to be published. Its expected derived values are fixture metadata and cannot be supplied as runtime constructor arguments.
+`observation_records` is empty. No measured values, calibration events, timestamps, or empirical support have been invented. The vector fixture remains synthetic candidate data.
 
-- `PositiveDimension3` is marked `not_checked`; it cannot discharge static publication.
-- `TrustF64StrictV1` is an allowlisted declared contract, not tested implementation evidence.
-- `IdentityTransfer` is an unproved assumption supporting a conditional bridge.
-- `Float3OperationalBridge` is conditional, not certified.
-- `InformationArtifactProfile` has conditional consistency and makes no actual-world claim.
-- No external-reference assertion is supplied.
+## Checks supplied
 
-This is intentional: the records describe what a later engine would need to establish without falsely reporting that such an engine was run.
+### Original optional vector profile
 
-## Boundaries of the self-defined specification
+The baseline inspector checks selected invariants including:
 
-The Unicode rules in `architecture.spec.*` define the proposed judgments and obligations. The JSON Schema defines the shape of their candidate artifact records. The inspector demonstrates selected mechanically checkable invariants, not a sound-and-complete decision procedure for the entire contract.
+- Strict JSON/YAML parsing, exact references and kinds, unique identities.
+- Abstract/concrete type separation in the restricted vector catalog.
+- Substitution remainders, expression typing, derived cycles, and Bool predicates.
+- Required binding closure, fixed commitments, and constants/input partitioning.
+- Complete predicate coverage, exact syntactic dependencies, unchanged residual ASTs.
+- Derived/check schedules, declared fixed-array types, and fixture coordinate lengths.
+- Typed carrier payloads and canonical NaN encoding.
+- Trust-policy references and refusal of unsupported construction/bridge certification.
 
-To extend the package toward a reference implementation, define an executable construction engine, an evidence checker interface with proof payloads and subject binding, a formal logic for bridge statements, and a registry publication protocol. Those extensions must preserve existing predicate identities and make any stronger guarantee explicit.
+### New kernel
+
+The kernel inspector adds:
+
+- Kernel metaschema validation and kernel YAML/JSON equality.
+- EBNF compilation and parsing of the canonical source.
+- Source/AST agreement for signatures, definitions, vector expressions, and bridge obligations.
+- Signature-parametric abstract expression typing, including an uninterpreted carrier.
+- Logical sort/arity checking, free-variable rejection, binder hygiene, and definition acyclicity.
+- Four distinct bridge kinds and correct typed relation/context signatures.
+- Required empirical gates positively applied to the same arguments.
+- Resolution of phase-specific host checks.
+- Exhaustive dispatch and registry-effect checks for the declared finite controller.
+- Negative tests for syntax, weakened empirical gates, hidden effects, unsafe publication, and unsupported certification.
+
+### Not supplied or certified
+
+- A complete symbolic declaration elaborator or artifact-to-runtime compiler.
+- A reference construction engine or executed F64StrictV1 vector.
+- Primitive rounding/NaN behavior, numerical error bounds, or runtime resource guarantees.
+- Truth of static predicates from merely declared evidence records.
+- Evidence-content verification, proof-object replay, authorization authenticity, or trusted-code correctness.
+- Proof of bridge obligations, theory consistency, or arbitrary logical consequence.
+- Complete formal typing/preservation metatheory in a proof assistant.
+- Observation authenticity, calibration validity, empirical adequacy, or actual-world metaphysical truth.
+- Independent interoperability or performance comparison.
+
+Finite dispatch coverage is not whole-system verification. Source-to-AST agreement is not runtime equivalence. A well-sorted formula can be false or unsupported.
+
+## Serialization and candidate status
+
+The three YAML/JSON pairs must denote identical JSON-compatible data trees. Duplicate keys, non-string mapping keys, native nonfinite numbers, aliases, anchors, merge keys, and explicit YAML tags are rejected. The YAML reader does not coerce `yes`, `on`, or date-looking strings under YAML 1.1 rules.
+
+The vector profile encodes Nat/Int payloads as canonical decimal strings. Float64 uses exact 16-digit lowercase hexadecimal bit patterns in most-significant-byte-first order; only `7ff8000000000000` encodes NaN. These rules preserve signed zero and exceptional values without nonstandard JSON numbers. A well-formed carrier value can still fail a construction predicate.
+
+All vector records are candidate descriptions. Their kind names the intended category; schema validation cannot publish them. `validation.result` remains `not_executed`, `expected_derived` remains fixture metadata, and the selected F64 implementation is a declared trust assumption rather than tested numerical evidence.
+
+Documentary strings retained in the optional vector profile remain commentary. The kernel’s formal bridge formulas are now separate typed ASTs in `closed-model.*`; those ASTs do not retroactively certify documentary strings.
+
+## Extension discipline
+
+New sorts, carriers, grammar constructors, machine effects, protocols, and profile translations require declared successor contracts and rechecking. Existing artifact references remain exact. Unsupported constructs must be rejected or reported unknown, not passed through permissive fallback behavior.
+
+A production implementation would need an elaborator, concrete operation library, evidence/checker interfaces, an atomic registry protocol, and proof/evaluation records appropriate to each claim. Stronger guarantees must name those additions and their trusted base rather than enlarging the meaning of a passing structural check.

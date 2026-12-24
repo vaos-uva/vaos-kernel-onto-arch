@@ -1,16 +1,30 @@
 {
   "specification": {
     "id": "two-realm-staged-specification",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "status": "proposed_normative_contract",
     "encoding": "UTF-8",
     "notation": "Unicode_plain_text",
     "json_schema_dialect": "https://json-schema.org/draft/2020-12/schema",
     "structural_schema": "artifact-bundle.schema.json",
-    "scope": "A self-defined contract for typed artifact declarations, staged publication, ontology interpretation, and profile-relative metaphysical interpretation. It is not a theorem prover or a certified construction engine.",
+    "scope": "A self-defined domain-agnostic symbolic kernel with explicit EBNF, typed contract ASTs, machine-readable guarded computation, and distinct bridges to computation, ontology, empirical observations, and metaphysical profiles. The original vector exchange format remains an optional version 1.0.0 realization profile. Neither layer is a theorem prover, a certified construction engine, or empirical evidence.",
+    "kernel_layer": {
+      "language": "TRAL",
+      "version": "1.0.0",
+      "ebnf": "symbolic-language.ebnf",
+      "model_yaml": "closed-model.yaml",
+      "model_json": "closed-model.json",
+      "model_schema": "closed-model.schema.json",
+      "symbolic_example": "vector.symbolic.tral",
+      "closure": "Relative to explicitly declared sorts, signatures, AST constructors, rules, and assumptions.",
+      "agnosticism": "No domain ontology, concrete carrier, runtime, empirical referent, or metaphysical position is selected by the kernel.",
+      "nonclaims": "Not closed-world truth, consistency, completeness, or neutrality between all logics.",
+      "logic": "Classical many-sorted first-order contract logic, separate from terminating computational expressions."
+    },
     "precedence": [
-      "This document defines semantic requirements and their identifiers.",
-      "The JSON Schema defines closed record syntax for the companion exchange profile.",
+      "This document defines architecture requirements and scopes the kernel and optional vector profile.",
+      "The EBNF defines symbolic syntax; closed-model schema and records define the typed kernel AST and finite controller.",
+      "The artifact-bundle JSON Schema defines the optional version 1.0.0 candidate-record syntax.",
       "The manuscript explains the proposal and its conditional arguments.",
       "Any disagreement is a specification defect; an implementation must report it, not silently choose."
     ],
@@ -79,6 +93,7 @@
     ]
   },
   "language": {
+    "scope": "Optional vector exchange profile 1.0.0; the generic symbolic kernel permits any explicitly declared abstract sort.",
     "builtin_abstract_types": [
       "Bool",
       "Nat",
@@ -165,7 +180,7 @@
   },
   "semantic_requirements": {
     "S01": "Unique artifact identity/version pairs; every internal reference resolves exactly and has the required kind.",
-    "S02": "Abstract records contain only builtin abstract types or declared abstract variables; no concrete runtime type references.",
+    "S02": "Abstract kernel records use declared abstract sorts or type variables without concrete selections; the optional vector profile restricts named abstract types to its builtin catalog.",
     "S03": "Type, parameter, derived, and predicate names are unambiguous; parameter/derived value names are disjoint.",
     "S04": "Specialization substitution domains are declared; remaining-type and remaining-value sets are exact complements after substitution.",
     "S05": "Abstract type substitutions are closed abstract types in this exchange profile; type aliases and general specialization chains require an extension.",
@@ -193,47 +208,30 @@
     "S27": "Schema conformance and semantic bundle inspection do not imply execution, numerical conformance, proof validity, satisfiability, or empirical reference."
   },
   "staged_machine": {
-    "configuration": "q = ⟨A, phase, payload, ρ, k⟩",
-    "plans": {
-      "template": [
-        "scope_and_type_check",
-        "check_abstract_closure",
-        "check_acyclic_derived",
-        "publish"
-      ],
-      "specialization": [
-        "resolve_template",
-        "check_substitutions",
-        "compute_exact_remainders",
-        "publish"
-      ],
-      "binding": [
-        "resolve_specialization",
-        "close_bindings",
-        "select_profile",
-        "check_representations",
-        "classify_predicates",
-        "evaluate_static_derived_prerequisites",
-        "check_evidence_policy",
-        "discharge_static",
-        "attach_validators",
-        "publish"
-      ],
-      "instantiation": [
-        "resolve_schema",
-        "check_exact_input_names",
-        "check_carriers_and_adapters",
-        "run_dependency_schedule",
-        "publish"
-      ]
-    },
-    "step": "aₖ(m, ρ) = ok(m′, ρ′) ∧ k < n ⇒ ⟨A,p,m,ρ,k⟩ → ⟨A,p,m′,ρ′,k+1⟩",
+    "structured_definition": "closed-model.yaml#/computation",
+    "mirrored_definition": "closed-model.json#/computation",
+    "configuration": "q = ⟨A, phase, control, payload, ρ, k⟩",
+    "subject": "One construction session creates one new artifact; it does not mutate one artifact through four categories.",
+    "control_states": [
+      "checking",
+      "ready",
+      "published",
+      "rejected"
+    ],
+    "phases": [
+      "template",
+      "specialization",
+      "binding",
+      "instantiation"
+    ],
+    "admission": "All declared host judgments for the selected phase must have admissible satisfied results.",
     "failure": "violated ∨ unknown_required ∨ unsupported ∨ resource_failure ⇒ error; A′ = A",
-    "publish": "k = n ∧ acceptance_premises ∧ fresh(a) ⇒ A′ = A ∪ {a}",
-    "invariant": "a ∈ A ⇒ acceptance_premises_for(a) were satisfied before insertion",
-    "determinacy": "Semantic values are deterministic for fixed versions and finite inputs, modulo fresh artifact identities.",
-    "termination": "Expression evaluation terminates under total deterministic primitives; evidence discovery and finite-resource completion are not guaranteed.",
-    "integrity_boundary": "The specification does not authenticate records or protect a malicious registry."
+    "publish": "ready ∧ plan_complete ∧ step_result = satisfied ∧ admission_result = satisfied ∧ fresh ⇒ A′ = A ∪ {candidate}",
+    "dispatch": "Guards and effects are structured ASTs with finite declared input domains, not executable prose.",
+    "abstraction_boundary": "This is a finite control projection, not a proof of payload semantics, cursor bounds, host completion reports, liveness, or full-state reachability.",
+    "determinacy": "Guard dispatch is deterministic; expression values are deterministic only under selected primitive contracts.",
+    "termination": "Expression evaluation terminates under total primitives; evidence discovery and finite-resource completion are not guaranteed.",
+    "integrity_boundary": "Host judgments, adapters, primitive code, and atomic registry insertion are explicit unverified boundaries."
   },
   "obligation_lifecycle": {
     "inputs": "Uₛ = names of remaining instance-mode parameters",
@@ -245,15 +243,55 @@
     "validator_identity": "Inherited AST plus exact schema and operation-profile references; textual names alone are insufficient."
   },
   "interpretation_bridges": {
+    "typed_contracts": "closed-model.yaml#/bridges",
+    "computation": {
+      "id": "B_C",
+      "relation": "MapsC",
+      "requirements": [
+        "declared_realization_domain",
+        "domain_adequacy",
+        "acceptance_soundness",
+        "step_simulation",
+        "nonvacuity_witness"
+      ],
+      "boundary": "Source-to-AST lowering is supplied for expressions and formulas; a full artifact compiler and runtime proof are not supplied."
+    },
     "ontology": {
+      "id": "B_O",
+      "relation": "MapsO",
       "contract": "𝒥ₛ = (𝔇, ηₛ, Fₛ, Eₛ)",
       "transfer": "ρ ∈ ⟦S⟧μ ∧ ⟦c⟧μ,ρ = true ⇒ 𝔇 ⊨ ĉ(ηₛ(ρ))",
       "exact_operations": "η(μ(f)(x₁,…,xₙ)) = fᴰ(η(x₁),…,η(xₙ)) only when exact preservation is claimed",
-      "approximation": "A separately stated relation and proved transfer conditions replace exact equality.",
-      "result": "instantiate(S,v) ⇓ o:S ∧ Sound(𝒥ₛ) ⇒ 𝔇 ⊨ Fₛ(ρₒ)",
-      "domain_coverage": "No implicit injectivity, surjectivity, nonemptiness, or full abstract-domain coverage."
+      "domain_coverage": "Partial mappings and representation restrictions must be explicit; no silent surjectivity or exact-real interpretation."
+    },
+    "empirical": {
+      "id": "B_E",
+      "relation": "MapsE",
+      "context_required": true,
+      "readiness": [
+        "HasProvenance",
+        "ProtocolApplicable",
+        "CalibrationAccepted",
+        "UnitFrameCompatible",
+        "UncertaintySpecified",
+        "CriterionDeclared"
+      ],
+      "comparison": "WithinCriterion",
+      "applicability": "Calibration and unit/frame gates may admit explicit protocol-justified non-applicability findings, never automatic true defaults.",
+      "definition": "EmpiricalSupports requires the same model, observation, and context in every positive gate.",
+      "evidence_values": [
+        "supported_under_protocol",
+        "challenged_under_protocol",
+        "unknown",
+        "not_applicable"
+      ],
+      "missing_data": "No positive or negative empirical facts are inferred merely because a record is absent.",
+      "supplied_observations": "none",
+      "boundary": "A synthetic vector fixture is not a measurement, calibration record, or empirical validation."
     },
     "metaphysical": {
+      "id": "B_H",
+      "relation": "MapsH",
       "contract": "ℋ = (Σₕ, Tₕ, κ, ℰₕ)",
       "consequence": "Tₕ ∪ κ(Fₒ) ∪ Eₒ ⊨ χ",
       "compatibility": "A model witness or explicit conditional consistency assumption is required to avoid vacuity.",
@@ -269,6 +307,8 @@
     "L4": "Ontology transfer certification and metaphysical-profile compatibility proof; not supplied.",
     "L5": "Actual-world applicability and external-reference validation; not supplied.",
     "fixture_status": "All exchange records in this version are candidate descriptions, and kind names their intended category. JSON Schema validation does not publish them or establish membership of the validated artifact categories. Expected outputs are fixture metadata, not executed derived state or publication evidence.",
-    "helper_check_scope": "See README.md for the exact implemented subset and exclusions."
+    "helper_check_scope": "See README.md for the exact implemented subset and exclusions.",
+    "kernel_checks": "EBNF parse; expression/formula AST agreement; generic abstract type checking; closed logical signatures; typed bridge obligations; finite guard/effect dispatch.",
+    "proof_boundary": "Typed contract formulas and exhaustive finite dispatch are not proofs of bridge obligations or host-implementation correctness."
   }
 }

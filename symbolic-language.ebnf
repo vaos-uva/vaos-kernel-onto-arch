@@ -1,0 +1,98 @@
+// TRAL 1.0 — Two-Realm Abstract Language.
+// Executable EBNF in the Lark dialect: : defines a production; | is choice;
+// ? is optional; * is repetition; + is one-or-more; quoted strings are terminals.
+// /…/ defines a lexical token. No imports, semantic callbacks, or embedded code.
+// UTF-8 input. Whitespace and // comments are ignored outside raw strings.
+// NAME is deliberately ASCII; architectural and logical punctuation is Unicode.
+// RAW_STRING has no escapes. It excludes quotation, backslash, and controls.
+// VERSION has exactly three canonical unsigned decimal components.
+
+start: declaration*
+?declaration: sort_decl | function_decl | predicate_decl | axiom_decl | definition_decl
+            | interface_decl | profile_decl | template_decl | specialization_decl
+            | schema_decl | instance_decl | bridge_decl
+
+sort_decl: "sort" NAME SORT_ROLE ";"
+function_decl: "function" NAME "(" [sort_list] ")" ":" NAME ";"
+predicate_decl: "predicate" NAME "(" [sort_list] ")" ";"
+axiom_decl: "axiom" NAME ":" formula ";"
+definition_decl: "define" NAME "(" [logical_parameter_list] ")" "≔" formula ";"
+logical_parameter_list: logical_parameter ("," logical_parameter)*
+logical_parameter: NAME ":" NAME
+sort_list: NAME ("," NAME)*
+
+interface_decl: "interface" artifact_ref type_parameters "{" operation_decl* "}"
+operation_decl: "op" NAME "(" [type_list] ")" ":" type ";"
+profile_decl: "profile" artifact_ref "realizes" artifact_ref "{" (type_binding | implementation_decl | assumption_decl)* "}"
+implementation_decl: "implements" NAME "≔" RAW_STRING ";"
+assumption_decl: "assume" NAME ":" RAW_STRING ";"
+
+template_decl: "Ω‡" artifact_ref type_parameters "requires" artifact_ref "{" template_member* "}"
+?template_member: parameter_decl | derived_decl | constraint_decl
+parameter_decl: PARAM_MODE NAME ":" type ";"
+derived_decl: "derived" NAME ":" type "≔" expression ";"
+constraint_decl: "◊" NAME ":" expression ";"
+specialization_decl: "Ω†" artifact_ref "of" artifact_ref "{" (type_binding | value_binding | open_decl)* "}"
+type_binding: "type" NAME "≔" type ";"
+value_binding: "value" NAME "≔" expression ";"
+open_decl: "open" NAME ";"
+schema_decl: "β‡" artifact_ref "specializes" artifact_ref "root" artifact_ref "{" schema_member* "}"
+?schema_member: type_binding | constant_binding | selection_decl | representation_decl
+constant_binding: "constant" NAME "≔" expression ";"
+selection_decl: "select" artifact_ref ";"
+representation_decl: "represent" NAME "as" "Array" "⟨" type "," RAW_STRING "⟩" ";"
+instance_decl: "β†" artifact_ref "of" artifact_ref "{" input_binding* "}"
+input_binding: "input" NAME "≔" expression ";"
+bridge_decl: "bridge" BRIDGE_KIND artifact_ref ":" NAME "→" NAME ["in" NAME] "{" "relation" NAME ";" requirement_decl* "}"
+requirement_decl: "require" NAME ":" formula ";"
+
+artifact_ref: NAME "@" VERSION
+type_parameters: "⟨" [name_list] "⟩"
+name_list: NAME ("," NAME)*
+type_list: type ("," type)*
+?type: "Bool"                              -> bool_type
+     | "Nat"                               -> nat_type
+     | "Int"                               -> int_type
+     | "sort" "(" NAME ")"                -> named_type
+     | "var" "(" NAME ")"                 -> variable_type
+     | "Seq" "⟨" type "⟩"                 -> sequence_type
+
+?expression: "lit" "(" type "," value ")"                         -> literal_expression
+           | "ref" "(" NAME ")"                                  -> reference_expression
+           | "call" "(" NAME ("," expression)* ")"               -> call_expression
+           | "seq" "(" type ("," expression)* ")"                -> sequence_expression
+           | "map" "(" NAME "↦" expression "," expression ")"    -> map_expression
+           | "fold" "(" NAME "," expression "," expression ")"  -> fold_expression
+           | "if" "(" expression "," expression "," expression ")" -> conditional_expression
+?value: RAW_STRING                  -> string_value
+      | "true"                     -> true_value
+      | "false"                    -> false_value
+      | "bits" "(" RAW_STRING ")" -> bits_value
+      | "[" [value_list] "]"       -> sequence_value
+value_list: value ("," value)*
+
+// The non-executable contract logic is many-sorted first-order logic.
+// Binding a logical sort does not assert a corresponding actual-world entity.
+?term: "v" "(" NAME ")"                        -> variable_term
+     | "f" "(" NAME ("," term)* ")"           -> application_term
+?formula: "⊤"                                   -> true_formula
+        | "⊥"                                   -> false_formula
+        | "p" "(" NAME ("," term)* ")"        -> atomic_formula
+        | "eq" "(" term "," term ")"         -> equality_formula
+        | "¬" "(" formula ")"                 -> negation_formula
+        | "(" formula "∧" formula ")"        -> conjunction_formula
+        | "(" formula "∨" formula ")"        -> disjunction_formula
+        | "(" formula "⇒" formula ")"        -> implication_formula
+        | "∀" NAME ":" NAME "." formula       -> universal_formula
+        | "∃" NAME ":" NAME "." formula       -> existential_formula
+
+SORT_ROLE.2: "abstract" | "concrete"
+PARAM_MODE.2: "schema" | "instance"
+BRIDGE_KIND.2: "computation" | "ontology" | "empirical" | "metaphysical"
+NAME: /[A-Za-z_][A-Za-z0-9_]*/
+VERSION: /(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)/
+RAW_STRING: /"[^"\\\x00-\x1f]*"/
+WHITESPACE: /[ \t\r\n]+/
+COMMENT: /\/\/[^\r\n]*/
+%ignore WHITESPACE
+%ignore COMMENT
