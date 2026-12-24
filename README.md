@@ -6,6 +6,20 @@ This package accompanies the [upgraded manuscript](../two_realm_ontology_revised
 **Versions:** architecture contract 1.1.0; TRAL kernel 1.0.0; optional vector exchange profile 1.0.0.  
 **Schema dialect:** JSON Schema Draft 2020-12, not an unspecified “draft 12.”
 
+## Separated scientific documents
+
+| Document | Responsibility |
+|---|---|
+| [Scientific presentation and abstract](../two_realm_ontology_revised_manuscript.md) | Compact scientific question, contribution, evidence, references |
+| [Formal kernel](formal-kernel.md) | Implementation-independent symbolic definitions, judgments, invariants, bridges |
+| [Self-definition](self-definition.md) | Explicit metalevel/language contract; no claim of self-verification |
+| [Implementation profile](implementation.md) | Concrete formats, vector profile, controller, tools, and evidence limits |
+| [Content map](content-map.yaml) | Every preceding manuscript content block routed to current document anchors |
+
+The partition leaves the existing executable specifications, grammar, fixtures, and two checkers unchanged. All original symbolic blocks and bibliography entries are retained verbatim; the exact preceding manuscript is preserved in committed `source-manuscript` Git-note history rather than a loose duplicate draft. The content map records the fixed revision and recovery command.
+
+Audit this separation with `PYTHONDONTWRITEBYTECODE=1 python3 check_documents.py`. It checks source-unit coverage, exact retained blocks/references, unchanged artifact fingerprints, links, and document boundaries. It also requires the local Git history and `refs/notes/source-manuscript`; copying Markdown alone does not carry the source-recovery history. This is not a proof of natural-language semantic equivalence.
+
 ## Start here
 
 | File | Role |

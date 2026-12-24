@@ -1,0 +1,2228 @@
+map_version: 1.0.0
+purpose: Loss-preserving editorial partition; semantic routes are not a proof of natural-language equivalence.
+source:
+  path_before_partition: ../two_realm_ontology_revised_manuscript.md
+  sha256_utf8: a1726492e08e94d816b212d8faa0d246b9fd8e207291afd83e0111835a17dadc
+  nonblank_line_count: 398
+  word_count: 6289
+  history:
+    kind: committed_git_note
+    notes_ref: source-manuscript
+    annotated_commit: 4a180e3b4435c36a38c34e3eab62b675f243e590
+    recover_from_project_directory:
+    - git
+    - notes
+    - --ref=source-manuscript
+    - show
+    - 4a180e3b4435c36a38c34e3eab62b675f243e590
+documents:
+- path: ../two_realm_ontology_revised_manuscript.md
+  role: scientific presentation and abstract
+- path: formal-kernel.md
+  role: implementation-independent formal kernel
+- path: self-definition.md
+  role: self-definition and metalevel contract
+- path: implementation.md
+  role: implementation profile and evidence boundary
+preservation_contract:
+  source_text: Recoverable byte-for-byte from the committed source-manuscript note.
+  source_unit_routes: Every nonblank original content block has destination anchors; editorial meaning is reviewed,
+    not mechanically proved.
+  symbolic_blocks: All 22 original fenced blocks occur verbatim in the current separated documents.
+  bibliography: All seven original reference entries are retained verbatim.
+  machine_files: The 12 pre-existing specification, grammar, fixture, and checker files retain their original bytes.
+  old_draft_files: No loose copy of an earlier manuscript is retained.
+narrative_word_counts:
+  original: 6289
+  current_documents:
+    ../two_realm_ontology_revised_manuscript.md: 1018
+    formal-kernel.md: 2047
+    self-definition.md: 936
+    implementation.md: 1836
+  current_total: 5837
+  scientific_reduction_percent: 83.81
+  combined_reduction_percent: 7.19
+  scope: Four scientific documents only; source code, schemas, indexes, and this audit map are not prose-compaction
+    targets.
+protected_artifact_sha256:
+  architecture.spec.json: ec594ace541a10e54e47a47e5e5544ded47519d96f6ae840bc293baced5aa759
+  architecture.spec.yaml: 802ebc17876103501fef67f2cfc79eb5c832fd5cd3c081f5edea15db0aca56ea
+  artifact-bundle.schema.json: 0ce7c0fc6ffb34aeb373a653a8f9756519b050a0d126a961755ea5ad06a0c5c2
+  check_model.py: 662ec5292d5577cc795869ff341bdc56811469195a5675c479e586c1fddcfd7c
+  check_spec.py: 3628769c0989ebd61a20a053b1d228b76010cce06c5e8e0edfe6343a4b80e842
+  closed-model.json: eb5bcb768fbf89b79c98f255fa385878d563aa59990cb4d1474f68a85f6bff11
+  closed-model.schema.json: bdee01dc10b501ebe8effb42bf6caca43a659a44e979b0b44b698a31f228f95c
+  closed-model.yaml: a68a5ffb1f0eb25eefbf5aefcd4372f97d8c21456da16c6cbef37876a8e9fcb3
+  symbolic-language.ebnf: 0eb30aa02a4657ff09b41d1fea69bdc7173aaac9d35186ce7ad205df22e8635a
+  vector.bundle.json: b3c8dc5fb4e64adb5dd2d2d6f5be2bb2183a1230ca94cb113bb2b0050f989440
+  vector.bundle.yaml: 7d7ad290f7903291a87b3c35d20c26f4a4cc3302d4ceca82f3fae55348b4be58
+  vector.symbolic.tral: a40a3981c45f75f0b96b05ed454e29cfcab086cb5e7cb2c5a3ec8b0be72b9118
+verbatim_fenced_blocks:
+- source_unit: U023
+  exact_destination_document: formal-kernel.md
+  source_sha256: 3c463c256a6df5d0311dcb8c4635c6ec5fbb2b595cc5469973732cfcb07159ba
+- source_unit: U028
+  exact_destination_document: formal-kernel.md
+  source_sha256: 04fa83212f6dea32bcbb1b82565e4b136d3ace303a8ca197589dd7ba8d0d4a92
+- source_unit: U041
+  exact_destination_document: self-definition.md
+  source_sha256: 930dc4b617aeca1c0adc399ee1ad2917731978666ab7c5dbc1efdc6e218d3040
+- source_unit: U047
+  exact_destination_document: formal-kernel.md
+  source_sha256: 7c59258f08c1b13fffb69e37dec333f7fddf075b601ac15a8225af629a91a8c8
+- source_unit: U052
+  exact_destination_document: self-definition.md
+  source_sha256: 2eeccfdef6dd11cee81f1a94b12b45d0f7f6ee4806c008a9910b5515d3d4543d
+- source_unit: U059
+  exact_destination_document: formal-kernel.md
+  source_sha256: 78f55d2c58dd6009e7195461a97f44fc65b9b636e4c4ec884db493bd6825b49d
+- source_unit: U062
+  exact_destination_document: formal-kernel.md
+  source_sha256: 6ecbde850df7dbd1e1535eb23c2389623de7279926251e8824f196b20d05b520
+- source_unit: U066
+  exact_destination_document: formal-kernel.md
+  source_sha256: 42b274c0d675d77cd0bbc03c92ede4416ed44fedc7ae23b029a01a188d1a7687
+- source_unit: U069
+  exact_destination_document: formal-kernel.md
+  source_sha256: 7bb05f563b0b1cb58cfda8bb3e79cc3e1bf44cff9032c127ddd4968f9806a2c9
+- source_unit: U074
+  exact_destination_document: formal-kernel.md
+  source_sha256: 6d7cc4dc13b52319c4905ea83b44f8b8ca1c6992edba05d6fd862ca52d23ccc3
+- source_unit: U081
+  exact_destination_document: formal-kernel.md
+  source_sha256: a2cb9126fb10ab1ac9b587a8cfb06de982d345d79dcd28886f9d7798b48baf89
+- source_unit: U085
+  exact_destination_document: implementation.md
+  source_sha256: 4a4429d3e08f92c372aed7e73924230f379f4f8ed8d30e31376daea0a9f8c4cd
+- source_unit: U092
+  exact_destination_document: formal-kernel.md
+  source_sha256: a2dd9cbeb2929892aa27f51ab7b7fb2a09c3ef5748f4c277dcc20a1306cdae8e
+- source_unit: U097
+  exact_destination_document: formal-kernel.md
+  source_sha256: 25c5cec5c871d07e371b86ff4efbca12d3a591cb1add14d8c8a30b89457f268c
+- source_unit: U103
+  exact_destination_document: formal-kernel.md
+  source_sha256: a37e4ec9a7e8363942d71b4e7379d9eadb19edd6e9bf585dc50c14f4f8018d7a
+- source_unit: U105
+  exact_destination_document: formal-kernel.md
+  source_sha256: 8ff5515f027df4dcd6a3e78072190bdc65418696108f3a3867f1819c74535804
+- source_unit: U116
+  exact_destination_document: formal-kernel.md
+  source_sha256: 4de05e921758594d9fc8020ecf2e0c3e8e57a15b6606415b0f251ffd6cf9b4c0
+- source_unit: U126
+  exact_destination_document: formal-kernel.md
+  source_sha256: cf1a2f78c1e6d6c65be032b628d8e50008d27181080c14cb71454824365632d2
+- source_unit: U129
+  exact_destination_document: formal-kernel.md
+  source_sha256: 7e005717cbbeb1acd616ef64780240477a4ef520a8b8edf670a39722fb34e76b
+- source_unit: U132
+  exact_destination_document: formal-kernel.md
+  source_sha256: 08cec4fb8e6dbc6c438699b060dbc70307999c3353ca42a6810209090bc0ccb6
+- source_unit: U135
+  exact_destination_document: formal-kernel.md
+  source_sha256: 2c70c9ab2163b545cf7f5b22d7f9e0d23877a9af0c9fe8f55635dcb39804d0f6
+- source_unit: U139
+  exact_destination_document: implementation.md
+  source_sha256: 9756c66a40efac8a7fdc9db74411b62a3fe2c8d83af5db0c0145056f9e44e419
+reference_sha256:
+- 2fdbdec471fdf04394807639354dc7fbd977f1b909d600c0fa8d5e5b21b360fd
+- 70a1e60c5e7e366fd93fd0f621b6711696adee2610206dfc2b59f0cbdca7de7c
+- 49f245e4c1b40fbf1339d2befd8b1d7624b2668e611a4aff0c4d291d192aa3f8
+- a5e61f9db0ef759f047dee6ebf1d20988e8395e960f174c9a0fb480ec07d1db6
+- 3858ec66f2f541aa3f8d12908ae277a6ccc23c35d60b0bacf2bdb0484afed1ed
+- 0a5e66866175a890b0b0e528f8a028146bfbee5dd6b9a5bf4789d7079e46172d
+- 9d8a5b2f99c6ac0c98ae5017a6696b40e57b666cb042be5e25fd39ee5e8be995
+units:
+- id: U001
+  source_lines:
+  - 1
+  - 1
+  kind: heading
+  source_section: A Two-Realm, Four-Category Ontology Architecture for Staged Specification and Materialization
+  source_sha256: e760b8a1feecf393fe3f3090cf81f276f241f4ea332d888ee91777a514bb3a2f
+  label: '# A Two-Realm, Four-Category Ontology Architecture for Staged Specification and Materialization'
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S00
+  - implementation.md#I01
+- id: U002
+  source_lines:
+  - 3
+  - 7
+  kind: paragraph_or_list
+  source_section: A Two-Realm, Four-Category Ontology Architecture for Staged Specification and Materialization
+  source_sha256: 90b7789649160c6e7999e9160203b4a6950c4a73fd4e89ccb1742e8c996b4270
+  label: '**Manuscript type:** conceptual methods paper with a symbolic language and formal specification  '
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S00
+  - implementation.md#I01
+- id: U003
+  source_lines:
+  - 9
+  - 9
+  kind: heading
+  source_section: Abstract
+  source_sha256: 266c21b810ae65751fa70f388a867e94d180e79fd15c69ed54dae7df1d29166b
+  label: '## Abstract'
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S01
+  - formal-kernel.md#K01
+  - implementation.md#I04
+- id: U004
+  source_lines:
+  - 11
+  - 11
+  kind: paragraph_or_list
+  source_section: Abstract
+  source_sha256: 5a5169f31839b817ac5e34ca0ba57e254c34fa4855ce4f7de1dab120e43807ec
+  label: A reusable modeling architecture must distinguish a domain description from its representation and f
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S01
+  - formal-kernel.md#K01
+  - implementation.md#I04
+- id: U005
+  source_lines:
+  - 13
+  - 13
+  kind: paragraph_or_list
+  source_section: Abstract
+  source_sha256: 1226e94fcd6a5cd077b286954dd3f8106f5afefdf5afa13fe23948fc39bee0cc
+  label: '**Keywords:** ontology architecture; abstract symbolic language; EBNF; formal methods; staged comput'
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S01
+- id: U006
+  source_lines:
+  - 15
+  - 15
+  kind: heading
+  source_section: 1. Introduction
+  source_sha256: e569d07d3d78b3857cd1582a9bd94ee38bd3c9c8dd7ff6e5f1bc25777006fefd
+  label: '## 1. Introduction'
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S02
+  - self-definition.md#D02
+  - implementation.md#I02
+- id: U007
+  source_lines:
+  - 17
+  - 17
+  kind: paragraph_or_list
+  source_section: 1. Introduction
+  source_sha256: aff2e1f3a390f41532f6eb0f65f1dca53087caa089fc805d7cd7f4512876b101
+  label: Consider a vector described independently of storage. A template declares an element type, a dimensi
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S02
+  - self-definition.md#D02
+  - implementation.md#I02
+- id: U008
+  source_lines:
+  - 19
+  - 19
+  kind: paragraph_or_list
+  source_section: 1. Introduction
+  source_sha256: 1e6987bf81d89ca605c0cb6f123f4955565b08316bcd4d287c9efe56bceeb6ea
+  label: A separate problem concerns interpretation. An accepted three-coordinate record is not automatically
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S02
+  - self-definition.md#D02
+  - implementation.md#I02
+- id: U009
+  source_lines:
+  - 21
+  - 21
+  kind: paragraph_or_list
+  source_section: 1. Introduction
+  source_sha256: cc0ed23d131582a5b8686038132d8dc1ebde79e89117fd1dbdb07d0d1a04c2d8
+  label: 'The question examined here is: **how can a self-defined symbolic model govern staged construction wh'
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S02
+  - self-definition.md#D02
+  - implementation.md#I02
+- id: U010
+  source_lines:
+  - 23
+  - 23
+  kind: paragraph_or_list
+  source_section: 1. Introduction
+  source_sha256: 19d11874af97fce20fd8368358717349e3ae553904af49c12029c0d6344e5d1b
+  label: The term *closed* is restricted. It means that a module’s symbols, AST variants, and admissible rule
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S02
+  - self-definition.md#D02
+  - implementation.md#I02
+- id: U011
+  source_lines:
+  - 25
+  - 25
+  kind: paragraph_or_list
+  source_section: 1. Introduction
+  source_sha256: 082fc4fe22fc8568d71cfdb5179c125b4a6ee6e611a6245141ff79413bd3aebf
+  label: This revision adds an executable EBNF definition and a typed machine-readable kernel above the exist
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S02
+  - self-definition.md#D02
+  - implementation.md#I02
+- id: U012
+  source_lines:
+  - 27
+  - 27
+  kind: heading
+  source_section: 2. Related foundations and contribution boundary
+  source_sha256: 0262fe9d0b0d716f682c197f159695c3957eb52ec16700bc1fa60b85b0861c0b
+  label: '## 2. Related foundations and contribution boundary'
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S03
+- id: U013
+  source_lines:
+  - 29
+  - 29
+  kind: paragraph_or_list
+  source_section: 2. Related foundations and contribution boundary
+  source_sha256: 6a72e1cbe84740e18e09059ced2c46c78d308444bf62a765f3713acc404f9ee2
+  label: Gruber’s translation approach connects a shared ontology specification with specialized representati
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S03
+- id: U014
+  source_lines:
+  - 31
+  - 31
+  kind: paragraph_or_list
+  source_section: 2. Related foundations and contribution boundary
+  source_sha256: d4ac3376547d1e8044e45c57e08fc0e8f5e57b6f98cc3a8270f9f51145814829
+  label: Atkinson and Kühne examine modeling levels and their relations [2]. Their work motivates keeping con
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S03
+- id: U015
+  source_lines:
+  - 33
+  - 33
+  kind: paragraph_or_list
+  source_section: 2. Related foundations and contribution boundary
+  source_sha256: f6549b5f47593dd81e961f08a29a705fdafbf4bb7756d0bb7a652c80d8edb051
+  label: Partial evaluation produces a residual program from a program and known inputs [3]. Specialization u
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S03
+- id: U016
+  source_lines:
+  - 35
+  - 35
+  kind: paragraph_or_list
+  source_section: 2. Related foundations and contribution boundary
+  source_sha256: b14807e13d2733938c70362de99f765e1c0c4216ac0c37e7cb79b405f564a01c
+  label: PROV-DM supplies concepts for entities, activities, and derivations [5]. Construction histories coul
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S03
+- id: U017
+  source_lines:
+  - 37
+  - 37
+  kind: paragraph_or_list
+  source_section: 2. Related foundations and contribution boundary
+  source_sha256: 38fd48f9dabf2496442ecd3b05d99690091d7b1107f651ac4fbea74c276ea242
+  label: Plotkin’s structural approach specifies computation through inference rules for behavior [6]. This p
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S03
+- id: U018
+  source_lines:
+  - 39
+  - 39
+  kind: paragraph_or_list
+  source_section: 2. Related foundations and contribution boundary
+  source_sha256: 5600e69449cec087496bd5883978133a5b022603c8b38013825d8e6f778a7ac3
+  label: The contribution is a specification architecture with a declared symbolic language and four typed br
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S03
+- id: U019
+  source_lines:
+  - 41
+  - 41
+  kind: heading
+  source_section: 3. A signature-closed, representation-agnostic kernel
+  source_sha256: cee9eb5d60f780e0b233567551076c7cc4c4cfae82402e5525cde6f9a32f9029
+  label: '## 3. A signature-closed, representation-agnostic kernel'
+  destinations:
+  - formal-kernel.md#K01
+- id: U020
+  source_lines:
+  - 43
+  - 43
+  kind: heading
+  source_section: 3.1 Two realms and four artifact roles
+  source_sha256: 1c24cabb0718607fab1c17acd0528b080f05102090ed09bf2139186fe4f1998e
+  label: '### 3.1 Two realms and four artifact roles'
+  destinations:
+  - formal-kernel.md#K02
+- id: U021
+  source_lines:
+  - 45
+  - 48
+  kind: table
+  source_section: 3.1 Two realms and four artifact roles
+  source_sha256: 8fdbf5520a903f87eef2a849ae1a0ed44ca35259e98e49dcfa6d64f78ccb3dc3
+  label: '| Realm | Model category | Object category |'
+  destinations:
+  - formal-kernel.md#K02
+- id: U022
+  source_lines:
+  - 50
+  - 50
+  kind: paragraph_or_list
+  source_section: 3.1 Two realms and four artifact roles
+  source_sha256: 09ac6d792fed8ae83a0b06acde37d9de9652a155307a2c18418d1f58515076f9
+  label: 'The mandatory path is:'
+  destinations:
+  - formal-kernel.md#K02
+- id: U023
+  source_lines:
+  - 52
+  - 54
+  kind: fenced_block
+  source_section: 3.1 Two realms and four artifact roles
+  source_sha256: 3c463c256a6df5d0311dcb8c4635c6ec5fbb2b595cc5469973732cfcb07159ba
+  label: '```text'
+  destinations:
+  - formal-kernel.md#K02
+- id: U024
+  source_lines:
+  - 56
+  - 56
+  kind: paragraph_or_list
+  source_section: 3.1 Two realms and four artifact roles
+  source_sha256: 36141be36a60255781febe2f287929d095ea4ef57763dae8d6f62c35bfe61000
+  label: These edges construct distinct artifacts. They do not mutate one artifact’s identity through four ro
+  destinations:
+  - formal-kernel.md#K02
+- id: U025
+  source_lines:
+  - 58
+  - 58
+  kind: paragraph_or_list
+  source_section: 3.1 Two realms and four artifact roles
+  source_sha256: 1fcac9a29e1daf264086f12a90311296ec2a9c1875f5d9b48c7eea69665b53fb
+  label: “Concrete” means committed to an execution and representation interpretation. It does not mean physi
+  destinations:
+  - formal-kernel.md#K02
+- id: U026
+  source_lines:
+  - 60
+  - 60
+  kind: heading
+  source_section: 3.2 Kernel definition and closure
+  source_sha256: d67bbfa032900c5846a68e2ebcb449db9365a83602e743e646056c97b5e6d97e
+  label: '### 3.2 Kernel definition and closure'
+  destinations:
+  - formal-kernel.md#K01
+  - self-definition.md#D02
+- id: U027
+  source_lines:
+  - 62
+  - 62
+  kind: paragraph_or_list
+  source_section: 3.2 Kernel definition and closure
+  source_sha256: 813f92afd75191d75cd5d3452d902329dd4c0293ddba98536c97ac8f6da50f3b
+  label: 'Define the formal kernel as:'
+  destinations:
+  - formal-kernel.md#K01
+  - self-definition.md#D02
+- id: U028
+  source_lines:
+  - 64
+  - 66
+  kind: fenced_block
+  source_section: 3.2 Kernel definition and closure
+  source_sha256: 04fa83212f6dea32bcbb1b82565e4b136d3ace303a8ca197589dd7ba8d0d4a92
+  label: '```text'
+  destinations:
+  - formal-kernel.md#K01
+  - self-definition.md#D02
+- id: U029
+  source_lines:
+  - 68
+  - 68
+  kind: paragraph_or_list
+  source_section: 3.2 Kernel definition and closure
+  source_sha256: a0d5b61ef262053b368a9729232b1615882d1f901b4591f55df11b897f44a1c4
+  label: 'Σ is a finite declared signature; Ty is the inductively generated type language; Expr is the finite '
+  destinations:
+  - formal-kernel.md#K01
+  - self-definition.md#D02
+- id: U030
+  source_lines:
+  - 70
+  - 70
+  kind: paragraph_or_list
+  source_section: 3.2 Kernel definition and closure
+  source_sha256: 1951ddd1080ac42374ef77e592869bb39875385174f3d40f3377bcf92f31cc09
+  label: 'Closure has five requirements:'
+  destinations:
+  - formal-kernel.md#K01
+  - self-definition.md#D02
+- id: U031
+  source_lines:
+  - 72
+  - 76
+  kind: paragraph_or_list
+  source_section: 3.2 Kernel definition and closure
+  source_sha256: 4727ef7b00c9af1e3f7f7cbcaa51c8cb1c25c2e304827ee749bfd00976c22b4f
+  label: 1. Every named type, operation, predicate, and artifact reference resolves in its declared namespace
+  destinations:
+  - formal-kernel.md#K01
+  - self-definition.md#D02
+- id: U032
+  source_lines:
+  - 78
+  - 78
+  kind: paragraph_or_list
+  source_section: 3.2 Kernel definition and closure
+  source_sha256: b4a2e3d73d0cdf4fb1ee746037d1d3126ee859718927196fa0d88b5e784a59bf
+  label: A closed module may contain uninterpreted domain sorts and operations. Their interpretations range o
+  destinations:
+  - formal-kernel.md#K01
+  - self-definition.md#D02
+- id: U033
+  source_lines:
+  - 80
+  - 80
+  kind: paragraph_or_list
+  source_section: 3.2 Kernel definition and closure
+  source_sha256: 0d9388436c3774ca67965f292f568a58f95d2c3b3d671117a89f75e80cc6ccfe
+  label: The core permits any explicitly declared abstract sort. Bool and finite sequences provide logical an
+  destinations:
+  - formal-kernel.md#K01
+  - self-definition.md#D02
+- id: U034
+  source_lines:
+  - 82
+  - 82
+  kind: heading
+  source_section: 3.3 Relations and identities
+  source_sha256: a5ac7e348ad99385b778e02be08f8354ebfed271d09aad2e73723ca6cd09271f
+  label: '### 3.3 Relations and identities'
+  destinations:
+  - formal-kernel.md#K03
+- id: U035
+  source_lines:
+  - 84
+  - 93
+  kind: table
+  source_section: 3.3 Relations and identities
+  source_sha256: 72261e5a20539e53e0e4d492c9ad323a7e3fd2ad86174c1e1ff1a601b4664849
+  label: '| Judgment or relation | Meaning | Does not establish |'
+  destinations:
+  - formal-kernel.md#K03
+- id: U036
+  source_lines:
+  - 95
+  - 95
+  kind: paragraph_or_list
+  source_section: 3.3 Relations and identities
+  source_sha256: 96781c72936cb604e9c303291aedca964fb931e1791812aee2ba8cc1e4398eff
+  label: Every artifact has an immutable identity/version pair. Value equality and external-referent identity
+  destinations:
+  - formal-kernel.md#K03
+- id: U037
+  source_lines:
+  - 97
+  - 97
+  kind: heading
+  source_section: '4. TRAL: the abstract symbolic language'
+  source_sha256: 7f20fbe4c91a9bddcc3d4cc4799705f787fdda863c250ccab46917640a7e30e7
+  label: '## 4. TRAL: the abstract symbolic language'
+  destinations:
+  - self-definition.md#D03
+  - formal-kernel.md#K04
+- id: U038
+  source_lines:
+  - 99
+  - 99
+  kind: heading
+  source_section: 4.1 Complete EBNF and lexical boundary
+  source_sha256: 596ea207b544005fbf416ff818af227b75ad93cf5b788dfcdf5aec7b95f29fcf
+  label: '### 4.1 Complete EBNF and lexical boundary'
+  destinations:
+  - self-definition.md#D03
+- id: U039
+  source_lines:
+  - 101
+  - 101
+  kind: paragraph_or_list
+  source_section: 4.1 Complete EBNF and lexical boundary
+  source_sha256: e1fbf361e7f4c7e46c73fd07b6254461799d5126034d5061a3065d134b0247a8
+  label: 'The file symbolic-language.ebnf defines TRAL 1.0 in executable EBNF using the Lark dialect. A colon '
+  destinations:
+  - self-definition.md#D03
+- id: U040
+  source_lines:
+  - 103
+  - 103
+  kind: paragraph_or_list
+  source_section: 4.1 Complete EBNF and lexical boundary
+  source_sha256: d5877246424d4dd996fcf542a84f7cb028883fda66f87b923eda54e3ce06e045
+  label: The complete file defines declarations for sorts, logical signatures, definitions, axioms, interface
+  destinations:
+  - self-definition.md#D03
+- id: U041
+  source_lines:
+  - 105
+  - 124
+  kind: fenced_block
+  source_section: 4.1 Complete EBNF and lexical boundary
+  source_sha256: 930dc4b617aeca1c0adc399ee1ad2917731978666ab7c5dbc1efdc6e218d3040
+  label: '```text'
+  destinations:
+  - self-definition.md#D03
+- id: U042
+  source_lines:
+  - 126
+  - 126
+  kind: paragraph_or_list
+  source_section: 4.1 Complete EBNF and lexical boundary
+  source_sha256: c24a4d7d4ef88fd3b3414e55581f5ade309ecd1166b601e8c2a89610b58167a1
+  label: Identifiers use a fixed ASCII lexical rule; architectural and logical punctuation is Unicode. Versio
+  destinations:
+  - self-definition.md#D03
+- id: U043
+  source_lines:
+  - 128
+  - 128
+  kind: paragraph_or_list
+  source_section: 4.1 Complete EBNF and lexical boundary
+  source_sha256: a34f9aaae53d2fa40fb9da3f778d6b363d08d1d7fde0e368678e511690911cf6
+  label: Parsing establishes grammatical structure only. Scope resolution, abstract closure, and typing are s
+  destinations:
+  - self-definition.md#D03
+- id: U044
+  source_lines:
+  - 130
+  - 130
+  kind: heading
+  source_section: 4.2 Types and computational expressions
+  source_sha256: 56d9e76224403bbdd37a979c1b85e0b7142c973f589c3337167ac74755913ff9
+  label: '### 4.2 Types and computational expressions'
+  destinations:
+  - formal-kernel.md#K04
+  - implementation.md#I01
+- id: U045
+  source_lines:
+  - 132
+  - 132
+  kind: paragraph_or_list
+  source_section: 4.2 Types and computational expressions
+  source_sha256: 7a5f824907d622572b7294df1059f4c386fc654648a16e39572007b0eb1a65d5
+  label: 'The typing judgment is Γ; Δ; Π ⊢ e : τ, where Γ contains declared signatures and exact references, Δ'
+  destinations:
+  - formal-kernel.md#K04
+  - implementation.md#I01
+- id: U046
+  source_lines:
+  - 134
+  - 134
+  kind: paragraph_or_list
+  source_section: 4.2 Types and computational expressions
+  source_sha256: 2caab7bbd7948abeff30ecb817232c780f884d6efb9260ff60e9849f1e7d0da4
+  label: 'Representative rules are:'
+  destinations:
+  - formal-kernel.md#K04
+  - implementation.md#I01
+- id: U047
+  source_lines:
+  - 136
+  - 152
+  kind: fenced_block
+  source_section: 4.2 Types and computational expressions
+  source_sha256: 7c59258f08c1b13fffb69e37dec333f7fddf075b601ac15a8225af629a91a8c8
+  label: '```text'
+  destinations:
+  - formal-kernel.md#K04
+  - implementation.md#I01
+- id: U048
+  source_lines:
+  - 154
+  - 154
+  kind: paragraph_or_list
+  source_section: 4.2 Types and computational expressions
+  source_sha256: 7d158d49a028d05d83cd6303018f75883da642990fb3f29d1ba81fe703e849d9
+  label: A conditional has a Bool condition and equally typed branches. Map binders may not shadow names in s
+  destinations:
+  - formal-kernel.md#K04
+  - implementation.md#I01
+- id: U049
+  source_lines:
+  - 156
+  - 156
+  kind: paragraph_or_list
+  source_section: 4.2 Types and computational expressions
+  source_sha256: 69222b1389d9a5b4f045d3f8df0cc805ad4d9f77be42699b738498c1fb5cc81a
+  label: Opaque abstract sorts do not acquire literal decoders by declaration alone. Their values may be intr
+  destinations:
+  - formal-kernel.md#K04
+  - implementation.md#I01
+- id: U050
+  source_lines:
+  - 158
+  - 158
+  kind: heading
+  source_section: 4.3 Contract logic is separate from executable validation
+  source_sha256: 4f57d06f55ab99a48726860a713547b3da7ea539abc8cf98713240f07669a6cc
+  label: '### 4.3 Contract logic is separate from executable validation'
+  destinations:
+  - formal-kernel.md#K05
+  - self-definition.md#D03
+- id: U051
+  source_lines:
+  - 160
+  - 160
+  kind: paragraph_or_list
+  source_section: 4.3 Contract logic is separate from executable validation
+  source_sha256: 2f14f6b2b4ff2d8d0a6c22d2f4956af0df07e7e066249ae5eee975bee82bf562
+  label: 'TRAL also defines many-sorted first-order contract formulas:'
+  destinations:
+  - formal-kernel.md#K05
+  - self-definition.md#D03
+- id: U052
+  source_lines:
+  - 162
+  - 176
+  kind: fenced_block
+  source_section: 4.3 Contract logic is separate from executable validation
+  source_sha256: 2eeccfdef6dd11cee81f1a94b12b45d0f7f6ee4806c008a9910b5515d3d4543d
+  label: '```text'
+  destinations:
+  - formal-kernel.md#K05
+  - self-definition.md#D03
+- id: U053
+  source_lines:
+  - 178
+  - 178
+  kind: paragraph_or_list
+  source_section: 4.3 Contract logic is separate from executable validation
+  source_sha256: 2daf10e3e2f06889385edddd56426a024647c74d22c6b783588716db9d4db043
+  label: 'Function and predicate signatures determine argument sorts. Equality requires equally sorted terms; '
+  destinations:
+  - formal-kernel.md#K05
+  - self-definition.md#D03
+- id: U054
+  source_lines:
+  - 180
+  - 180
+  kind: paragraph_or_list
+  source_section: 4.3 Contract logic is separate from executable validation
+  source_sha256: ab63dcd67d2739035d7a0cbcf26b185bbca05de8d34333b34d9b568d3873f834
+  label: The JSON/YAML representation uses tagged formula and term ASTs rather than opaque formula strings. T
+  destinations:
+  - formal-kernel.md#K05
+  - self-definition.md#D03
+- id: U055
+  source_lines:
+  - 182
+  - 182
+  kind: paragraph_or_list
+  source_section: 4.3 Contract logic is separate from executable validation
+  source_sha256: fdf3dc2ce89ae4e8b7dd22620cfe99dd85fac7bec1c65f12bd9017de3506ce25
+  label: Classical truth in a declared structure must also be distinguished from a checker’s knowledge state.
+  destinations:
+  - formal-kernel.md#K05
+  - self-definition.md#D03
+- id: U056
+  source_lines:
+  - 184
+  - 184
+  kind: heading
+  source_section: 5. Artifact declarations and staged acceptance
+  source_sha256: cf051a81888ca89df890f00c18fb022a16b390e488fb9d9892d69f487fd368c3
+  label: '## 5. Artifact declarations and staged acceptance'
+  destinations:
+  - formal-kernel.md#K06
+- id: U057
+  source_lines:
+  - 186
+  - 186
+  kind: heading
+  source_section: 5.1 Templates and specialization
+  source_sha256: c8d46a3d0b4f8f4913a0dea3ebff937f492db383ffb770dfef4dc6085c0a50d0
+  label: '### 5.1 Templates and specialization'
+  destinations:
+  - formal-kernel.md#K06
+- id: U058
+  source_lines:
+  - 188
+  - 188
+  kind: paragraph_or_list
+  source_section: 5.1 Templates and specialization
+  source_sha256: bc704208c02b3da1caa6624ffcca6ef40a13c70d766d095d33f3ddf7793bb0ff
+  label: A template is M = (identity, Δ, Pₛ, Pᵢ, I, C, D). Pₛ and Pᵢ contain schema-mode and instance-mode pa
+  destinations:
+  - formal-kernel.md#K06
+- id: U059
+  source_lines:
+  - 190
+  - 198
+  kind: fenced_block
+  source_section: 5.1 Templates and specialization
+  source_sha256: 78f55d2c58dd6009e7195461a97f44fc65b9b636e4c4ec884db493bd6825b49d
+  label: '```text'
+  destinations:
+  - formal-kernel.md#K06
+- id: U060
+  source_lines:
+  - 200
+  - 200
+  kind: paragraph_or_list
+  source_section: 5.1 Templates and specialization
+  source_sha256: f86edc967f8a1143f580c9316bb4ddc2f36dd72aca9843ad533ca19146b2dd57
+  label: Template publication does not certify satisfiability. Type and schema-mode bindings must be complete
+  destinations:
+  - formal-kernel.md#K06
+- id: U061
+  source_lines:
+  - 202
+  - 202
+  kind: paragraph_or_list
+  source_section: 5.1 Templates and specialization
+  source_sha256: 3d9ea506e0796344cd393aff1e97adb8129938aba3c90b0d48e15871779934cf
+  label: 'A specialization P = (identity, M, σ) records a typed partial substitution:'
+  destinations:
+  - formal-kernel.md#K06
+- id: U062
+  source_lines:
+  - 204
+  - 208
+  kind: fenced_block
+  source_section: 5.1 Templates and specialization
+  source_sha256: 6ecbde850df7dbd1e1535eb23c2389623de7279926251e8824f196b20d05b520
+  label: '```text'
+  destinations:
+  - formal-kernel.md#K06
+- id: U063
+  source_lines:
+  - 210
+  - 210
+  kind: paragraph_or_list
+  source_section: 5.1 Templates and specialization
+  source_sha256: 9f38563de1e25ec22f0b14619cd7575d240dfc2949dc8bc802e6f8903514be00
+  label: It may not add fields, change modes, weaken predicates, or replace derived expressions. Remaining sl
+  destinations:
+  - formal-kernel.md#K06
+- id: U064
+  source_lines:
+  - 212
+  - 212
+  kind: heading
+  source_section: 5.2 Binding and preserved obligations
+  source_sha256: 518945041ccf5817b501c14dd3eaa3b43890247f8e5fb4db04a10d7b86465738
+  label: '### 5.2 Binding and preserved obligations'
+  destinations:
+  - formal-kernel.md#K07
+- id: U065
+  source_lines:
+  - 214
+  - 214
+  kind: paragraph_or_list
+  source_section: 5.2 Binding and preserved obligations
+  source_sha256: ecfcfdf73c30d2e167a2652c5f410a9fc299625fc6ec76517cd4724d36ad40e8
+  label: A binding environment B chooses unresolved carriers, fixed values, representations, operation implem
+  destinations:
+  - formal-kernel.md#K07
+- id: U066
+  source_lines:
+  - 216
+  - 223
+  kind: fenced_block
+  source_section: 5.2 Binding and preserved obligations
+  source_sha256: 42b274c0d675d77cd0bbc03c92ede4416ed44fedc7ae23b029a01a188d1a7687
+  label: '```text'
+  destinations:
+  - formal-kernel.md#K07
+- id: U067
+  source_lines:
+  - 225
+  - 225
+  kind: paragraph_or_list
+  source_section: 5.2 Binding and preserved obligations
+  source_sha256: fd233c8969f74d6daec16aa7a09d7ae55f0a55768f83439df1e338f96e70bc42
+  label: A partial representation must declare its admitted subset. Representation existence, domain coverage
+  destinations:
+  - formal-kernel.md#K07
+- id: U068
+  source_lines:
+  - 227
+  - 227
+  kind: paragraph_or_list
+  source_section: 5.2 Binding and preserved obligations
+  source_sha256: 935271e1baf4322b61c2702fa4eee35a2d1a2afb7f2fd5ac1c690c492ec9ebe0
+  label: 'Dependencies are computed syntactically:'
+  destinations:
+  - formal-kernel.md#K07
+- id: U069
+  source_lines:
+  - 229
+  - 234
+  kind: fenced_block
+  source_section: 5.2 Binding and preserved obligations
+  source_sha256: 7bb05f563b0b1cb58cfda8bb3e79cc3e1bf44cff9032c127ddd4968f9806a2c9
+  label: '```text'
+  destinations:
+  - formal-kernel.md#K07
+- id: U070
+  source_lines:
+  - 236
+  - 236
+  kind: paragraph_or_list
+  source_section: 5.2 Binding and preserved obligations
+  source_sha256: e93ec5d94db1f7b80084ba795b0f12316874f8271d1a3b09b5122ea3ac3d6a07
+  label: Local binders are excluded from free references, and derived dependencies are expanded transitively.
+  destinations:
+  - formal-kernel.md#K07
+- id: U071
+  source_lines:
+  - 238
+  - 238
+  kind: paragraph_or_list
+  source_section: 5.2 Binding and preserved obligations
+  source_sha256: de85b69feb5e133d04e191c1e7b545e09537aa1c306d5a2b8920af8ac1b74831
+  label: Binding evaluates any schema-only derived prerequisites before discharging static predicates. Unknow
+  destinations:
+  - formal-kernel.md#K07
+- id: U072
+  source_lines:
+  - 240
+  - 240
+  kind: heading
+  source_section: 5.3 Instance construction and evidence admission
+  source_sha256: f20b1471145d73bee22683ff259e3adb290570686bb135b98f10a9a892d14fc0
+  label: '### 5.3 Instance construction and evidence admission'
+  destinations:
+  - formal-kernel.md#K08
+  - implementation.md#I06
+- id: U073
+  source_lines:
+  - 242
+  - 242
+  kind: paragraph_or_list
+  source_section: 5.3 Instance construction and evidence admission
+  source_sha256: a2f6045e63e42ba709c29943aecacda6013e543187f7759a19f92d41ce747fa5
+  label: Let v supply exactly Uₛ, let ρ₀ = Kₛ ⊎ v, and let closeᴰ evaluate the derived plan.
+  destinations:
+  - formal-kernel.md#K08
+  - implementation.md#I06
+- id: U074
+  source_lines:
+  - 244
+  - 250
+  kind: fenced_block
+  source_section: 5.3 Instance construction and evidence admission
+  source_sha256: 6d7cc4dc13b52319c4905ea83b44f8b8ca1c6992edba05d6fd862ca52d23ccc3
+  label: '```text'
+  destinations:
+  - formal-kernel.md#K08
+  - implementation.md#I06
+- id: U075
+  source_lines:
+  - 252
+  - 252
+  kind: paragraph_or_list
+  source_section: 5.3 Instance construction and evidence admission
+  source_sha256: 3c5b7f72030d7feab656587bd45452ed5f8680b0c51d665ce87afe8b088b4b35
+  label: Carrier and structural adapters run before computations relying on them. Constants and derived value
+  destinations:
+  - formal-kernel.md#K08
+  - implementation.md#I06
+- id: U076
+  source_lines:
+  - 254
+  - 254
+  kind: paragraph_or_list
+  source_section: 5.3 Instance construction and evidence admission
+  source_sha256: 681515ad40466daf6b30efb11432f7da875f3a37f7a9ba68f02bd1a25d7a7c48
+  label: Evidence admission is a separate judgment admitₚ(E,φ). A satisfied label does not prove itself. Admi
+  destinations:
+  - formal-kernel.md#K08
+  - implementation.md#I06
+- id: U077
+  source_lines:
+  - 256
+  - 256
+  kind: paragraph_or_list
+  source_section: 5.3 Instance construction and evidence admission
+  source_sha256: 848a9a738eb9eeab2beaf822247314154aa87595d0f657be72f3089ba2f3e81c
+  label: The architecture does not authenticate a malicious evidence record or verify primitive code by decla
+  destinations:
+  - formal-kernel.md#K08
+  - implementation.md#I06
+- id: U078
+  source_lines:
+  - 258
+  - 258
+  kind: heading
+  source_section: 6. Machine-readable computation model
+  source_sha256: 2b127f56e5a5346690ce4491193700ba490daa3c53d7c40942bf8f187d87e7f9
+  label: '## 6. Machine-readable computation model'
+  destinations:
+  - formal-kernel.md#K09
+- id: U079
+  source_lines:
+  - 260
+  - 260
+  kind: heading
+  source_section: 6.1 Session controller
+  source_sha256: f7b9df89d872095a282b7008dbf84ba3bbb70e0da0658548b253792f87325843
+  label: '### 6.1 Session controller'
+  destinations:
+  - formal-kernel.md#K09
+  - implementation.md#I03
+- id: U080
+  source_lines:
+  - 262
+  - 262
+  kind: paragraph_or_list
+  source_section: 6.1 Session controller
+  source_sha256: 8f36fe03f92006f6ff793841fbe69960ae5b46ee543de24ca53e529480a15f59
+  label: The files closed-model.yaml and closed-model.json encode one finite controller with phases template,
+  destinations:
+  - formal-kernel.md#K09
+  - implementation.md#I03
+- id: U081
+  source_lines:
+  - 264
+  - 266
+  kind: fenced_block
+  source_section: 6.1 Session controller
+  source_sha256: a2cb9126fb10ab1ac9b587a8cfb06de982d345d79dcd28886f9d7798b48baf89
+  label: '```text'
+  destinations:
+  - formal-kernel.md#K09
+  - implementation.md#I03
+- id: U082
+  source_lines:
+  - 268
+  - 268
+  kind: paragraph_or_list
+  source_section: 6.1 Session controller
+  source_sha256: 05ee22541844870f0343a89b34ad6f98161a275ed43d6f3c9897670753a3827e
+  label: A contains published artifacts. The controller advances a finite check schedule and admits publicati
+  destinations:
+  - formal-kernel.md#K09
+  - implementation.md#I03
+- id: U083
+  source_lines:
+  - 270
+  - 270
+  kind: paragraph_or_list
+  source_section: 6.1 Session controller
+  source_sha256: 145508661d9f8d7d0ad09e9c562b9ba580d520fb71ac9f7a56dfd778ca531140
+  label: Its finite inputs are step_result and admission_result, each drawn from satisfied, violated, unknown
+  destinations:
+  - formal-kernel.md#K09
+  - implementation.md#I03
+- id: U084
+  source_lines:
+  - 272
+  - 272
+  kind: paragraph_or_list
+  source_section: 6.1 Session controller
+  source_sha256: 112f1b2d258620c3680537d785bad52edbc8317878ad806a18c6f97fc30259ff
+  label: 'The publication transition is encoded as the following complete transition record:'
+  destinations:
+  - formal-kernel.md#K09
+  - implementation.md#I03
+- id: U085
+  source_lines:
+  - 274
+  - 297
+  kind: fenced_block
+  source_section: 6.1 Session controller
+  source_sha256: 4a4429d3e08f92c372aed7e73924230f379f4f8ed8d30e31376daea0a9f8c4cd
+  label: '```yaml'
+  destinations:
+  - formal-kernel.md#K09
+  - implementation.md#I03
+- id: U086
+  source_lines:
+  - 299
+  - 299
+  kind: paragraph_or_list
+  source_section: 6.1 Session controller
+  source_sha256: e76bb5e21b67c35ed4f817c657ac87b76cafbea78bb95a03a883d39d32ce213a
+  label: Every unsuccessful required check leads to rejection with the registry unchanged. Terminal states ha
+  destinations:
+  - formal-kernel.md#K09
+  - implementation.md#I03
+- id: U087
+  source_lines:
+  - 301
+  - 301
+  kind: heading
+  source_section: 6.2 Declared host judgments
+  source_sha256: 2c7b6dd8102967f5ba8230733cddff627ed17a79ba99a5fd1c1ad9fe7ad4f2d0
+  label: '### 6.2 Declared host judgments'
+  destinations:
+  - formal-kernel.md#K10
+  - implementation.md#I03
+  - implementation.md#I06
+- id: U088
+  source_lines:
+  - 303
+  - 303
+  kind: paragraph_or_list
+  source_section: 6.2 Declared host judgments
+  source_sha256: 9734faf800182ce11ae7be211865cd3009983f92faab1e5def788a9cd0fba4eb
+  label: The model lists the host judgments needed by each phase, including exact source resolution, required
+  destinations:
+  - formal-kernel.md#K10
+  - implementation.md#I03
+  - implementation.md#I06
+- id: U089
+  source_lines:
+  - 305
+  - 305
+  kind: paragraph_or_list
+  source_section: 6.2 Declared host judgments
+  source_sha256: 8fe3932428de2397203ce0bef30c630d7e4c6746ca717cd4cee0d214d1401937
+  label: These judgments are explicit ports, not hidden solutions. A controller can have correct dispatch whi
+  destinations:
+  - formal-kernel.md#K10
+  - implementation.md#I03
+  - implementation.md#I06
+- id: U090
+  source_lines:
+  - 307
+  - 307
+  kind: paragraph_or_list
+  source_section: 6.2 Declared host judgments
+  source_sha256: 52a267538cefd55be8b1ef1142d8e491eb4b98ddb17e20f22587ec09c4a4b2a2
+  label: 'Expression evaluation ⟨e,ρ⟩ ⇓μ w uses left-to-right arguments, ordered folds, and selected branches '
+  destinations:
+  - formal-kernel.md#K10
+  - implementation.md#I03
+  - implementation.md#I06
+- id: U091
+  source_lines:
+  - 309
+  - 309
+  kind: heading
+  source_section: 6.3 Admitted semantic states
+  source_sha256: 91b53d7eb748802fc75959f08a0ac79ea9dc4a34fa3b0e843ac666e5148c75ce
+  label: '### 6.3 Admitted semantic states'
+  destinations:
+  - formal-kernel.md#K08
+- id: U092
+  source_lines:
+  - 311
+  - 316
+  kind: fenced_block
+  source_section: 6.3 Admitted semantic states
+  source_sha256: a2dd9cbeb2929892aa27f51ab7b7fb2a09c3ef5748f4c277dcc20a1306cdae8e
+  label: '```text'
+  destinations:
+  - formal-kernel.md#K08
+- id: U093
+  source_lines:
+  - 318
+  - 318
+  kind: paragraph_or_list
+  source_section: 6.3 Admitted semantic states
+  source_sha256: f898369dbeef750a21b995ca5a481d599a2599224693795b4828591e66367cd2
+  label: Successful construction belongs to this set under the stated evidence and implementation assumptions
+  destinations:
+  - formal-kernel.md#K08
+- id: U094
+  source_lines:
+  - 320
+  - 320
+  kind: heading
+  source_section: '7. Bridge B_C: model to computation'
+  source_sha256: dd291bb901adb04ad3ae50f2b7544122ebfbc625275a00ae4632482dd3dc34b3
+  label: '## 7. Bridge B_C: model to computation'
+  destinations:
+  - formal-kernel.md#K11
+  - implementation.md#I01
+- id: U095
+  source_lines:
+  - 322
+  - 322
+  kind: paragraph_or_list
+  source_section: '7. Bridge B_C: model to computation'
+  source_sha256: 8cc671ee16dd451f94423144728c652efcb43f3f043ebf073dbe5fcf54f630cc
+  label: The kernel and an implementation are different objects. B_C relates an admitted model state a to a r
+  destinations:
+  - formal-kernel.md#K11
+  - implementation.md#I01
+- id: U096
+  source_lines:
+  - 324
+  - 324
+  kind: paragraph_or_list
+  source_section: '7. Bridge B_C: model to computation'
+  source_sha256: fb70e14b82b583af820ddb9796576a8c943ef4e6b74e58819cbe40ffa9faeaae
+  label: 'The machine-readable contract includes:'
+  destinations:
+  - formal-kernel.md#K11
+  - implementation.md#I01
+- id: U097
+  source_lines:
+  - 326
+  - 337
+  kind: fenced_block
+  source_section: '7. Bridge B_C: model to computation'
+  source_sha256: 25c5cec5c871d07e371b86ff4efbca12d3a591cb1add14d8c8a30b89457f268c
+  label: '```text'
+  destinations:
+  - formal-kernel.md#K11
+  - implementation.md#I01
+- id: U098
+  source_lines:
+  - 339
+  - 339
+  kind: paragraph_or_list
+  source_section: '7. Bridge B_C: model to computation'
+  source_sha256: 8d6d19b1102e74d61b2b4af5ef19f35f9598dedbc070472b26f1bc8e9c2c8af2
+  label: ModelSteps is to be interpreted as the permitted source-step closure, including stuttering when appr
+  destinations:
+  - formal-kernel.md#K11
+  - implementation.md#I01
+- id: U099
+  source_lines:
+  - 341
+  - 341
+  kind: paragraph_or_list
+  source_section: '7. Bridge B_C: model to computation'
+  source_sha256: 904aad79479f7bf326fefd04394b14126115c356a39bbb24c4a661b0cbb0590a
+  label: 'For a concrete implementation, these obligations must bind actual encoders, operations, validators, '
+  destinations:
+  - formal-kernel.md#K11
+  - implementation.md#I01
+- id: U100
+  source_lines:
+  - 343
+  - 343
+  kind: paragraph_or_list
+  source_section: '7. Bridge B_C: model to computation'
+  source_sha256: b5d055944a812a238af45ef208262fd2c774e3995a9b1fa03b896217739f3c00
+  label: 'This distinction closes a common ambiguity: machine-readable model syntax is not itself a correct im'
+  destinations:
+  - formal-kernel.md#K11
+  - implementation.md#I01
+- id: U101
+  source_lines:
+  - 345
+  - 345
+  kind: heading
+  source_section: '8. Bridge B_O: model to ontology'
+  source_sha256: f06915e9dfa65a0efcde6927d4453787b3f8df8335f4f4bc4291e5190b8e6600
+  label: '## 8. Bridge B_O: model to ontology'
+  destinations:
+  - formal-kernel.md#K12
+- id: U102
+  source_lines:
+  - 347
+  - 347
+  kind: paragraph_or_list
+  source_section: '8. Bridge B_O: model to ontology'
+  source_sha256: 92a4254406ebd915d456cd99185dcdd25977ba2a6e4a31723eb48c400fb36cfb
+  label: An ontology bridge relates a model state a to a domain denotation d. It declares a signature Σₒ, the
+  destinations:
+  - formal-kernel.md#K12
+- id: U103
+  source_lines:
+  - 349
+  - 351
+  kind: fenced_block
+  source_section: '8. Bridge B_O: model to ontology'
+  source_sha256: a37e4ec9a7e8363942d71b4e7379d9eadb19edd6e9bf585dc50c14f4f8018d7a
+  label: '```text'
+  destinations:
+  - formal-kernel.md#K12
+- id: U104
+  source_lines:
+  - 353
+  - 353
+  kind: paragraph_or_list
+  source_section: '8. Bridge B_O: model to ontology'
+  source_sha256: caf7ba06f343155aa8666f23c266ff11c7fbba884eea48210bece983db358450
+  label: 'More specifically, for an inherited predicate c and a declared map ηₛ:'
+  destinations:
+  - formal-kernel.md#K12
+- id: U105
+  source_lines:
+  - 355
+  - 357
+  kind: fenced_block
+  source_section: '8. Bridge B_O: model to ontology'
+  source_sha256: 8ff5515f027df4dcd6a3e78072190bdc65418696108f3a3867f1819c74535804
+  label: '```text'
+  destinations:
+  - formal-kernel.md#K12
+- id: U106
+  source_lines:
+  - 359
+  - 359
+  kind: paragraph_or_list
+  source_section: '8. Bridge B_O: model to ontology'
+  source_sha256: 2daa1cc8244e3c7321437965b428a21782f6717259ce5c4f21d200460b0bf0f0
+  label: The reading ĉ and its transfer evidence must be supplied. Assertions beyond inherited predicates req
+  destinations:
+  - formal-kernel.md#K12
+- id: U107
+  source_lines:
+  - 361
+  - 361
+  kind: paragraph_or_list
+  source_section: '8. Bridge B_O: model to ontology'
+  source_sha256: a77a56a6f297165e15e0a65f1f5eef2c73020bf01c74e8aee755e0c6cb27d380
+  label: An exact operation interpretation may require η(μ(f)(x₁,…,xₙ)) = fᴰ(η(x₁),…,η(xₙ)). Approximate real
+  destinations:
+  - formal-kernel.md#K12
+- id: U108
+  source_lines:
+  - 363
+  - 363
+  kind: paragraph_or_list
+  source_section: '8. Bridge B_O: model to ontology'
+  source_sha256: 2f76d4260c6747abc7a327fd0991141ad3f97e8bd34c309d4c2b37a6f58373e7
+  label: B_O does not identify artifact provenance with classification. Member(ηₛ(ρ), Vector3) requires a dom
+  destinations:
+  - formal-kernel.md#K12
+- id: U109
+  source_lines:
+  - 365
+  - 365
+  kind: heading
+  source_section: '9. Bridge B_E: model to empirical evidence'
+  source_sha256: 1e4959be20cbe83223c6c840ffaec0cf830e5941638d43e9fa8ad94bf1f65069
+  label: '## 9. Bridge B_E: model to empirical evidence'
+  destinations:
+  - formal-kernel.md#K13
+  - implementation.md#I07
+- id: U110
+  source_lines:
+  - 367
+  - 367
+  kind: heading
+  source_section: 9.1 Correspondence and observation context
+  source_sha256: bf3728041312633838d4843b763ba278c18a3195ccfd4a9673e5f42992e22687
+  label: '### 9.1 Correspondence and observation context'
+  destinations:
+  - formal-kernel.md#K13
+  - implementation.md#I07
+- id: U111
+  source_lines:
+  - 369
+  - 369
+  kind: paragraph_or_list
+  source_section: 9.1 Correspondence and observation context
+  source_sha256: a1ab8df0b4fcb549707fd1493b7a8edaa30a0da3fcd876204f2490efb53324c8
+  label: An empirical bridge relates model state a to observation record o in context k through MapsE(a,o,k).
+  destinations:
+  - formal-kernel.md#K13
+  - implementation.md#I07
+- id: U112
+  source_lines:
+  - 371
+  - 371
+  kind: paragraph_or_list
+  source_section: 9.1 Correspondence and observation context
+  source_sha256: 815b8008520a1b48364d8b6692cf1e50b8a93eec9976ac923e46c0236f332d72
+  label: A protocol must specify a prediction map, an observation-normalization map, and a comparison criteri
+  destinations:
+  - formal-kernel.md#K13
+  - implementation.md#I07
+- id: U113
+  source_lines:
+  - 373
+  - 373
+  kind: paragraph_or_list
+  source_section: 9.1 Correspondence and observation context
+  source_sha256: 709a75ef4f8392a45a124b8d7d3140b4f20817630354a5d9f57e51dab85bfee5
+  label: The kernel does not prescribe a particular instrument, uncertainty distribution, or statistical test
+  destinations:
+  - formal-kernel.md#K13
+  - implementation.md#I07
+- id: U114
+  source_lines:
+  - 375
+  - 375
+  kind: heading
+  source_section: 9.2 Formal evidence gates
+  source_sha256: 0205cd9e30a6f61b55d6ddb2c88c9072f4fe1b0ed8de1a49fc46fc9bc39205af
+  label: '### 9.2 Formal evidence gates'
+  destinations:
+  - formal-kernel.md#K13
+  - implementation.md#I04
+  - implementation.md#I07
+- id: U115
+  source_lines:
+  - 377
+  - 377
+  kind: paragraph_or_list
+  source_section: 9.2 Formal evidence gates
+  source_sha256: e190703b2991bfcf390e7acf7548045a8f4db0cd70292dbccabc8cedcaa3209a
+  label: 'The typed kernel defines readiness as a conjunction on the same model, observation, and context:'
+  destinations:
+  - formal-kernel.md#K13
+  - implementation.md#I04
+  - implementation.md#I07
+- id: U116
+  source_lines:
+  - 379
+  - 391
+  kind: fenced_block
+  source_section: 9.2 Formal evidence gates
+  source_sha256: 4de05e921758594d9fc8020ecf2e0c3e8e57a15b6606415b0f251ffd6cf9b4c0
+  label: '```text'
+  destinations:
+  - formal-kernel.md#K13
+  - implementation.md#I04
+  - implementation.md#I07
+- id: U117
+  source_lines:
+  - 393
+  - 393
+  kind: paragraph_or_list
+  source_section: 9.2 Formal evidence gates
+  source_sha256: 6b178ee9362e3822c3b451ff5d62efcb661c807dbdf4e5b458d14cd0fc2268e2
+  label: CriterionDeclared includes the protocol’s requirement that the comparison rule be established indepe
+  destinations:
+  - formal-kernel.md#K13
+  - implementation.md#I04
+  - implementation.md#I07
+- id: U118
+  source_lines:
+  - 395
+  - 395
+  kind: paragraph_or_list
+  source_section: 9.2 Formal evidence gates
+  source_sha256: 3e903be7b9b5127b21ac86272a042ec59795fd0df260bae04a68473f68189802
+  label: The companion inspector unfolds positive conjunctive definitions and checks that the declared empiri
+  destinations:
+  - formal-kernel.md#K13
+  - implementation.md#I04
+  - implementation.md#I07
+- id: U119
+  source_lines:
+  - 397
+  - 397
+  kind: heading
+  source_section: 9.3 Support, challenge, and unknown
+  source_sha256: 04bc1a70979fcebe8d506cee4b80844e2dbc8bea4140916f85e3fefb93e086d8
+  label: '### 9.3 Support, challenge, and unknown'
+  destinations:
+  - formal-kernel.md#K14
+  - implementation.md#I07
+- id: U120
+  source_lines:
+  - 399
+  - 399
+  kind: paragraph_or_list
+  source_section: 9.3 Support, challenge, and unknown
+  source_sha256: bc849c5840c03d5682bef3d024c5df61c42534003bc5dc4f0c71f1eca7d8cefe
+  label: An assessment may report supported_under_protocol when all prerequisites are justified and the decla
+  destinations:
+  - formal-kernel.md#K14
+  - implementation.md#I07
+- id: U121
+  source_lines:
+  - 401
+  - 401
+  kind: paragraph_or_list
+  source_section: 9.3 Support, challenge, and unknown
+  source_sha256: a967dd48ac3468d14f39321cb09c65eb07ebdf8629e3d7cad8ee3896db821f20
+  label: These are evidence-status outcomes, not additional truth values of the first-order logic. Absence of
+  destinations:
+  - formal-kernel.md#K14
+  - implementation.md#I07
+- id: U122
+  source_lines:
+  - 403
+  - 403
+  kind: paragraph_or_list
+  source_section: 9.3 Support, challenge, and unknown
+  source_sha256: 85a03bb350131d348953bbfad07a767c1ef9b1c9147a15daf9244516b47a1853
+  label: The supplied observation list is empty. The vector fixture is synthetic specification data, not a me
+  destinations:
+  - formal-kernel.md#K14
+  - implementation.md#I07
+- id: U123
+  source_lines:
+  - 405
+  - 405
+  kind: heading
+  source_section: '10. Bridge B_H: model to metaphysical interpretation'
+  source_sha256: 49eca1fc91e68c5566a42c21ed1fd00a5a930edf8b128e11c87590b690ac9c64
+  label: '## 10. Bridge B_H: model to metaphysical interpretation'
+  destinations:
+  - formal-kernel.md#K15
+  - formal-kernel.md#K16
+  - self-definition.md#D05
+- id: U124
+  source_lines:
+  - 407
+  - 407
+  kind: paragraph_or_list
+  source_section: '10. Bridge B_H: model to metaphysical interpretation'
+  source_sha256: 2d40764131b4fa61256aa7ad2e018ad6e3cfd0046b9aad37bc1ed103f4acb4cb
+  label: A metaphysical profile ℋ = (Σₕ,Tₕ,κ,ℰₕ) declares categories and relations, axioms, a partial typed i
+  destinations:
+  - formal-kernel.md#K15
+  - formal-kernel.md#K16
+  - self-definition.md#D05
+- id: U125
+  source_lines:
+  - 409
+  - 409
+  kind: paragraph_or_list
+  source_section: '10. Bridge B_H: model to metaphysical interpretation'
+  source_sha256: 05aa0d968a1a94deb80b4d7b617b50f830ec2c85f0262d053f3ec080cba94c7d
+  label: B_H relates model states to profile objects and requires explicit consistency and applicability prem
+  destinations:
+  - formal-kernel.md#K15
+  - formal-kernel.md#K16
+  - self-definition.md#D05
+- id: U126
+  source_lines:
+  - 411
+  - 415
+  kind: fenced_block
+  source_section: '10. Bridge B_H: model to metaphysical interpretation'
+  source_sha256: cf1a2f78c1e6d6c65be032b628d8e50008d27181080c14cb71454824365632d2
+  label: '```text'
+  destinations:
+  - formal-kernel.md#K15
+  - formal-kernel.md#K16
+  - self-definition.md#D05
+- id: U127
+  source_lines:
+  - 417
+  - 417
+  kind: paragraph_or_list
+  source_section: '10. Bridge B_H: model to metaphysical interpretation'
+  source_sha256: 139807fecaa8d62a6e81df742da1f7f8630536e54a87ad18493d412bba233f23
+  label: A detailed translation κ must additionally preserve the relevant source axioms. The typed relational
+  destinations:
+  - formal-kernel.md#K15
+  - formal-kernel.md#K16
+  - self-definition.md#D05
+- id: U128
+  source_lines:
+  - 419
+  - 419
+  kind: paragraph_or_list
+  source_section: '10. Bridge B_H: model to metaphysical interpretation'
+  source_sha256: 3f17d4c4b2e3981677c8d9ef9909a29c1f6c4b7802307c71091f319f0d153d9f
+  label: 'A profile-relative consequence has the form:'
+  destinations:
+  - formal-kernel.md#K15
+  - formal-kernel.md#K16
+  - self-definition.md#D05
+- id: U129
+  source_lines:
+  - 421
+  - 423
+  kind: fenced_block
+  source_section: '10. Bridge B_H: model to metaphysical interpretation'
+  source_sha256: 7e005717cbbeb1acd616ef64780240477a4ef520a8b8edf670a39722fb34e76b
+  label: '```text'
+  destinations:
+  - formal-kernel.md#K15
+  - formal-kernel.md#K16
+  - self-definition.md#D05
+- id: U130
+  source_lines:
+  - 425
+  - 425
+  kind: paragraph_or_list
+  source_section: '10. Bridge B_H: model to metaphysical interpretation'
+  source_sha256: 236f298bca15e9579542e0450ba8dde66227f47f6633132a4aeb7848fb6776bd
+  label: 'A compatibility claim needs a model witness or an explicitly stated consistency assumption to avoid '
+  destinations:
+  - formal-kernel.md#K15
+  - formal-kernel.md#K16
+  - self-definition.md#D05
+- id: U131
+  source_lines:
+  - 427
+  - 427
+  kind: paragraph_or_list
+  source_section: '10. Bridge B_H: model to metaphysical interpretation'
+  source_sha256: df8d165d3a3348853964d9b07a0e2c7f58d875f1020cdaf8300f9fc894447835
+  label: External application requires justification of the profile’s applicability and the relevant premises
+  destinations:
+  - formal-kernel.md#K15
+  - formal-kernel.md#K16
+  - self-definition.md#D05
+- id: U132
+  source_lines:
+  - 429
+  - 431
+  kind: fenced_block
+  source_section: '10. Bridge B_H: model to metaphysical interpretation'
+  source_sha256: 08cec4fb8e6dbc6c438699b060dbc70307999c3353ca42a6810209090bc0ccb6
+  label: '```text'
+  destinations:
+  - formal-kernel.md#K15
+  - formal-kernel.md#K16
+  - self-definition.md#D05
+- id: U133
+  source_lines:
+  - 433
+  - 433
+  kind: paragraph_or_list
+  source_section: '10. Bridge B_H: model to metaphysical interpretation'
+  source_sha256: e919603cefc4ff59cf36624723e4714f73832be71e34c17e97f44a2e9ab0d855
+  label: Represents needs a referent designation and contextual evidence. Neither memory allocation nor satis
+  destinations:
+  - formal-kernel.md#K15
+  - formal-kernel.md#K16
+  - self-definition.md#D05
+- id: U134
+  source_lines:
+  - 435
+  - 435
+  kind: paragraph_or_list
+  source_section: '10. Bridge B_H: model to metaphysical interpretation'
+  source_sha256: b8307adf4b467521cd56ffdda7ec93d7be23d398c2bff8f5159d152b6ad6f7f4
+  label: 'The four bridges form a set of interfaces rather than a mandatory metaphysical pipeline:'
+  destinations:
+  - formal-kernel.md#K15
+  - formal-kernel.md#K16
+  - self-definition.md#D05
+- id: U135
+  source_lines:
+  - 437
+  - 443
+  kind: fenced_block
+  source_section: '10. Bridge B_H: model to metaphysical interpretation'
+  source_sha256: 2c70c9ab2163b545cf7f5b22d7f9e0d23877a9af0c9fe8f55635dcb39804d0f6
+  label: '```text'
+  destinations:
+  - formal-kernel.md#K15
+  - formal-kernel.md#K16
+  - self-definition.md#D05
+- id: U136
+  source_lines:
+  - 445
+  - 445
+  kind: paragraph_or_list
+  source_section: '10. Bridge B_H: model to metaphysical interpretation'
+  source_sha256: 806e5862aad0d1d0c87641cf15a27ab90f60a3ffcd6426c8deb88c4f30ef8b8d
+  label: Bridge composition is permitted only when source/target types, contexts, and assumptions match. Comp
+  destinations:
+  - formal-kernel.md#K15
+  - formal-kernel.md#K16
+  - self-definition.md#D05
+- id: U137
+  source_lines:
+  - 447
+  - 447
+  kind: heading
+  source_section: 11. Vector realization and symbolic example
+  source_sha256: 0be659ca99842815750c5b7afca32cf199a452e90c7803745b583866bbc48cba
+  label: '## 11. Vector realization and symbolic example'
+  destinations:
+  - implementation.md#I02
+  - implementation.md#I08
+- id: U138
+  source_lines:
+  - 449
+  - 449
+  kind: paragraph_or_list
+  source_section: 11. Vector realization and symbolic example
+  source_sha256: c3c2d72c7edb30ffce34d3a762001b77d6e325c9bd7f2b716fbbc1c309b677c3
+  label: 'The canonical file vector.symbolic.tral contains the full declared kernel contract signature, typed '
+  destinations:
+  - implementation.md#I02
+  - implementation.md#I08
+- id: U139
+  source_lines:
+  - 451
+  - 464
+  kind: fenced_block
+  source_section: 11. Vector realization and symbolic example
+  source_sha256: 9756c66a40efac8a7fdc9db74411b62a3fe2c8d83af5db0c0145056f9e44e419
+  label: '```text'
+  destinations:
+  - implementation.md#I02
+  - implementation.md#I08
+- id: U140
+  source_lines:
+  - 466
+  - 466
+  kind: paragraph_or_list
+  source_section: 11. Vector realization and symbolic example
+  source_sha256: aaf88dab16914aff941b2019edff49e5a7ce6e4ef5a12b37cb991866e5c7b616
+  label: The source declares VectorArithmetic before use. That interface requires total deterministic zero, a
+  destinations:
+  - implementation.md#I02
+  - implementation.md#I08
+- id: U141
+  source_lines:
+  - 468
+  - 468
+  kind: paragraph_or_list
+  source_section: 11. Vector realization and symbolic example
+  source_sha256: c557c28563334d7ad724c5f879ce47b3fdf3a515ad4c6f6251b9ca42d44ed158
+  label: F64StrictV1 remains a proposed numerical contract, not a certified library. Its carrier includes fin
+  destinations:
+  - implementation.md#I02
+  - implementation.md#I08
+- id: U142
+  source_lines:
+  - 470
+  - 470
+  kind: paragraph_or_list
+  source_section: 11. Vector realization and symbolic example
+  source_sha256: d2b659f900ae1d5d62c917d7931a0a568c42bf75b471b6123fb404aef043246e
+  label: positive_dimension is static. The remaining predicates depend on coords, including through derived d
+  destinations:
+  - implementation.md#I02
+  - implementation.md#I08
+- id: U143
+  source_lines:
+  - 472
+  - 472
+  kind: paragraph_or_list
+  source_section: 11. Vector realization and symbolic example
+  source_sha256: 659e598739cbb1d6437851e17c9aa0118864f6466c6537a8905c4d48724992a7
+  label: For [1.0,2.0,3.0], the analytically specified squared_length is 14.0 and length is approximately 3.7
+  destinations:
+  - implementation.md#I02
+  - implementation.md#I08
+- id: U144
+  source_lines:
+  - 474
+  - 474
+  kind: paragraph_or_list
+  source_section: 11. Vector realization and symbolic example
+  source_sha256: 14e32dc05d0547f176cc7631bb559450660ae3209a00a05a30ccb729f9bee5d4
+  label: 'The four interpretations differ:'
+  destinations:
+  - implementation.md#I02
+  - implementation.md#I08
+- id: U145
+  source_lines:
+  - 476
+  - 481
+  kind: table
+  source_section: 11. Vector realization and symbolic example
+  source_sha256: ef345d72b19cd5b85a7d19d2bc1f5d22f7568062302fe80d463bee1d258dee03
+  label: '| Bridge | What a completed application would establish | Evidence here |'
+  destinations:
+  - implementation.md#I02
+  - implementation.md#I08
+- id: U146
+  source_lines:
+  - 483
+  - 483
+  kind: paragraph_or_list
+  source_section: 11. Vector realization and symbolic example
+  source_sha256: 451405e892750fc99aa4bc920a7206b8d94ee5541b01d80073b1e164357a7212
+  label: A different concrete carrier or domain can reuse the abstract commitments if it supplies the require
+  destinations:
+  - implementation.md#I02
+  - implementation.md#I08
+- id: U147
+  source_lines:
+  - 485
+  - 485
+  kind: heading
+  source_section: 12. Machine-readable package and checks
+  source_sha256: 765cf5a579876a971e72116ae6267e54647edebd00e4271b0becb87402475e06
+  label: '## 12. Machine-readable package and checks'
+  destinations:
+  - implementation.md#I01
+- id: U148
+  source_lines:
+  - 487
+  - 487
+  kind: heading
+  source_section: 12.1 Layered companion files
+  source_sha256: 5577d2b2062563f37d426c3e01047da2879bd786b9853021c5e488ee398a177d
+  label: '### 12.1 Layered companion files'
+  destinations:
+  - implementation.md#I01
+  - implementation.md#I05
+- id: U149
+  source_lines:
+  - 489
+  - 489
+  kind: paragraph_or_list
+  source_section: 12.1 Layered companion files
+  source_sha256: 764921842b931e75a388dd50ec70671a86e17c1504d5c8913d5b6fba11806746
+  label: All companion files remain in the same formal-specification project.
+  destinations:
+  - implementation.md#I01
+  - implementation.md#I05
+- id: U150
+  source_lines:
+  - 491
+  - 499
+  kind: table
+  source_section: 12.1 Layered companion files
+  source_sha256: 53a1a995a312566ebc08f6ef336f6c1fd2f15d82ad150a65e68900f3c86f3b06
+  label: '| Layer | Files | Role |'
+  destinations:
+  - implementation.md#I01
+  - implementation.md#I05
+- id: U151
+  source_lines:
+  - 501
+  - 501
+  kind: paragraph_or_list
+  source_section: 12.1 Layered companion files
+  source_sha256: 3f53a4e00bf11006a3b358f91ce61de9391a94f8162fc629f2200c170c10edbd
+  label: “JSON Schema 12” is interpreted as JSON Schema Draft 2020-12. Both schemas declare the standard dial
+  destinations:
+  - implementation.md#I01
+  - implementation.md#I05
+- id: U152
+  source_lines:
+  - 503
+  - 503
+  kind: paragraph_or_list
+  source_section: 12.1 Layered companion files
+  source_sha256: a4f8b77fc12b25440b6b786a1868aa165fb9745e337838320b779f0cce63a097
+  label: YAML and JSON mirrors must denote the same data tree. UTF-8 is required. Duplicate keys, YAML aliase
+  destinations:
+  - implementation.md#I01
+  - implementation.md#I05
+- id: U153
+  source_lines:
+  - 505
+  - 505
+  kind: heading
+  source_section: 12.2 What is machine-readable and checked
+  source_sha256: 48efd6151f648fdecb880838fcc5df850bbef10bf3a80b55611512574a0ebe95
+  label: '### 12.2 What is machine-readable and checked'
+  destinations:
+  - implementation.md#I04
+  - implementation.md#I05
+- id: U154
+  source_lines:
+  - 507
+  - 507
+  kind: paragraph_or_list
+  source_section: 12.2 What is machine-readable and checked
+  source_sha256: b76edc5d671446377c740af51d4225c999a2cf4ea495119ff7657b1b272b06c3
+  label: 'The new kernel is not a prose document merely serialized as YAML. Its logic has tagged term/formula '
+  destinations:
+  - implementation.md#I04
+  - implementation.md#I05
+- id: U155
+  source_lines:
+  - 509
+  - 509
+  kind: paragraph_or_list
+  source_section: 12.2 What is machine-readable and checked
+  source_sha256: 15f99260790a2a24b29224ba708544d370db192abe61824d958cd2492428e42a
+  label: The older vector profile retains documentary formula fields as an application-level candidate format
+  destinations:
+  - implementation.md#I04
+  - implementation.md#I05
+- id: U156
+  source_lines:
+  - 511
+  - 511
+  kind: paragraph_or_list
+  source_section: 12.2 What is machine-readable and checked
+  source_sha256: cae1f783165a43017fb7272df43368e3543b2a5129fa99ab25d427ebc6c4212d
+  label: The checks cover both Draft 2020-12 schemas, three YAML/JSON mirror pairs, the original vector fixtu
+  destinations:
+  - implementation.md#I04
+  - implementation.md#I05
+- id: U157
+  source_lines:
+  - 513
+  - 513
+  kind: paragraph_or_list
+  source_section: 12.2 What is machine-readable and checked
+  source_sha256: b7fd59f179a5f6c843fe1aa7cfda7ebeb31c67a32799af57049bc910bf1bd497
+  label: Positive syntax/AST checks do not imply a complete source-to-runtime compiler. The supplied lowering
+  destinations:
+  - implementation.md#I04
+  - implementation.md#I05
+- id: U158
+  source_lines:
+  - 515
+  - 515
+  kind: heading
+  source_section: 12.3 Candidate records and evidence
+  source_sha256: 7a4dfbb108b11eeb135fe35c9d4758d99b7c5307b4b29d5674d111ec19289fdc
+  label: '### 12.3 Candidate records and evidence'
+  destinations:
+  - implementation.md#I06
+  - implementation.md#I07
+- id: U159
+  source_lines:
+  - 517
+  - 517
+  kind: paragraph_or_list
+  source_section: 12.3 Candidate records and evidence
+  source_sha256: 4c1828709d2227a3920c88904d66409e63284cd1353b3a1eee5cbe49a4f51054
+  label: The supplied vector bundle has purpose conformance_fixture. No parser or structural validator publis
+  destinations:
+  - implementation.md#I06
+  - implementation.md#I07
+- id: U160
+  source_lines:
+  - 519
+  - 519
+  kind: paragraph_or_list
+  source_section: 12.3 Candidate records and evidence
+  source_sha256: 710af0a657ef4f0ff9cee83fe24faa3866c99e13a1b06668f37a0bdf14786c83
+  label: All four kernel bridge records remain conditional with evidence_status not_supplied. Empirical defin
+  destinations:
+  - implementation.md#I06
+  - implementation.md#I07
+- id: U161
+  source_lines:
+  - 521
+  - 521
+  kind: heading
+  source_section: 13. Conditional properties and evaluation boundaries
+  source_sha256: 0270ad289c971d3950e2d27ba69d2dc93fa288fd238f7f6bda9100d522eb400e
+  label: '## 13. Conditional properties and evaluation boundaries'
+  destinations:
+  - formal-kernel.md#K17
+  - implementation.md#I04
+  - implementation.md#I09
+- id: U162
+  source_lines:
+  - 523
+  - 523
+  kind: paragraph_or_list
+  source_section: 13. Conditional properties and evaluation boundaries
+  source_sha256: b0c26f78ee3ee4eadf1fd62c42f00d45d0bcdde5092924be608ceceafb0ee4a0
+  label: '**Proposition 1: signature closure.** An accepted kernel record has no undeclared logical symbols, u'
+  destinations:
+  - formal-kernel.md#K17
+  - implementation.md#I04
+  - implementation.md#I09
+- id: U163
+  source_lines:
+  - 525
+  - 525
+  kind: paragraph_or_list
+  source_section: 13. Conditional properties and evaluation boundaries
+  source_sha256: ccf7bad0a85b1797c91b03b993a1fe15507131e20cb75b40f92b9fb5693e8ce8
+  label: '*Argument.* Closed schemas admit only declared constructor variants. Signature and binder checks ins'
+  destinations:
+  - formal-kernel.md#K17
+  - implementation.md#I04
+  - implementation.md#I09
+- id: U164
+  source_lines:
+  - 527
+  - 527
+  kind: paragraph_or_list
+  source_section: 13. Conditional properties and evaluation boundaries
+  source_sha256: a59781b833dfaa7145b2261ce537d5c8b516cb8ef5bea03eb593aaf39f2cd971
+  label: '**Proposition 2: staged provenance and binding closure.** Every published instance has an exact sche'
+  destinations:
+  - formal-kernel.md#K17
+  - implementation.md#I04
+  - implementation.md#I09
+- id: U165
+  source_lines:
+  - 529
+  - 529
+  kind: paragraph_or_list
+  source_section: 13. Conditional properties and evaluation boundaries
+  source_sha256: bf74bb11075c98e24a87e9d1ddff0f0c7962a4f4b86c1cde0e3f657f34b3d8e4
+  label: '*Argument.* Each stage requires its exact published predecessor and complete stage-specific bindings'
+  destinations:
+  - formal-kernel.md#K17
+  - implementation.md#I04
+  - implementation.md#I09
+- id: U166
+  source_lines:
+  - 531
+  - 531
+  kind: paragraph_or_list
+  source_section: 13. Conditional properties and evaluation boundaries
+  source_sha256: b56e12a594ea2c275d4b29f1c4a2951361715b489d5b58e12bdd6af153382cd6
+  label: '**Proposition 3: conditional predicate preservation.** Successful construction satisfies all inherit'
+  destinations:
+  - formal-kernel.md#K17
+  - implementation.md#I04
+  - implementation.md#I09
+- id: U167
+  source_lines:
+  - 533
+  - 533
+  kind: paragraph_or_list
+  source_section: 13. Conditional properties and evaluation boundaries
+  source_sha256: ecaaa3968f1fbe1ad54ebd91784285cb6cc55b1c72c68bc351a7a954732aeeca
+  label: '*Argument.* The dependency partition retains the full predicate family. Static predicates hold by ad'
+  destinations:
+  - formal-kernel.md#K17
+  - implementation.md#I04
+  - implementation.md#I09
+- id: U168
+  source_lines:
+  - 535
+  - 535
+  kind: paragraph_or_list
+  source_section: 13. Conditional properties and evaluation boundaries
+  source_sha256: 19907e2f9be95a5cfb7aae389992bb3a23f3e3b3bb5047409796fc8b8b8c8e1b
+  label: '**Proposition 4: finite controller dispatch.** For the supplied guard table, each nonterminal state '
+  destinations:
+  - formal-kernel.md#K17
+  - implementation.md#I04
+  - implementation.md#I09
+- id: U169
+  source_lines:
+  - 537
+  - 537
+  kind: paragraph_or_list
+  source_section: 13. Conditional properties and evaluation boundaries
+  source_sha256: 356dd7a58ba6cc64b09f7c1f1383745c17a114662f69ef02d17313a9f2b9b275
+  label: '*Argument.* The supplied inspector enumerates the finite input domain and checks enabled transitions'
+  destinations:
+  - formal-kernel.md#K17
+  - implementation.md#I04
+  - implementation.md#I09
+- id: U170
+  source_lines:
+  - 539
+  - 539
+  kind: paragraph_or_list
+  source_section: 13. Conditional properties and evaluation boundaries
+  source_sha256: 96f7a76c63b824d0afc4dd6616707b8c7713df0ad685101f445576031ba2d211
+  label: '**Proposition 5: conditional bridge transfer.** A target claim follows only when the corresponding m'
+  destinations:
+  - formal-kernel.md#K17
+  - implementation.md#I04
+  - implementation.md#I09
+- id: U171
+  source_lines:
+  - 541
+  - 541
+  kind: paragraph_or_list
+  source_section: 13. Conditional properties and evaluation boundaries
+  source_sha256: 7e9aa1d28f33e72243d92254ae0fb2dd2ae8e6028f93e28c69a22750b7a5c8ce
+  label: '*Argument.* B_C requires representation and simulation evidence; B_O requires domain transfer; B_E r'
+  destinations:
+  - formal-kernel.md#K17
+  - implementation.md#I04
+  - implementation.md#I09
+- id: U172
+  source_lines:
+  - 543
+  - 543
+  kind: paragraph_or_list
+  source_section: 13. Conditional properties and evaluation boundaries
+  source_sha256: e9b8d5e741a9e857ccbb4028f11735ac7372777c2b478b91cb76609e2f2d3f1b
+  label: These are paper-level arguments and limited executable checks, not machine-checked metatheory. The r
+  destinations:
+  - formal-kernel.md#K17
+  - implementation.md#I04
+  - implementation.md#I09
+- id: U173
+  source_lines:
+  - 545
+  - 545
+  kind: paragraph_or_list
+  source_section: 13. Conditional properties and evaluation boundaries
+  source_sha256: eb6acea69935f64db06a9a099d00f7a4700b988a419c81b0c5f0623b257248ca
+  label: Evaluation should also use a structurally different domain and an independent implementation. Empiri
+  destinations:
+  - formal-kernel.md#K17
+  - implementation.md#I04
+  - implementation.md#I09
+- id: U174
+  source_lines:
+  - 547
+  - 547
+  kind: heading
+  source_section: 14. Evolution and conclusion
+  source_sha256: a01a24d845e6f2a93f956fbbf371f509ba9f7090a87cee6e4ffe1d9ca1e592c5
+  label: '## 14. Evolution and conclusion'
+  destinations:
+  - formal-kernel.md#K18
+  - ../two_realm_ontology_revised_manuscript.md#S06
+- id: U175
+  source_lines:
+  - 549
+  - 549
+  kind: paragraph_or_list
+  source_section: 14. Evolution and conclusion
+  source_sha256: 84b2504b1be15297f48fa255bca66c993118e512cde625a36702e5e35c92c9e8
+  label: Kernel extensions, templates, schemas, operation profiles, and bridges receive successor versions. E
+  destinations:
+  - formal-kernel.md#K18
+  - ../two_realm_ontology_revised_manuscript.md#S06
+- id: U176
+  source_lines:
+  - 551
+  - 551
+  kind: paragraph_or_list
+  source_section: 14. Evolution and conclusion
+  source_sha256: 2149ce458b473d714fba58c23dab7dff47f41e2fac03bdccee08efcb4c1fb393
+  label: The architecture now specifies an abstract symbolic language and a signature-closed kernel rather th
+  destinations:
+  - formal-kernel.md#K18
+  - ../two_realm_ontology_revised_manuscript.md#S06
+- id: U177
+  source_lines:
+  - 553
+  - 553
+  kind: paragraph_or_list
+  source_section: 14. Evolution and conclusion
+  source_sha256: eb6d2ac211ae48c6afa144add59f62e1c63881e7f51321d5098484c933397d0c
+  label: The result is a self-defined specification discipline with inspectable syntax and stated semantic bo
+  destinations:
+  - formal-kernel.md#K18
+  - ../two_realm_ontology_revised_manuscript.md#S06
+- id: U178
+  source_lines:
+  - 555
+  - 555
+  kind: heading
+  source_section: References
+  source_sha256: 65b72d86eeeb214ab8ca5fd24cb7cd7773e58084e95b670040df03e21e8c6fa7
+  label: '## References'
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S07
+- id: U179
+  source_lines:
+  - 557
+  - 557
+  kind: paragraph_or_list
+  source_section: References
+  source_sha256: 2fdbdec471fdf04394807639354dc7fbd977f1b909d600c0fa8d5e5b21b360fd
+  label: '[1] Gruber, T. R. (1993). A translation approach to portable ontology specifications. *Knowledge Acq'
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S07
+- id: U180
+  source_lines:
+  - 559
+  - 559
+  kind: paragraph_or_list
+  source_section: References
+  source_sha256: 70a1e60c5e7e366fd93fd0f621b6711696adee2610206dfc2b59f0cbdca7de7c
+  label: '[2] Atkinson, C., & Kühne, T. (2001). The essence of multilevel metamodeling. In M. Gogolla & C. Kob'
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S07
+- id: U181
+  source_lines:
+  - 561
+  - 561
+  kind: paragraph_or_list
+  source_section: References
+  source_sha256: 49f245e4c1b40fbf1339d2befd8b1d7624b2668e611a4aff0c4d291d192aa3f8
+  label: '[3] Jones, N. D., Gomard, C. K., & Sestoft, P. (1993). *Partial evaluation and automatic program gen'
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S07
+- id: U182
+  source_lines:
+  - 563
+  - 563
+  kind: paragraph_or_list
+  source_section: References
+  source_sha256: a5e61f9db0ef759f047dee6ebf1d20988e8395e960f174c9a0fb480ec07d1db6
+  label: '[4] Meyer, B. (1992). Applying “design by contract.” *Computer, 25*(10), 40–51. https://doi.org/10.1'
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S07
+- id: U183
+  source_lines:
+  - 565
+  - 565
+  kind: paragraph_or_list
+  source_section: References
+  source_sha256: 3858ec66f2f541aa3f8d12908ae277a6ccc23c35d60b0bacf2bdb0484afed1ed
+  label: '[5] Moreau, L., & Missier, P. (Eds.). (2013). *PROV-DM: The PROV Data Model*. W3C Recommendation, 30'
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S07
+- id: U184
+  source_lines:
+  - 567
+  - 567
+  kind: paragraph_or_list
+  source_section: References
+  source_sha256: 0a5e66866175a890b0b0e528f8a028146bfbee5dd6b9a5bf4789d7079e46172d
+  label: '[6] Plotkin, G. D. (2004). A structural approach to operational semantics. *The Journal of Logic and'
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S07
+- id: U185
+  source_lines:
+  - 569
+  - 569
+  kind: paragraph_or_list
+  source_section: References
+  source_sha256: 9d8a5b2f99c6ac0c98ae5017a6696b40e57b666cb042be5e25fd39ee5e8be995
+  label: '[7] Guarino, N. (1995). Formal ontology, conceptual analysis and knowledge representation. *Internat'
+  destinations:
+  - ../two_realm_ontology_revised_manuscript.md#S07
+- id: U186
+  source_lines:
+  - 571
+  - 571
+  kind: heading
+  source_section: Appendix A. Requirement traceability
+  source_sha256: f93d195ee583d628ac42c515f101b59cb977af422afb9f68a4cc05a564896a20
+  label: '## Appendix A. Requirement traceability'
+  destinations:
+  - implementation.md#I10
+  - content-map.yaml
+- id: U187
+  source_lines:
+  - 573
+  - 582
+  kind: table
+  source_section: Appendix A. Requirement traceability
+  source_sha256: 19c6a38d1ccc124e180fc27de2b160156f38518b43840dfb69f3d7adfe22c906
+  label: '| Requested requirement | Provision | Claim boundary |'
+  destinations:
+  - implementation.md#I10
+  - content-map.yaml
+- id: U188
+  source_lines:
+  - 584
+  - 584
+  kind: heading
+  source_section: Appendix B. Conformance levels
+  source_sha256: 932481a1ba211e4b51b8ebbf235817a07ab1c7bd87d74c69b556e5de9482e11e
+  label: '## Appendix B. Conformance levels'
+  destinations:
+  - implementation.md#I09
+- id: U189
+  source_lines:
+  - 586
+  - 593
+  kind: table
+  source_section: Appendix B. Conformance levels
+  source_sha256: 8ddd30b070cfd5c26a27d09e6cf8e3d5de9276d62b3b80b073e3b0e41bf34f71
+  label: '| Level | Meaning | Supplied status |'
+  destinations:
+  - implementation.md#I09
+- id: U190
+  source_lines:
+  - 595
+  - 595
+  kind: heading
+  source_section: Appendix C. Evidence and reuse notes
+  source_sha256: c306420f02155c2d4c50f3898f63bbe7fab71b87bf7f2fabc2e12aa4dc1f993e
+  label: '## Appendix C. Evidence and reuse notes'
+  destinations:
+  - implementation.md#I11
+  - ../two_realm_ontology_revised_manuscript.md#S08
+- id: U191
+  source_lines:
+  - 597
+  - 597
+  kind: paragraph_or_list
+  source_section: Appendix C. Evidence and reuse notes
+  source_sha256: 5187ab2618808befb9163552d6836fc37e975d302db98c74c8471c659e4c3883
+  label: The four-category design, parameter modes, and vector scenario originate in the author-supplied desi
+  destinations:
+  - implementation.md#I11
+  - ../two_realm_ontology_revised_manuscript.md#S08
+- id: U192
+  source_lines:
+  - 599
+  - 599
+  kind: paragraph_or_list
+  source_section: Appendix C. Evidence and reuse notes
+  source_sha256: 423adc5cc0c8edcf7741868662787351ff5ed9280127a56588682fe3ae6d8813
+  label: References [1]–[7] are retained without changes. This upgrade adds no new literature-dependent effec
+  destinations:
+  - implementation.md#I11
+  - ../two_realm_ontology_revised_manuscript.md#S08
