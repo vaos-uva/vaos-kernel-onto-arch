@@ -1,20 +1,6 @@
-# Implementation — M₂/M₁ stack 2.0.0
+# Implementation — reviewed YAML/AJSON stack
 
-## I1 · Active contract
-
-| File | Purpose |
-|---|---|
-| [m2.meta.yaml](m2.meta.yaml) | Self-describing meta-schema, ABNF string, stack, rules and witnesses |
-| [m1.example.yaml](m1.example.yaml) | Unicode-notation Pair concept; exactly M₂'s root witness |
-| [m1.ascii.yaml](m1.ascii.yaml) | ASCII-alias version with equal normalized meaning |
-| [m2-language.abnf](m2-language.abnf) | ASCII/CRLF readable grammar mirror |
-| [abnf_core.py](abnf_core.py) | Direct recognizer for the used RFC 5234 subset |
-| [check_m2.py](check_m2.py) | YAML→AJSON loader, conformance and regression tests |
-| [check_semantic_profile.py](check_semantic_profile.py) | AJSON projection/envelope checks only |
-| [check_documents.py](check_documents.py) | Current alignment, links and exact history audit |
-| [standards-stack.md](standards-stack.md) | Roles, standard sources, limits and recommendations |
-
-The semantic context, shapes, ontology, envelope schema and view are linked in [standards-stack.md](standards-stack.md). All five are YAML/AJSON resources. No new printable JSON, JSON-LD-text or Turtle artefacts are required.
+## I1 · Reproduce
 
 Run from this directory:
 
@@ -22,36 +8,44 @@ Run from this directory:
 PYTHONDONTWRITEBYTECODE=1 python3 check_m2.py
 PYTHONDONTWRITEBYTECODE=1 python3 check_semantic_profile.py
 PYTHONDONTWRITEBYTECODE=1 python3 check_documents.py
+# Optional historical TRAL regression:
+PYTHONDONTWRITEBYTECODE=1 python3 check_spec.py
 ```
 
-Dependencies: Python 3, PyYAML, jsonschema, a POSIX-compatible `grep`; Git for the history audit. No active Lark dependency. No remote schema/context resolution, registry publication or user-supplied host-code execution occurs.
+Current counts and review evidence have one home: [review-and-fixes.md](review-and-fixes.md). The stack/standard definitions and proposed capabilities have one home: [standards-stack.md](standards-stack.md).
 
-## I2 · Executed checks
+Dependencies: Python 3, PyYAML, jsonschema, POSIX-compatible `grep`; Git for historical checks. The optional historical TRAL parser also requires Lark. No RDF/SHACL engine is installed; there is no network fallback for context or schema resolution.
 
-- M₂⊨M₂ and M₁⊨M₂; four base root/named-concept witnesses.
-- 53 negative core cases: malformed/old declarations, unknown constructors, references, recursion, witnesses, closure, fourth ports, unsupported regex and YAML/profile errors, including control characters in identifiers.
-- ASCII aliases for both levels; ASCII-escaped YAML tree preservation; RFC 5234 case rules; exact decimal YAML round-trips and integral-decimal schema validation.
-- Scalar, exact numeric and guarded recursive positive concepts.
-- Semantic-envelope schema satisfies M₂ and validates its constructive witness.
-- Explicit metadata projection preserves both original AJSON payloads; six malformed envelopes rejected.
-- Context/shape/ontology resources load to AJSON; declared graph targets/classes are inventoried. This is not graph validation.
+## I2 · Canonical resources
 
-The local number representation is exact for admitted finite decimals; resource limits remain. Plain `.nan` is a string, never a numeric NaN. The loader does not expose unrestricted YAML graph/tag behavior. `Validator` registers its Decimal integer adapter so `$schema`/reference evolution cannot accidentally fall back to the stock host-number test.
+| Resource | Responsibility |
+|---|---|
+| [m2.meta.yaml](m2.meta.yaml) | Meta-schema, notation grammar, supported stack/policy and constructive witnesses |
+| [m1.example.yaml](m1.example.yaml) | Human-readable M₁ example, checked equal to the required M₂ root witness |
+| [m2-language.abnf](m2-language.abnf) | Readable grammar mirror; checked after text newline normalization |
+| [semantic-context.yaml](semantic-context.yaml) | Sole JSON-LD context definition |
+| [semantic-shapes.yaml](semantic-shapes.yaml) | Candidate SHACL graph with shared context reference |
+| [semantic-ontology.yaml](semantic-ontology.yaml) | Candidate RDF/OWL vocabulary with shared context reference |
+| [semantic-envelope.schema.yaml](semantic-envelope.schema.yaml) | Envelope profile 3.0.0, role/class correlation and small constructive witness |
 
-The ABNF compiler supports the forms used by the profile and rejects unsupported forms. The lexical processor runs `grep -E -x` without a shell in locale C. Schema `pattern` is not sent to POSIX; only the two qualified name/local-pointer patterns are admitted by this bootstrap.
+`check_m2.py` owns the shared YAML/AJSON codec and extension predicate. `check_spec.py` uses that same codec; it no longer has a second loader or text-JSON parser. `check_model.py` compares hashable, type-tagged AST structures rather than serializing them to text keys.
 
-## I3 · Not executed
+The Decimal writer emits a dotted mantissa even for integral/exponent forms, so PyYAML cannot introduce an explicit numeric tag rejected by the loader. Nonfinite emission and cyclic host containers fail with controlled errors. Acyclic shared host values are serialized as repeated tree values, without aliases.
 
-JSON-LD expansion/to-RDF; general IRI validation; RDF graph well-formedness; SHACL validation/focus-node reports; OWL reasoning/consistency/profile checks; SPARQL; authenticated provenance; IDE/code generation. RDF/SHACL engines are not installed. These require explicit adapters and integration tests, not status-label promotion.
+## I3 · Derived data, not duplicate files
 
-The JSON-LD projection's `payload` is an AJSON object typed `@json`, not a printable string. Losslessness is established only for this pre-RDF AJSON projection. Any semantic processor must separately demonstrate number handling, canonicalization and round-trip behavior on its admitted profile.
+The ASCII-alias example is generated from the M₁ source during tests. `check_semantic_profile.py` constructs the M₂/M₁ metadata view in memory and verifies its exact source/payload relation. Neither derived view has an independently maintained snapshot file.
 
-SHACL shapes cover projected metadata and target both modelling roles plus bridge nodes. They do not replace the full core acceptance predicate. The three external example port targets remain illustrative and `declared`.
+Both graph resources and the envelope refer to `urn:two-layer:context:2.0.0`. The offline catalog resolves that identifier to the context resource named by M₂; unknown references fail. This lookup loads AJSON only. A future JSON-LD processor must be given a matching document-loader adapter; expansion/to-RDF has not run.
 
-## I4 · Breaking evolution and retained work
+The envelope correlates M₁/M₂ layers with their class plus `prov:Entity`, without imposing an array order on those two class identifiers. Structural validation alone cannot compare arbitrary fields with an opaque payload: a separate projection predicate checks exact source data and unique node identities. The SHACL candidate declares a matching class/layer condition, but its execution is not claimed.
 
-The 1.0 core is preserved at the revision in [content-map.yaml](content-map.yaml). Its two old surface files now live unchanged under [retired/m2-language.ebnf](retired/m2-language.ebnf) and [retired/m1.example.symbolic](retired/m1.example.symbolic). They are historical, not active grammar/artefact syntax. A 1.0 model must be explicitly migrated and revalidated for 2.0; no automatic migration tool is supplied.
+M₂'s root witness, the separate readable M₁ example, and the embedded/readable grammar are intentional contract/witness mirrors with equality checks. Removing these would remove evidence or the requested readable definition. Arbitrary snapshots and copied contexts are not required evidence and have been removed.
 
-The earlier TRAL/staging/controller/vector/fourth-port machine files remain byte-identical supplementary work. Their separate historical regression command is `python3 check_spec.py`. Passing it does not make those older formats part of the active stack.
+## I4 · Historical migration and versions
 
-Previous prose, the 192-unit source map, 22 original fenced blocks and seven references remain exactly recoverable through Git revisions/notes. The audit also checks unchanged hashes for all 12 supplementary machine files. Keep the repository **and** `refs/notes/source-manuscript`; Markdown copies alone do not preserve that evidence.
+[artifact-bundle.schema.yaml](artifact-bundle.schema.yaml) and [closed-model.schema.yaml](closed-model.schema.yaml) are AJSON-preserving conversions of the two older supplementary schemas. Their model identities/contracts were not relabelled as the current M₂/M₁ core. The three existing canonical supplementary YAML records replace their removed text mirrors; architecture metadata now explicitly says historical supplement and names YAML resources.
+
+The core remains version 2.0.0. The semantic envelope is separately versioned **3.0.0** because its context representation changed from copied objects to a catalog identifier and invalid class combinations are now rejected. No compatibility with the former envelope representation is asserted.
+
+Old JSON-named files, generated snapshots and retired surface copies are preserved only in the fixed Git revision recorded in [content-map.yaml](content-map.yaml). The audit verifies original history bytes and explicit migrations; it no longer falsely requires every migrated working file to remain byte-identical. Manuscript notes preserve the exact prose, including its unchanged seven research references.

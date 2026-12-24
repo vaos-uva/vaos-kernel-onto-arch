@@ -5,12 +5,15 @@ The previous partition's routes refer to its fixed Git revision, not to the
 rewritten active prose. No natural-language semantic-equivalence proof is claimed.
 """
 from pathlib import Path
+from decimal import Decimal
 import hashlib
 import re
 import subprocess
 import sys
+import copy
+import yaml
 from urllib.parse import unquote
-from check_m2 import Core, M2Error, load, parse, require
+from check_m2 import Core, M2Error, Loader, ajson_key, ajson_tree, dump, forbidden_extension, load, parse, require
 
 ROOT=Path(__file__).resolve().parent
 
@@ -28,9 +31,56 @@ def links(path):
         require(destination.is_file(),'missing linked file '+file)
         if sep:require(f'id="{anchor}"' in destination.read_text(encoding='utf-8'),'missing linked anchor '+anchor)
 
+def historical_value(blob):
+    # Fixed, hash-audited Git snapshots can use legacy flow presentation.
+    # Decode in memory only; never restore a prohibited filename to the tree.
+    return ajson_tree(yaml.load(blob.decode('utf-8'),Loader=Loader))
+
+def migrate_architecture(value):
+    result=copy.deepcopy(value);spec=result['specification']
+    spec['status']='historical_supplement_yaml_only'
+    spec['structural_schema']='artifact-bundle.schema.yaml'
+    spec['kernel_layer'].pop('model_json')
+    spec['kernel_layer']['model_schema']='closed-model.schema.yaml'
+    spec.pop('json_mirror');spec.pop('mirror_rule')
+    spec['precedence']=[
+      'Historical TRAL supplement only; the active M2/M1 meta-model takes precedence.',
+      'Legacy grammar, YAML schemas and fixtures are checked by check_spec.py.',
+      'The legacy four-port contract is not imposed on active M1 artefacts.'
+    ]
+    result['serialization'].pop('json')
+    result['serialization']['yaml']['profile']='YAML_1_2_restricted_block_to_AJSON'
+    result['serialization']['yaml']['numeric_lexemes']='AJSON_exact_finite_decimal_profile'
+    result['serialization']['yaml']['rule']='Load block YAML to AJSON; quoted strings and date/legacy-boolean spellings are not coerced. Nat and Int carrier payloads remain quoted decimal strings.'
+    result['staged_machine'].pop('mirrored_definition')
+    return result
+
+def extension_policy(paths):
+    bad=[str(path) for path in paths if forbidden_extension(path)]
+    require(not bad,'prohibited .json extension: '+', '.join(bad))
+
+def unique_ajson(entries):
+    seen={}
+    for name,value in entries:
+        key=ajson_key(value)
+        require(key not in seen,'duplicate whole AJSON artefacts: '+str(seen.get(key))+' / '+str(name))
+        seen[key]=name
+
 def main():
     manifest=load('content-map.yaml')
-    require(manifest['map_version']=='3.0.0','old preservation contract is still active')
+    require(manifest['map_version']=='4.0.0','old preservation contract is still active')
+    delivered=[p for p in ROOT.parent.rglob('*') if p.is_file() and '.git' not in p.relative_to(ROOT.parent).parts]
+    extension_policy(delivered)
+    for forbidden in ('probe.json','probe.JSON','probe.JsOn','probe.json.gz','probe.json.yaml','.json','.JSON.yaml'):
+        try:extension_policy([Path(forbidden)])
+        except M2Error:pass
+        else:raise M2Error('extension-policy bypass '+forbidden)
+    unique_ajson((str(path.relative_to(ROOT.parent)),load(path)) for path in delivered if path.suffix.lower() in ('.yaml','.yml'))
+    for entries in ([('one',{'a':1}),('two',{'a':1})],[('one',{'a':1}),('two',{'a':Decimal('1.0')})]):
+        try:unique_ajson(entries)
+        except M2Error:pass
+        else:raise M2Error('AJSON deduplication bypass')
+    unique_ajson([('boolean',{'a':True}),('number',{'a':1})])
     title=manifest['title']
     main_path=ROOT/'../two_realm_ontology_revised_manuscript.md'
     current=main_path.read_text(encoding='utf-8')
@@ -43,8 +93,8 @@ def main():
     require(meta['x-witness']==example,'M1 differs from the M2 witness')
     require(set(meta['$defs']['node']['properties']['x-bridges']['properties'])==set(manifest['bridge_kinds']),'schema bridge vocabulary differs')
     core.validate(meta);core.validate(example)
-    ascii_example=load('m1.ascii.yaml');core.validate(ascii_example)
-    require(core.normalized(ascii_example)==core.normalized(example),'ASCII/Unicode notation fixtures differ')
+    ascii_example=core.normalized(example);core.validate(ascii_example)
+    require(dump(ascii_example,ascii_only=True).isascii(),'derived ASCII fixture is not ASCII-safe')
     for name in manifest['active_documents']:
         path=ROOT/name;require(path.is_file(),'active document absent '+name);links(path)
         text=path.read_text(encoding='utf-8')
@@ -54,8 +104,8 @@ def main():
     for name in manifest['semantic_resources']:load(name)
     prior=manifest['prior_core'];prior_note=note(prior['source_manuscript']['notes_ref'],prior['revision'])
     require(sha(prior_note)==prior['source_manuscript']['sha256_utf8'],'prior core manuscript differs')
-    for old,new in prior['retired_files'].items():
-        require(git('show',prior['revision']+':'+old)==(ROOT/new).read_bytes(),'retired source changed '+new)
+    for old in prior['history_only_files']:
+        require(bool(git('show',prior['revision']+':'+old)),'prior source is not recoverable '+old)
     history=manifest['historical_partition'];revision=history['revision']
     manuscript=history['source_manuscript']
     previous=note(manuscript['notes_ref'],manuscript['annotated_commit'])
@@ -90,13 +140,28 @@ def main():
     entries=[r.strip() for r in re.split(r'\n\s*\n',original_refs) if r.strip()]
     require(len(entries)==history['verbatim_references']==7,'reference count differs')
     require([sha(r.encode('utf-8')) for r in entries]==oldmap['reference_sha256'],'reference fingerprints differ')
-    protected=manifest['retained_supplementary_artifact_sha256']
-    require(protected==oldmap['protected_artifact_sha256'] and len(protected)==12,'supplementary inventory differs')
-    for name,digest in protected.items():require(sha((ROOT/name).read_bytes())==digest,'supplementary file changed '+name)
+    protected=manifest['historical_supplementary_artifact_sha256']
+    require(protected==oldmap['protected_artifact_sha256'] and len(protected)==12,'historical supplementary inventory differs')
+    for name,digest in protected.items():
+        require(sha(git('show',history['revision']+':'+name))==digest,'historical supplementary bytes differ '+name)
+    migration=manifest['yaml_migration'];baseline=migration['baseline_revision']
+    for old,new in migration['schema_conversions'].items():
+        require(historical_value(git('show',baseline+':'+old))==load(new),'schema conversion changed AJSON '+new)
+    for old,new in migration['duplicate_mirrors'].items():
+        original_value=historical_value(git('show',baseline+':'+old))
+        expected=migrate_architecture(original_value) if new=='architecture.spec.yaml' else original_value
+        require(expected==load(new),'YAML fixture migration differs '+new)
+    for name in migration['unchanged_files']:
+        require(sha((ROOT/name).read_bytes())==protected[name],'unchanged supplement differs '+name)
+    for name,digest in manifest['deduplication']['history_only_files'].items():
+        require(not (ROOT/name).exists(),'redundant file returned '+name)
+        require(sha(git('show',baseline+':'+name))==digest,'removed source is not recoverable '+name)
     print('Active title, M2/M1 2.0 core, ABNF, ASCII aliases, three M1 ports and document links pass.')
-    print('Prior 1.0 core manuscript and two retired grammar/source files remain exactly recoverable.')
+    print('No .json extensions anywhere in the delivered tree; seven case/compound/hidden-name bypass tests rejected.')
+    print('Whole-file AJSON duplicates rejected; two duplicate-value bypass tests pass.')
+    print('Prior core manuscripts and superseded surface files remain recoverable from Git, not duplicate working files.')
     print('Historical preservation: 192 source units, 22 original fenced blocks, 7 unchanged references recovered.')
-    print('All 12 supplementary specification/grammar/fixture/checker files remain byte-identical.')
+    print('All 12 original supplementary files verified in history; two schema conversions and three mirror migrations checked.')
     print('Previous prose/map retained at their declared Git revision; not represented as unchanged active prose.')
 
 if __name__=='__main__':

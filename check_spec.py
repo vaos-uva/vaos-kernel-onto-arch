@@ -2,76 +2,20 @@
 """Limited specification/fixture inspector, not an artifact construction engine."""
 from pathlib import Path
 import copy
-import json
-import math
 import re
 import sys
 import yaml
-from jsonschema import Draft202012Validator
+from check_m2 import (M2Error as SpecError, Validator as Draft202012Validator,
+                      dump, load as load_ajson, parse as parse_ajson)
 
 ROOT = Path(__file__).resolve().parent
 
-class SpecError(ValueError):
-    pass
+# Share the active YAML/AJSON codec: no second, weaker loader or text-JSON path.
+def parse_text(text,kind='yaml'):
+    if kind!='yaml':raise SpecError('Only YAML serialization is permitted')
+    return parse_ajson(text)
 
-class StrictLoader(yaml.SafeLoader):
-    pass
-
-# Restrict implicit scalar recognition to JSON-compatible spellings (YAML 1.2 subset).
-StrictLoader.yaml_implicit_resolvers = {}
-for tag, pattern, starts in [
-    ('bool', r'^(?:true|false)$', list('tf')),
-    ('null', r'^null$', ['n']),
-    ('int', r'^-?(?:0|[1-9][0-9]*)$', list('-0123456789')),
-    ('float', r'^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+(?:[eE][+-]?[0-9]+)?|[eE][+-]?[0-9]+)$', list('-0123456789')),
-]:
-    StrictLoader.add_implicit_resolver('tag:yaml.org,2002:' + tag, re.compile(pattern), starts)
-
-def unique_mapping(loader, node, deep=False):
-    out = {}
-    for key_node, value_node in node.value:
-        key = loader.construct_object(key_node, deep=deep)
-        if not isinstance(key, str) or key == '<<' or key in out:
-            raise SpecError('Duplicate, non-string, or merge mapping key')
-        out[key] = loader.construct_object(value_node, deep=deep)
-    return out
-
-StrictLoader.add_constructor('tag:yaml.org,2002:map', unique_mapping)
-
-def unique_pairs(pairs):
-    out = {}
-    for k, v in pairs:
-        if k in out:
-            raise SpecError('Duplicate JSON key: ' + k)
-        out[k] = v
-    return out
-
-def json_data(value):
-    if isinstance(value, dict):
-        if any(not isinstance(k, str) for k in value):
-            raise SpecError('Non-string object key')
-        for v in value.values(): json_data(v)
-    elif isinstance(value, list):
-        for v in value: json_data(v)
-    elif isinstance(value, float):
-        if not math.isfinite(value): raise SpecError('Non-finite native number')
-    elif value is not None and type(value) not in (str, bool, int):
-        raise SpecError('Non-JSON scalar')
-    return value
-
-def parse_text(text, kind):
-    if kind == 'json':
-        def bad_constant(token): raise SpecError('Non-JSON numeric token ' + token)
-        value = json.loads(text, object_pairs_hook=unique_pairs, parse_constant=bad_constant)
-    else:
-        for token in yaml.scan(text):
-            if isinstance(token, (yaml.tokens.AliasToken, yaml.tokens.AnchorToken, yaml.tokens.TagToken)):
-                raise SpecError('YAML aliases, anchors, and explicit tags are unsupported')
-        value = yaml.load(text, Loader=StrictLoader)
-    return json_data(value)
-
-def load(path):
-    return parse_text(path.read_text(encoding='utf-8'), 'json' if path.suffix == '.json' else 'yaml')
+def load(path):return load_ajson(path)
 
 def check(condition, message):
     if not condition: raise SpecError(message)
@@ -368,7 +312,7 @@ def self_test(bundle, schema):
     case('unsupported bridge certification','L2',lambda b:get(b,'ontology_bridge').update(status='certified'))
     case('undeclared translation','L2',lambda b:get(b,'metaphysical_profile')['translations'][0].update(source_symbol='PhysicalDisplacement'))
     case('unsupported consistency certification','L2',lambda b:get(b,'metaphysical_profile')['consistency'].update(status='checked'))
-    for kind,text in [('json','{"x":1,"x":2}'),('json','{"x":NaN}'),('yaml','x: 1\nx: 2'),('yaml','x: &a 1\ny: *a'),('yaml','x: !!str abc'),('yaml','? [a,b]\n: 1')]:
+    for kind,text in [('yaml','x: {a: 1}'),('yaml','x: [1, 2]'),('yaml','x: 1\nx: 2'),('yaml','x: &a 1\ny: *a'),('yaml','x: !!str abc'),('yaml','? [a,b]\n: 1')]:
         try: parse_text(text,kind)
         except (SpecError,yaml.YAMLError,TypeError): cases.append('parser rejection')
         else: raise SpecError('unsafe parser input was accepted')
@@ -377,15 +321,16 @@ def self_test(bundle, schema):
     return len(cases)
 
 def main():
-    schema=load(ROOT/'artifact-bundle.schema.json')
+    schema=load(ROOT/'artifact-bundle.schema.yaml')
     Draft202012Validator.check_schema(schema)
     for stem in ['architecture.spec','vector.bundle']:
-        check(load(ROOT/(stem+'.json'))==load(ROOT/(stem+'.yaml')), 'YAML/JSON mirrors differ: '+stem)
-    bundle=load(ROOT/'vector.bundle.json')
+        original=load(ROOT/(stem+'.yaml'))
+        check(parse_text(dump(original))==original,'YAML/AJSON round-trip differs: '+stem)
+    bundle=load(ROOT/'vector.bundle.yaml')
     layer,detail=inspect(bundle,schema)
     check(layer=='ok', detail)
     count=self_test(bundle,schema)
-    print('Draft 2020-12 schema valid; both YAML/JSON pairs agree; positive fixture passes.')
+    print('Supplementary Draft 2020-12 schema valid; YAML/AJSON round-trips and positive fixture pass.')
     print(f'{count} negative/parser/scalar tests passed.')
     print(detail)
     print('No artifacts were constructed or published. No evidence content or numerical profile was certified.')

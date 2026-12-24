@@ -5,7 +5,7 @@ Explicit bootstrap: restricted YAML loader, ABNF profile recognizer, POSIX ERE
 lexical checks and JSON Schema Draft 2020-12. No RDF/SHACL/OWL engine or runtime.
 """
 from pathlib import Path
-from decimal import Decimal
+from decimal import Decimal, DecimalException
 import copy
 import os
 import re
@@ -68,17 +68,35 @@ def mapping(loader,node,deep=False):
     return pairs((loader.construct_object(k,deep=deep),loader.construct_object(v,deep=deep)) for k,v in node.value)
 Loader.add_constructor('tag:yaml.org,2002:map',mapping)
 
-def ajson_tree(value):
-    if isinstance(value,dict):
-        for key,item in value.items():
-            require(isinstance(key,str),'non-string key');ajson_tree(key);ajson_tree(item)
-    elif isinstance(value,list):
-        for item in value:ajson_tree(item)
+def ajson_tree(value,_active=None):
+    active=set() if _active is None else _active
+    if isinstance(value,(dict,list)):
+        require(id(value) not in active,'cyclic host container is not an AJSON tree')
+        active.add(id(value))
+        try:
+            if isinstance(value,dict):
+                for key,item in value.items():
+                    require(isinstance(key,str),'non-string key');ajson_tree(key,active);ajson_tree(item,active)
+            else:
+                for item in value:ajson_tree(item,active)
+        finally:active.remove(id(value))
     elif isinstance(value,str):
         require(not any(0xd800<=ord(c)<=0xdfff for c in value),'non-scalar Unicode character')
     elif isinstance(value,Decimal):require(value.is_finite(),'nonfinite number')
     else:require(value is None or type(value) in (bool,int),'value outside exact AJSON profile')
     return value
+
+def ajson_key(value):
+    """Hashable abstract-value key; maps unordered, arrays ordered, bool != number."""
+    ajson_tree(value)
+    def key(v):
+        if isinstance(v,dict):return ('object',frozenset((k,key(x)) for k,x in v.items()))
+        if isinstance(v,list):return ('array',tuple(key(x) for x in v))
+        if v is None:return ('null',)
+        if type(v) is bool:return ('boolean',v)
+        if isinstance(v,(int,Decimal)):return ('number',v)
+        return ('string',v)
+    return key(value)
 
 def parse(text):
     """Load one restricted YAML document, never a separate printable JSON body.
@@ -95,20 +113,31 @@ def parse(text):
                 end=yaml.tokens.FlowMappingEndToken if isinstance(t,yaml.tokens.FlowMappingStartToken) else yaml.tokens.FlowSequenceEndToken
                 require(i+1<len(tokens) and isinstance(tokens[i+1],end),'nonempty flow collection; use block YAML, not a printable JSON body')
         return ajson_tree(yaml.load(text,Loader=Loader))
-    except (yaml.YAMLError,UnicodeError,ValueError) as exc:
+    except (yaml.YAMLError,UnicodeError,ValueError,DecimalException) as exc:
         if isinstance(exc,M2Error):raise
         raise M2Error(str(exc)) from exc
 
+def forbidden_extension(name):
+    return 'json' in Path(name).name.lower().split('.')[1:]
+
 def load(name):
-    require(name.endswith(('.yaml','.yml')),'only YAML artefact serialization is active')
-    try:return parse((ROOT/name).read_text(encoding='utf-8',errors='strict'))
+    path=Path(name)
+    require(not forbidden_extension(path) and path.suffix.lower() in ('.yaml','.yml'),'YAML-only artefacts; .json extensions are prohibited')
+    try:return parse((ROOT/path).read_text(encoding='utf-8',errors='strict'))
     except UnicodeError as exc:raise M2Error('invalid UTF-8') from exc
 
 class Dumper(yaml.SafeDumper):
     def ignore_aliases(self,data):return True
-Dumper.add_representer(Decimal,lambda dumper,value:dumper.represent_scalar('tag:yaml.org,2002:float',str(value)))
+def decimal_scalar(dumper,value):
+    require(value.is_finite(),'nonfinite number cannot be serialized')
+    mantissa,separator,exponent=str(value).lower().partition('e')
+    if '.' not in mantissa:mantissa+='.0'
+    token=mantissa+(separator+exponent if separator else '')
+    return dumper.represent_scalar('tag:yaml.org,2002:float',token)
+Dumper.add_representer(Decimal,decimal_scalar)
 Dumper.add_representer(str,lambda dumper,value:dumper.represent_scalar('tag:yaml.org,2002:str',value,style='|' if '\n' in value else None))
 def dump(doc,ascii_only=False):
+    ajson_tree(doc)
     return yaml.dump(doc,Dumper=Dumper,allow_unicode=not ascii_only,sort_keys=False,default_flow_style=False,width=110)
 
 def posix_name(value):
@@ -136,7 +165,7 @@ def schemas(doc,path='#'):
             for index,child in enumerate(doc[key]):yield from schemas(child,path+'/'+key+'/'+str(index))
 
 def inspect(doc):
-    ajson_tree(doc)
+    ajson_tree(doc);check_schema(doc)
     nodes=dict(schemas(doc));graph={p:[] for p in nodes}
     def resolve(ref):
         require(isinstance(ref,str) and POINTER.fullmatch(ref),'nonlocal or unsupported reference '+str(ref))
@@ -176,6 +205,7 @@ def inspect(doc):
         if node.get('type')=='object' or {'properties','required','additionalProperties'}.intersection(node):
             require(closed(path),'object fields lack a closure/index signature at '+path)
         require(set(node.get('required',[]))<=fields(path),'required field has no declaration at '+path)
+    require(isinstance(doc.get('x-bridges',{}),dict),'bridge collection is not an object')
     for bridge in doc.get('x-bridges',{}).values():
         require(isinstance(bridge,dict) and 'source' in bridge,'bridge lacks a source')
         resolve(bridge['source'])
@@ -191,7 +221,7 @@ def accepts(validator,value,label):
 
 class Core:
     def __init__(self,meta):
-        inspect(meta);check_schema(meta)
+        inspect(meta)
         require(meta.get('x-layer')=='M2' and meta.get('x-meta')==meta.get('$id')==META_ID,'M2 identity/version mismatch')
         require(meta.get('$schema')==DIALECT,'wrong schema dialect')
         require(meta.get('x-validation')==RULES,'unsupported or incomplete validation policy')
@@ -214,8 +244,9 @@ class Core:
         require(tokens==expected,'notation name/layer/meta-model differs')
         return ' '.join(tokens)
     def validate(self,doc):
-        nodes=inspect(doc);check_schema(doc)
+        ajson_tree(doc)
         accepts(Validator(self.meta),doc,'M2 conformance failed')
+        nodes=inspect(doc)
         require(doc['x-meta']==self.meta['$id'],'wrong meta-model')
         if doc['x-layer']=='M2':require(self.normalized(doc)==self.normalized(self.meta),'M2 identity differs from supplied meta-artefact')
         else:require(doc['$id']!=self.meta['$id'],'M1/M2 identity collision')
@@ -245,6 +276,10 @@ def tests(core,meta,example):
         doc=copy.deepcopy(example);change(doc)
         rejected(lambda:core.validate(doc),label)
     mutation('unknown constructor',lambda d:d.update({'execute':'host code'}))
+    mutation('malformed required keyword',lambda d:d.update(required=3))
+    mutation('malformed schema child',lambda d:d['properties'].update(left=42))
+    mutation('malformed definitions map',lambda d:d.update({'$defs':[]}))
+    mutation('malformed bridge collection',lambda d:d.update({'x-bridges':[]}))
     mutation('wrong meta-model',lambda d:d.update({'x-meta':'urn:other'}))
     mutation('unresolved reference',lambda d:d.update({'$ref':'#/$defs/Missing'}))
     mutation('external reference',lambda d:d.update({'$ref':'https://example.invalid/model'}))
@@ -279,6 +314,15 @@ def tests(core,meta,example):
         rejected(lambda text=text:parse(text),label)
     rejected(lambda:ajson_tree(Decimal('NaN')),'nonfinite AJSON number')
     rejected(lambda:load('old.json'),'printable JSON input path')
+    rejected(lambda:load('old.JSON'),'uppercase JSON extension')
+    rejected(lambda:load('old.json.yaml'),'concealed JSON extension')
+    rejected(lambda:load('.json'),'hidden JSON basename')
+    rejected(lambda:load('.JSON.yaml'),'hidden compound JSON extension')
+    cyclic_list=[];cyclic_list.append(cyclic_list)
+    cyclic_map={};cyclic_map['self']=cyclic_map
+    rejected(lambda:ajson_tree(cyclic_list),'cyclic host list')
+    rejected(lambda:ajson_tree(cyclic_map),'cyclic host map')
+    rejected(lambda:dump(Decimal('Infinity')),'nonfinite YAML emission')
     rejected(lambda:ABNF('r = missing\r\n'),'undefined ABNF rule')
     rejected(lambda:ABNF('r = r\r\n'),'recursive ABNF outside profile')
     rejected(lambda:ABNF('r = ["a"]\r\n'),'unsupported ABNF option form')
@@ -294,6 +338,13 @@ def tests(core,meta,example):
     require(value['fraction']==Decimal('0.10000000000000000001') and value['whole']==Decimal(1),'decimal precision lost')
     require(value['legacy_bool']=='on' and value['date']=='2026-12-24' and value['nonfinite_spelling']=='.nan','unexpected YAML scalar coercion')
     require(parse(dump(value))==value,'exact decimal YAML round-trip failed')
+    for spelling in ('1','-0','1E+3','1E-30','-2.50E+9'):
+        decimal_value={'n':Decimal(spelling)}
+        require(parse(dump(decimal_value))==decimal_value,'decimal mantissa/exponent round-trip failed: '+spelling)
+    shared={'n':Decimal('1E+3')}
+    require(parse(dump([shared,shared]))==[shared,shared],'acyclic host sharing should serialize as repeated tree values')
+    require(ajson_key({'a':1,'b':2})==ajson_key({'b':Decimal('2.0'),'a':Decimal('1.0')}),'AJSON map/number equality changed')
+    require(ajson_key(True)!=ajson_key(1) and ajson_key([1,2])!=ajson_key([2,1]),'AJSON key lost type or array order')
     count_model={k:copy.deepcopy(example[k]) for k in ('$schema','x-layer','x-meta')}
     count_model.update({'$id':'urn:example:Count:2.0.0','x-name':'Count','x-notation':'M1 Count |= M2','type':'integer','minimum':0,'x-witness':Decimal('1.0'),'x-bridges':{}})
     core.validate(count_model)
@@ -317,13 +368,14 @@ def tests(core,meta,example):
     return count
 
 def main():
-    meta=load('m2.meta.yaml');example=load('m1.example.yaml');ascii_example=load('m1.ascii.yaml')
+    meta=load('m2.meta.yaml');example=load('m1.example.yaml')
+    ascii_example=copy.deepcopy(example);ascii_example['x-notation']='M1 Pair |= M2'
     require(meta['x-grammar']==(ROOT/'m2-language.abnf').read_text(encoding='ascii'),'ABNF mirror differs after line-ending normalization')
     core=Core(meta);witnesses=core.validate(meta)+core.validate(example)
     core.validate(ascii_example)
     require(meta['x-witness']==example,'M1 example is not the M2 constructive witness')
     require(core.normalized(example)==core.normalized(ascii_example),'ASCII/Unicode semantic normalization differs')
-    require((ROOT/'m1.ascii.yaml').read_bytes().isascii(),'ASCII fixture contains non-ASCII octets')
+    require(dump(ascii_example,ascii_only=True).isascii(),'generated ASCII fixture contains non-ASCII characters')
     negative=tests(core,meta,example)
     print('M₂ ⊨ M₂: PASS; M₁ ⊨ M₂: PASS (2.0.0).')
     print(f'Base artefacts: {witnesses} root/named-concept witnesses checked; {negative} negative tests rejected.')

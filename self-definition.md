@@ -40,4 +40,4 @@ The prototype is self-describing and self-conformant relative to Γ₀. It is no
 
 The M₂ root witness is exactly [m1.example.yaml](m1.example.yaml); the M₁ root witness is an admitted pair value. Both named M₂ helper concepts also have witnesses. Acceptance checks values rather than trusting a `self_validated` or `consistent` label.
 
-The semantic-envelope schema is another admitted M₁ concept with its own witness. Its structural envelope check is not SHACL validation. Ontology, computation and metaphysics remain optional declared M₁ ports; no external interpretation is certified by self-validation.
+The semantic-envelope schema is another admitted M₁ concept with a small witness projecting a valid null-valued model. Shared context lookup and derived views avoid independent copies. Its structural envelope check and exact projection check are not SHACL validation. Ontology, computation and metaphysics remain optional declared M₁ ports; no external interpretation is certified by self-validation.

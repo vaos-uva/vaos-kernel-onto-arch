@@ -59,7 +59,7 @@ The chosen loader is narrower than general YAML:
 - `.nan`/`.inf` spellings stay strings, not numeric values; native nonfinite numbers and non-scalar Unicode values are outside AJSON;
 - no timestamps, binary objects, cycles or sharing in the load target.
 
-Thus unrestricted YAML is **not** claimed to load into AJSON safely. Existing historical printable-JSON/EBNF files remain preserved but are not active artefact representations. Markdown documents and the readable `.abnf` definition are documentation/grammar resources, not alternative serialized artefact bodies; the grammar itself is also an AJSON string in M₂.
+Thus unrestricted YAML is **not** claimed to load into AJSON safely. The `.json` filename component is prohibited throughout the delivered tree, including historical supplements and uppercase/hidden/compound forms. Superseded printable bodies and JSON-named files exist only in fixed Git history, not under alternative current filenames. Markdown and the readable `.abnf` definition are documentation/grammar resources, not serialized artefact bodies; the grammar is also an AJSON string in M₂.
 
 ## 4 · Semantic resources and explicit projection
 
@@ -68,14 +68,15 @@ Thus unrestricted YAML is **not** claimed to load into AJSON safely. Existing hi
 | [semantic-context.yaml](semantic-context.yaml) | JSON-LD 1.1 context, including PROV-O derivation terms |
 | [semantic-shapes.yaml](semantic-shapes.yaml) | Candidate SHACL shapes graph, expressed through JSON-LD in AJSON |
 | [semantic-ontology.yaml](semantic-ontology.yaml) | Candidate RDF/OWL vocabulary, expressed through JSON-LD in AJSON |
-| [semantic-envelope.schema.yaml](semantic-envelope.schema.yaml) | M₂-conformant M₁ schema for the projection envelope |
-| [semantic-view.yaml](semantic-view.yaml) | Explicit metadata projection of the supplied M₂ and M₁ |
+| [semantic-envelope.schema.yaml](semantic-envelope.schema.yaml) | M₂-conformant M₁ schema for the projection envelope, profile 3.0.0 |
+
+Semantic views are derived in memory by `check_semantic_profile.py`; there is no duplicate view file. The shapes, ontology and envelope reference `urn:two-layer:context:2.0.0`, mapped by the explicit offline catalog to the sole context definition. Unknown catalog references fail; there is no remote fallback. Context lookup loads AJSON only. A future JSON-LD processor needs a corresponding document-loader adapter.
 
 The projection emits identity, level, conformance target and bridge records. It preserves the **complete original AJSON object** under `payload`, whose context definition uses JSON-LD `@type: @json`. The payload is structured data, not a string containing a printable body. Applying a context indiscriminately to every schema keyword could drop unmapped content; this profile does not do that.
 
 Array order in AJSON is preserved in the payload. Outside it, RDF multivalued properties are not automatically ordered; ordered RDF values require an explicit `@list` mapping. SHACL `sh:in` choices in the supplied resource use `@list`.
 
-The shapes target both `tl:MetaModel` and `tl:Artefact`, and separately `tl:Bridge`; the planned graph test must demonstrate nonempty target/focus-node sets, not report vacuous success. They constrain projected metadata, not every schema assertion hidden in the payload. Core closure and witnessed consistency remain separate conditions.
+The shapes target both `tl:MetaModel` and `tl:Artefact`, and separately `tl:Bridge`; the planned graph test must demonstrate nonempty target/focus-node sets, not report vacuous success. The candidate includes a class/layer condition that accounts for MetaModel being a subclass of Artefact. This declaration has not been executed. The AJSON envelope already rejects M₁/M₂ class mismatches and requires `prov:Entity`; exact payload/source equality is a separate checked predicate. These constraints cover projected metadata, not every assertion hidden in the payload. Core closure and witnessed consistency remain separate conditions.
 
 The local test checks AJSON structure and exact payload preservation **before** semantic processing. Any future processor must separately demonstrate exact-number handling, canonicalization and round-trip behavior for its admitted numeric profile. The metadata projection is a representation of declarations, not another domain-interpretation port from M₂. It does **not** certify JSON-LD expansion, IRI validity for arbitrary inputs, RDF graph well-formedness, SHACL conformance, OWL 2 profile membership/consistency or SPARQL results. Those require qualified processors and integration tests. No RDF/SHACL engine is installed in this environment.
 
@@ -99,7 +100,7 @@ Extensibility must use declared, versioned modules with witnesses/tests and expl
 
 ### Evolution and interoperability
 
-This release is **breaking 2.0.0**: new identities, required notation, ABNF-only symbolic scalars, and YAML→AJSON replace the old printable-body envelope. Old 1.0 artefacts are not silently accepted. Migration must update identities/conformance targets and notation, remove the retired envelope, and revalidate witnesses. No automatic migration utility or backward-compatibility theorem is claimed.
+The core's **breaking 2.0.0** introduced new identities, required notation, ABNF-only symbolic scalars, and YAML→AJSON in place of the old printable-body envelope. This review keeps that core version unchanged. The separate semantic-envelope profile is **3.0.0**: it replaces embedded contexts with a shared catalog reference and tightens layer/class constraints. Old 1.0 artefacts are not silently accepted. Migration must update identities/conformance targets and notation, remove the retired envelope, and revalidate witnesses. No automatic migration utility or backward-compatibility theorem is claimed.
 
 For future releases, publish a change policy, migration functions and a compatibility test matrix. Backward compatibility is an explicit acceptance relation between versions, not a consequence of a version label. Interoperability requires common profiles and tested processor behavior, especially numbers, regex and graph mapping.
 

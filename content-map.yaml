@@ -1,6 +1,6 @@
-map_version: 3.0.0
-status: 'Stack 2.0.0: active RFC 5234 ABNF and YAML-to-AJSON; semantic graph stages declared, not executed; prior
-  work retained.'
+map_version: 4.0.0
+status: Reviewed YAML-only working tree; .json filename extensions prohibited; generated snapshots deduplicated;
+  semantics not_executed.
 title: Two-layer Ontology Architecture for Staged Specification
 goal: Self-defined, self-validated M2 meta-model; agnostic closed consistent declarative M1 artefacts satisfying
   M2.
@@ -23,10 +23,10 @@ active_documents:
 - implementation.md
 - README.md
 - standards-stack.md
+- review-and-fixes.md
 active_core:
 - m2.meta.yaml
 - m1.example.yaml
-- m1.ascii.yaml
 - m2-language.abnf
 - abnf_core.py
 - check_m2.py
@@ -63,7 +63,32 @@ earlier_unpartitioned_source:
     - --ref=source-manuscript
     - show
     - 4a180e3b4435c36a38c34e3eab62b675f243e590
-retained_supplementary_artifact_sha256:
+audit_scope: Current core/filename policy, declared migrations and exact historical retention. Historical hashes
+  refer to Git snapshots, not claims that migrated working files are byte-identical.
+semantic_resources:
+- semantic-context.yaml
+- semantic-shapes.yaml
+- semantic-ontology.yaml
+- semantic-envelope.schema.yaml
+representation:
+  serialization: YAML 1.2.2 restricted block profile
+  load_target: AJSON
+  printable_json_body: false
+  grammar: RFC 5234 ABNF; x-notation scalar
+  lexical: IEEE Std 1003.1-2024 POSIX ERE; ASCII, C locale
+  semantic_execution: not_executed
+  prohibited_filename_extension: .json (case-insensitive, including compound suffixes)
+prior_core:
+  revision: 1eec3ca922685ffa740a48ce6a9e39105d121ff3
+  version: 1.0.0
+  source_manuscript:
+    notes_ref: source-manuscript
+    sha256_utf8: 20e218f6e398fbd930d2ff1d5c946fa07362670085a7544baef2576097f02537
+  evolution: Breaking 2.0.0; no automatic compatibility or migration claim.
+  history_only_files:
+  - m2-language.ebnf
+  - m1.example.symbolic
+historical_supplementary_artifact_sha256:
   architecture.spec.json: ec594ace541a10e54e47a47e5e5544ded47519d96f6ae840bc293baced5aa759
   architecture.spec.yaml: 802ebc17876103501fef67f2cfc79eb5c832fd5cd3c081f5edea15db0aca56ea
   artifact-bundle.schema.json: 0ce7c0fc6ffb34aeb373a653a8f9756519b050a0d126a961755ea5ad06a0c5c2
@@ -76,28 +101,36 @@ retained_supplementary_artifact_sha256:
   vector.bundle.json: b3c8dc5fb4e64adb5dd2d2d6f5be2bb2183a1230ca94cb113bb2b0050f989440
   vector.bundle.yaml: 7d7ad290f7903291a87b3c35d20c26f4a4cc3302d4ceca82f3fae55348b4be58
   vector.symbolic.tral: a40a3981c45f75f0b96b05ed454e29cfcab086cb5e7cb2c5a3ec8b0be72b9118
-audit_scope: Current core alignment plus exact historical/source retention; no claim of unchanged active prose or
-  a natural-language semantic-equivalence proof.
-semantic_resources:
-- semantic-context.yaml
-- semantic-shapes.yaml
-- semantic-ontology.yaml
-- semantic-envelope.schema.yaml
-- semantic-view.yaml
-representation:
-  serialization: YAML 1.2.2 restricted block profile
-  load_target: AJSON
-  printable_json_body: false
-  grammar: RFC 5234 ABNF; x-notation scalar
-  lexical: IEEE Std 1003.1-2024 POSIX ERE; ASCII, C locale
-  semantic_execution: not_executed
-prior_core:
-  revision: 1eec3ca922685ffa740a48ce6a9e39105d121ff3
-  version: 1.0.0
-  source_manuscript:
-    notes_ref: source-manuscript
-    sha256_utf8: 20e218f6e398fbd930d2ff1d5c946fa07362670085a7544baef2576097f02537
-  retired_files:
-    m2-language.ebnf: retired/m2-language.ebnf
-    m1.example.symbolic: retired/m1.example.symbolic
-  evolution: Breaking 2.0.0; no automatic compatibility or migration claim.
+yaml_migration:
+  baseline_revision: f4d39d38142bbda8d5c33d526bdbe3012a4f7186
+  schema_conversions:
+    artifact-bundle.schema.json: artifact-bundle.schema.yaml
+    closed-model.schema.json: closed-model.schema.yaml
+  duplicate_mirrors:
+    architecture.spec.json: architecture.spec.yaml
+    closed-model.json: closed-model.yaml
+    vector.bundle.json: vector.bundle.yaml
+  unchanged_files:
+  - closed-model.yaml
+  - vector.bundle.yaml
+  - symbolic-language.ebnf
+  - vector.symbolic.tral
+  architecture_changes: Representation pointers/serialization and historical-supplement status corrected; no TRAL
+    contracts modernized into the M2/M1 core.
+deduplication:
+  history_only_files:
+    artifact-bundle.schema.json: 0ce7c0fc6ffb34aeb373a653a8f9756519b050a0d126a961755ea5ad06a0c5c2
+    closed-model.schema.json: bdee01dc10b501ebe8effb42bf6caca43a659a44e979b0b44b698a31f228f95c
+    architecture.spec.json: ec594ace541a10e54e47a47e5e5544ded47519d96f6ae840bc293baced5aa759
+    closed-model.json: eb5bcb768fbf89b79c98f255fa385878d563aa59990cb4d1474f68a85f6bff11
+    vector.bundle.json: b3c8dc5fb4e64adb5dd2d2d6f5be2bb2183a1230ca94cb113bb2b0050f989440
+    m1.ascii.yaml: 45a0c42b868a95fd38022efba69545b5b289c155a3fd7721e997f89922052ba4
+    semantic-view.yaml: 83b66403ffb171f0597c1dc232c910995c74634510357dd2fc928c77f60ffbd9
+    retired/m2-language.ebnf: 6e6405db6c0df271f9eded58d0d73265ea05f68ec0587db44e48d6a9d5faf306
+    retired/m1.example.symbolic: 853a49f4731b15776a6a542dbf1a5379b4b8528b7b46a243b896b9cf0e6dd04e
+  derived_in_memory:
+  - ASCII alias fixture
+  - semantic view
+  shared_context: urn:two-layer:context:2.0.0
+  intentional_witness_repetition: M2 root witness equals the M1 example; self-conformance data and grammar mirror
+    retained and checked, not independent definitions.

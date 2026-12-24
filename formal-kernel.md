@@ -14,7 +14,7 @@ Y_A ──load──→ AJSON       restricted YAML representation
 AJSON ≔ Null ⊎ Bool ⊎ Num₁₀ ⊎ String_U ⊎ Seq_f(AJSON) ⊎ Map_f(String_U,AJSON)
 ```
 
-Num₁₀ contains exact finite decimal numbers; maps have unique keys. This is an abstract value domain, not a printable grammar. General YAML graphs are excluded. The selected POSIX ERE language handles ASCII identifiers only. The [ABNF](m2-language.abnf) handles `x-notation` scalars; YAML handles the surrounding serialization.
+Num₁₀ contains exact finite decimal numbers; maps have unique keys. This is an abstract value domain, not a printable grammar. General YAML graphs are excluded. Serialized artefacts use YAML filenames; any `.json` suffix component is prohibited, case-insensitively, throughout the delivered tree. Filename legality is an additional source condition, not a change to AJSON value semantics. The selected POSIX ERE language handles ASCII identifiers only. The [ABNF](m2-language.abnf) handles `x-notation` scalars; YAML handles the surrounding serialization.
 
 Typed notation examples are `M₂ M2 ≔ self` and `M₁ Pair ⊨ M2`; ASCII aliases are `M2 M2 := self` and `M1 Pair |= M2`. N changes only the root `x-notation` to its common ASCII token form. YAML escaping can preserve a tree exactly; aliases instead give equality after N. Arbitrary strings are not normalized.
 
@@ -83,6 +83,6 @@ B_C : M₁ → computation
 B_H : M₁ → metaphysics
 ```
 
-Only π and its AJSON envelope are checked here. RDF conversion, SHACL, OWL and SPARQL execution are not demonstrated. SHACL constraints and OWL semantics are not additional modelling levels or bridge kinds. RDF open-world interpretation does not imply closed-record validation, and core witnesses do not establish external semantic consistency.
+Only π, its exact source/payload relation, the offline context lookup and its AJSON envelope are checked here. Derived views are not maintained as duplicate files. RDF conversion, SHACL, OWL and SPARQL execution are not demonstrated. SHACL constraints and OWL semantics are not additional modelling levels or bridge kinds. RDF open-world interpretation does not imply closed-record validation, and core witnesses do not establish external semantic consistency.
 
 Port records contain a local source, external target, relation and `status: declared`. These are explicit external interpretations, not unresolved internal schema references. They do not prove target truth, computational preservation or metaphysical applicability. M₂ chooses no application ontology or runtime realization.

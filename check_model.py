@@ -6,9 +6,8 @@ This is not a compiler, construction engine, proof checker, or empirical validat
 from pathlib import Path
 import copy
 import itertools
-import json
 from lark import Lark, Transformer, Tree, UnexpectedInput
-from jsonschema import Draft202012Validator
+from check_m2 import Validator as Draft202012Validator, ajson_key as freeze
 from check_spec import SpecError, check, load, signature, inhabits
 
 ROOT = Path(__file__).resolve().parent
@@ -187,7 +186,7 @@ def positive_conjuncts(f, definitions, binding=None, stack=frozenset()):
         d=definitions[symbol]
         b={p['name']:a for p,a in zip(d['parameters'],args)}
         return positive_conjuncts(d['body'],definitions,b,stack|{symbol})
-    return {(symbol,json.dumps(args,sort_keys=True))}
+    return {(symbol,freeze(args))}
 
 def guard_value(g, values):
     if g['node']=='test': return values[g['test']['field']]==g['test']['equals']
@@ -270,7 +269,7 @@ def inspect_model(model, schema):
         for gate in model['empirical_protocol_requirements']+[empirical['relation'],'ModelAdmitted']:
             check(gate in predicates,'undeclared empirical gate')
             check(set(predicates[gate]['arguments'])<=set(by_sort),'empirical gate arguments outside support context')
-            expected=(gate,json.dumps([by_sort[s] for s in predicates[gate]['arguments']],sort_keys=True))
+            expected=(gate,freeze([by_sort[s] for s in predicates[gate]['arguments']]))
             check(expected in actual,'missing, negated, or mismatched empirical prerequisite '+gate)
         cases=check_dispatch(model['computation'])
         return 'ok','Closed signatures, typed contract ASTs, and finite dispatch checks only.',cases
@@ -278,15 +277,14 @@ def inspect_model(model, schema):
         return 'L2',str(exc),0
 
 def run_checks():
-    schema=load(ROOT/'closed-model.schema.json'); Draft202012Validator.check_schema(schema)
-    model=load(ROOT/'closed-model.json')
-    check(model==load(ROOT/'closed-model.yaml'),'closed-model YAML/JSON differ')
+    schema=load(ROOT/'closed-model.schema.yaml'); Draft202012Validator.check_schema(schema)
+    model=load(ROOT/'closed-model.yaml')
     layer,detail,dispatch=inspect_model(model,schema); check(layer=='ok',detail)
     grammar=(ROOT/'symbolic-language.ebnf').read_text(encoding='utf-8')
     parser=Lark(grammar,parser='lalr',start=['start','expression','formula'],maybe_placeholders=False)
     source=(ROOT/'vector.symbolic.tral').read_text(encoding='utf-8')
     tree=Lower().transform(parser.parse(source,start='start'))
-    fixture=load(ROOT/'vector.bundle.json'); template=next(a for a in fixture['artifacts'] if a['kind']=='Ω‡')
+    fixture=load(ROOT/'vector.bundle.yaml'); template=next(a for a in fixture['artifacts'] if a['kind']=='Ω‡')
     derived=[{k:v for k,v in d.items() if k!='entry'} for d in collect(tree,'derived')]
     predicates=[{k:v for k,v in d.items() if k!='entry'} for d in collect(tree,'predicate')]
     check(derived==template['derived'],'source-derived ASTs differ from the candidate bundle')
@@ -304,7 +302,7 @@ def run_checks():
     logical_preds=[{k:v for k,v in p.items() if k!='entry'} for p in collect(tree,'logical_predicate')]
     functions=[{k:v for k,v in p.items() if k!='entry'} for p in collect(tree,'function')]
     sorts=[s['name'] for s in collect(tree,'sort') if s['role']=='abstract']
-    check(logical_preds==model['signature']['predicates'] and functions==model['signature']['functions'] and sorts==model['signature']['sorts'],'symbolic and JSON signatures differ')
+    check(logical_preds==model['signature']['predicates'] and functions==model['signature']['functions'] and sorts==model['signature']['sorts'],'symbolic and AJSON signatures differ')
     interface=next(a for a in fixture['artifacts'] if a['kind']=='interface')
     source_interface=collect(tree,'interface')[0]
     source_template=collect(tree,'template')[0]
