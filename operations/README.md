@@ -12,6 +12,7 @@ The authoritative filesystem declaration is [project-root-registry.yaml](../proj
 | `execution` | Individual invocations, logs and intermediate files |
 | `results` | Output records, acceptance decisions and their artefacts |
 | `repository` | Opaque `.git/` implementation state; never imported or exported |
+| `automation` | Isolated `.github/` CI configuration, with explicit procedure/dependency imports |
 
 Every immediate root directory has exactly one context. Nested directories remain owned by their enclosing context; they do not silently introduce another modelling context. Root vocabulary is not inherited by child contexts. The root registry inventories immediate root entries, not every private file of every context; the specification retains its own complete inventory.
 
@@ -27,7 +28,17 @@ From the project root:
 PYTHONDONTWRITEBYTECODE=1 python3 operations/check_root_registry.py --self-test
 ```
 
-The default root is anchored to the checker location, not the shell working directory. An explicit `--root PATH` supports testing another tree. The registry and schema are data; their commands are never executed by loading or validating them. Run the existing scientific checks separately from `formal-specification/`.
+The default root is anchored to the checker location, not the shell working directory. An explicit `--root PATH` supports testing another tree. The registry and schema are data; their commands are never executed by loading or validating them.
+
+To explicitly run **all registered checks** and atomically refresh the external report:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 operations/run_validation.py --report "../co-scientist-outputs/TWO-LAYER ONTOLOGY ARCHITECTURE/filesystem-context-validation.md"
+```
+
+The runner validates the registry first, dispatches only its declared Python validation commands using the current interpreter, uses each owning context as its working directory, and continues collecting outcomes after an individual failure. It returns nonzero for any failed/timed-out check or preflight failure. `--timeout SECONDS` sets a positive finite per-check timeout (default 120). On POSIX, timed-out/interrupted check process groups are terminated. Reports include the revision, pre-run working-tree state, environment, statuses, timings and bounded captured output. Without `--report`, no report is written. Reports must be Markdown files outside the isolated source project; no persistent lifecycle record or scientific result is created.
+
+This is an explicit trusted-code execution command, not a sandbox or a mechanism for running untrusted registries. The underlying static checker remains read-only. Parser validation is not source-code authentication.
 
 The checker is read-only. Tests construct and remove fixtures in the system temporary directory; no fixture, test log, fabricated run record or accepted result is left in the project. The checker and its adjacent schema are the trusted implementation, not self-authenticating artefacts.
 
@@ -51,7 +62,15 @@ An execution record belongs under `execution/`, ends in `.execution.yaml`, and d
 
 A result record belongs under `results/`, ends in `.result.yaml`, and declares a unique ID, exported source-execution reference, output artefacts, state and acceptance record. To reference a run, explicitly export its record from `execution` and import that export in `results`. Candidate decisions are pending. Accepted/rejected decisions require a criterion, actor and timestamp. Acceptance requires a succeeded source execution and a decision timestamp no earlier than completion. The decision is recorded, **not authenticated**, and does not prove scientific validity, reproducibility or byte-for-byte derivation of an output.
 
-Within each lifecycle context, every regular file must be a record, a uniquely claimed record artefact, or an empty `.gitkeep`. Artefact paths cannot escape their context or designate another record. This prevents undocumented run files or candidate outputs from silently becoming accepted results. There is no execution runner or automatic promotion operation in this change.
+Within each lifecycle context, every regular file must be a record, a uniquely claimed record artefact, or an empty `.gitkeep`. Artefact paths cannot escape their context or designate another record. This prevents undocumented run files or candidate outputs from silently becoming accepted results. The validation-suite runner exports external evidence only; it does not write persistent execution records or perform automatic result promotion.
+
+## Continuous integration and review
+
+The [CI workflow](../.github/workflows/validate.yaml) runs the same suite on pushes, pull requests and explicit dispatch. It uses read-only repository permissions, immutable action commit references, a job timeout, a fixed Python version and [pinned direct dependencies](requirements-ci.txt). The dependency list is **not** a complete transitive lockfile. The workflow uploads its report from the runner's temporary directory; it neither deploys nor promotes results.
+
+The historical audit requires full Git history **and** `refs/notes/source-manuscript`. Checkout alone does not fetch Git notes; the workflow fetches that note ref explicitly with a step-scoped read-only GitHub token and the hosted runner's GitHub CLI credential helper. It fails rather than skipping the preservation audit if the remote note is missing. Ensure the required note ref is available on the remote before expecting a hosted pass; this work does not push it.
+
+Hosted CI has not been run here. Required status checks/branch protection must be enabled separately by a repository administrator. Local passing tests do not prove CI enforcement. See [PLAN.md](PLAN.md) for acceptance criteria, the feedback loop and evidence-led paper preparation. Legacy design sources remain recoverable in Git, not duplicated in a live `legacy/` folder.
 
 ## Limits and maintenance
 

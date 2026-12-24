@@ -95,6 +95,10 @@ root_items:
     kind: directory
     context: repository
     role: internal_version_history
+  .github:
+    kind: directory
+    context: automation
+    role: continuous_integration_configuration
 contexts:
   root:
     path: .
@@ -150,7 +154,14 @@ contexts:
       filesystem_schema: filesystem-contexts.schema.yaml
       filesystem_tests: test_root_registry.py
       filesystem_guide: README.md
+      validation_runner: run_validation.py
+      automation_tests: test_validation_runner.py
+      ci_dependencies: requirements-ci.txt
+      improvement_plan: PLAN.md
     imports:
+    - context: automation
+      items:
+      - validation_workflow
     - context: root
       items:
       - registry
@@ -182,6 +193,17 @@ contexts:
     isolated: true
     exports: {}
     imports: []
+  automation:
+    path: .github
+    kind: support
+    isolated: true
+    exports:
+      validation_workflow: workflows/validate.yaml
+    imports:
+    - context: operations
+      items:
+      - validation_runner
+      - ci_dependencies
 lifecycle:
   operations:
     owns: Reusable validation and maintenance procedures.

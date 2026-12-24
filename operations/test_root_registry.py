@@ -68,7 +68,7 @@ class Fixture(unittest.TestCase):
 class RegistryTests(Fixture):
     def test_live_copy_passes(self):
         report = self.validate()
-        self.assertEqual(report['contexts'], 6)
+        self.assertEqual(report['contexts'], len(self.registry['contexts']))
         self.assertEqual((report['executions'], report['results']), (0, 0))
         self.assertGreater(report['links'], 0)
 
@@ -76,7 +76,7 @@ class RegistryTests(Fixture):
         (self.root / 'notes').mkdir()
         self.registry['root_items']['notes'] = {'kind': 'directory', 'context': 'notes', 'role': 'local notes'}
         self.registry['contexts']['notes'] = {'path': 'notes', 'kind': 'support', 'isolated': True, 'exports': {}, 'imports': []}
-        self.assertEqual(self.validate()['contexts'], 7)
+        self.assertEqual(self.validate()['contexts'], len(self.registry['contexts']))
 
     def test_lifecycle_kind_cannot_be_aliased(self):
         (self.root / 'shadow_execution').mkdir()

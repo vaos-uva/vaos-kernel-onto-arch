@@ -1,0 +1,5 @@
+# Hosted-CI direct dependencies, matching the locally tested environment.
+# Transitive dependencies are resolved by pip; this is not a full lockfile.
+PyYAML==6.0.3
+jsonschema==4.26.0
+rfc3339-validator==0.1.4

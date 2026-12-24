@@ -394,7 +394,7 @@ def main(argv=None):
     report = validate(load_yaml(root / 'project-root-registry.yaml'), root)
     print('Filesystem contexts PASS: ' + ', '.join(f'{key}={value}' for key, value in report.items()) + '.', flush=True)
     if args.self_test:
-        suite = unittest.defaultTestLoader.discover(str(SCHEMA.parent), pattern='test_root_registry.py')
+        suite = unittest.defaultTestLoader.discover(str(SCHEMA.parent), pattern='test_*.py')
         result = unittest.TextTestRunner(verbosity=1).run(suite)
         if not result.wasSuccessful():
             return 1
