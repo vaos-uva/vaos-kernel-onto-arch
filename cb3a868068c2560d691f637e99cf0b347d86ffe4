@@ -1,0 +1,86 @@
+# A Two-Realm, Four-Category Ontology Architecture for Staged Specification and Materialization
+
+<a id="S00"></a>
+**Type:** conceptual methods paper; compact scientific presentation.  
+**Status:** proposed formal kernel with limited parser/type/controller checks; no certified runtime, machine-checked metatheory, or measured observations.  
+**Authors and affiliations:** to be supplied by the authors. **Notation:** UTF-8 Unicode, no LaTeX.  
+**Versions:** architecture 1.1.0; TRAL kernel 1.0.0; optional vector profile 1.0.0; JSON Schema Draft 2020-12.
+
+<a id="S01"></a>
+## Scientific abstract
+
+We specify a staged ontology architecture separating abstract templates Ω‡, named specializations Ω†, concrete schemas β‡, and validated instances β†. TRAL supplies EBNF syntax, typed finite expressions, and a separate many-sorted contract logic. A signature-closed kernel requires explicit bindings and preserves inherited predicates as discharged static obligations or executable residual validators. Four conditional bridges distinguish computational realization, domain interpretation, empirical correspondence, and metaphysical profiles. A guarded controller admits publication only after declared stage judgments; empirical support additionally requires contextual provenance and an applicable comparison protocol. Supplied YAML/JSON records, schemas, and a vector fixture support parsing, selected typing/closure checks, source-to-AST agreement, and finite-controller inspection. They do not establish primitive correctness, bridge theorems, or empirical validity. The contribution is a reusable formal specification discipline, not a complete ontology, verified runtime, or metaphysical proof.
+
+**Keywords:** ontology architecture; abstract symbolic language; EBNF; formal methods; staged computation; empirical correspondence; metaphysical interpretation; JSON Schema
+
+<a id="S02"></a>
+## 1 · Scientific question and separation
+
+**Question:** how can staged specification connect computation, ontology, empirical evidence, and metaphysics without conflating their acceptance conditions?
+
+A vector motivates the distinction: template → dimension-fixed specialization → selected carrier/representation → validated values. Each arrow fixes different commitments; failures belong to the corresponding stage. An accepted coordinate record is neither an exact mathematical norm nor a measured displacement or physical particular without further mapping and evidence.
+
+| Document | Responsibility |
+|---|---|
+| This scientific presentation | Question, foundations, contribution, evidence, references |
+| [Formal kernel 𝕂](formal-specification/formal-kernel.md) | Implementation-independent definitions, judgments, invariants, four bridges |
+| [Self-definition](formal-specification/self-definition.md) | Language/metalevel contract, relative closure, descriptive self-definition and non-implications |
+| [Implementation profile](formal-specification/implementation.md) | Concrete controller, schemas, vector realization, tools, checks, limits |
+
+`closed` means declared symbols/constructors/rules, not closed-world truth, consistency, completeness, or all reality. `agnostic` means no selected application ontology, carrier, or metaphysical position; the chosen finite expression discipline and classical logic remain commitments. Self-definition is not self-verification.
+
+<a id="S03"></a>
+## 2 · Foundations and contribution
+
+Gruber [1] motivates shared-description/representation separation. Atkinson and Kühne [2] motivate precise modeling relations, not identifying these categories with a conventional four-level stack. Partial evaluation [3] motivates recorded substitutions and residual inputs by analogy, not inherited evaluator correctness. Contracts [4] motivate preserved assertions.
+
+PROV-DM [5] offers an export vocabulary; construction specialization is not automatically specializationOf. Plotkin [6] motivates rule-based operational definitions, not borrowing another language's soundness theorem. Guarino [7] motivates explicit ontological commitments rather than treating software roles as exhaustive metaphysics.
+
+The contribution combines a declared symbolic language, mandatory staging, obligation preservation, and four typed interpretation interfaces. It is not a general subtyping calculus, complete satisfiability solver, or proof of a metaphysics. These references are selected foundations, not a systematic comparison.
+
+<a id="S04"></a>
+## 3 · Formal result and evidence boundary
+
+`Ω‡ → Ω† → β‡ → β†` is construction, not subtype/classification or physical production. Under correct substitutions/dependency analysis, sound admitted evidence, faithful validators, and enforced publication:
+
+```text
+instantiate(S,v) ⇓ o:S ⇒ state(o) ∈ ⟦S⟧μ
+```
+
+Further target claims require their own B_C/B_O/B_E/B_H mapping and preservation obligations. Domain meaning does not supply a measurement protocol; computation and empirical agreement do not establish unrestricted metaphysical truth.
+
+The supplied checks cover 75 tests, 400 finite controller state/input combinations, three YAML/JSON mirror pairs, and source agreement for ten obligation ASTs. No obligation is proved by being well sorted. The vector expected outputs are synthetic, not executed numerical or empirical results. observation_records=[]; all bridge evidence remains conditional/not supplied. Detailed arguments, check scope, and limits are separated in the linked documents.
+
+<a id="S05"></a>
+## 4 · Compactness and preservation
+
+This is a reorganization, not removal of technical scope. Definitions/rules, all 22 original symbolic blocks, every qualification/example, all seven references, and the complete machine-readable package remain available. [content-map.yaml](formal-specification/content-map.yaml) routes each original content block to current anchors; the exact pre-edit manuscript is retained in Git-note history. Coverage checks do not constitute a semantic-equivalence proof.
+
+<a id="S06"></a>
+## 5 · Conclusion and next evaluation
+
+The architecture separates description, abstract commitment, representation, and validated state. Explicit bridges prevent structural acceptance from substituting for implementation correctness, empirical support, or metaphysical applicability. Successor versions retain exact dependencies; migration/reinterpretation requires validation and renewed evidence.
+
+Remaining work: full elaboration/runtime/evidence interfaces, numerical-profile verification, trusted publication, a structurally different domain, and independent interoperability. Real empirical use needs data and a prospective protocol; metaphysical use needs a declared position and applicability argument. No performance, usability, or empirical-superiority claim is made.
+
+<a id="S07"></a>
+## References
+
+[1] Gruber, T. R. (1993). A translation approach to portable ontology specifications. *Knowledge Acquisition, 5*(2), 199–220. https://doi.org/10.1006/knac.1993.1008
+
+[2] Atkinson, C., & Kühne, T. (2001). The essence of multilevel metamodeling. In M. Gogolla & C. Kobryn (Eds.), *«UML» 2001—The Unified Modeling Language: Modeling Languages, Concepts, and Tools* (Lecture Notes in Computer Science, Vol. 2185, pp. 19–33). Springer. https://doi.org/10.1007/3-540-45441-1_3
+
+[3] Jones, N. D., Gomard, C. K., & Sestoft, P. (1993). *Partial evaluation and automatic program generation*. Prentice Hall International. ISBN 0-13-020249-5. Author-maintained description: https://raspi.itu.dk/people/sestoft/pebook/
+
+[4] Meyer, B. (1992). Applying “design by contract.” *Computer, 25*(10), 40–51. https://doi.org/10.1109/2.161279
+
+[5] Moreau, L., & Missier, P. (Eds.). (2013). *PROV-DM: The PROV Data Model*. W3C Recommendation, 30 April 2013. https://www.w3.org/TR/2013/REC-prov-dm-20130430/
+
+[6] Plotkin, G. D. (2004). A structural approach to operational semantics. *The Journal of Logic and Algebraic Programming, 60–61*, 17–139. https://doi.org/10.1016/j.jlap.2004.05.001
+
+[7] Guarino, N. (1995). Formal ontology, conceptual analysis and knowledge representation. *International Journal of Human-Computer Studies, 43*(5–6), 625–640. https://doi.org/10.1006/ijhc.1995.1066
+
+<a id="S08"></a>
+## Authorship and reuse
+
+The architecture, parameter modes, and vector scenario originate in the author-supplied design; TRAL and the kernel are proposed additions. References are unchanged, not independently re-audited in this update. Before submission supply authors/affiliations/venue metadata, expand comparisons, and add position-specific axioms/literature or actual empirical evidence where claimed. Required disclosure statements must reflect the authors' circumstances and venue policy. No new literature-dependent effectiveness claim is introduced.
