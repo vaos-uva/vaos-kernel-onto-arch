@@ -1,4 +1,5 @@
 """Test explicit suite dispatch/reporting without recursively running the suite."""
+import ast
 import contextlib
 import io
 from pathlib import Path
@@ -95,6 +96,17 @@ class RunnerSuiteTests(Fixture):
         self.assertEqual(code, 1)
         self.assertIn('FAIL (1)', path.read_text())
 
+    def test_failed_checks_print_diagnostics(self):
+        check = runner.Check('fixture:failure', self.root, (sys.executable, 'fixture.py'))
+        outcome = runner.Outcome(check, 1, 0.01, 'fixture diagnostic detail')
+        with patch.object(runner, 'collect_checks', return_value=[check]), \
+             patch.object(runner, 'run_check', return_value=outcome), \
+             patch.object(runner, 'git_state', return_value=('fixture', 'clean')), \
+             contextlib.redirect_stdout(io.StringIO()) as output:
+            code = runner.main(['--root', str(self.root)])
+        self.assertEqual(code, 1)
+        self.assertIn('fixture diagnostic detail', output.getvalue())
+
     def test_no_report_by_default(self):
         code, path = self.dispatch([0] * len(self.registry['validation']['commands']), report=False)
         self.assertEqual(code, 0)
@@ -144,6 +156,26 @@ class RunnerSuiteTests(Fixture):
     def test_preflight_error_is_fenced(self):
         report = runner.markdown([], 'fixture', 'modified', 'fixture UTC', preflight_error='<example>')
         self.assertIn('```text\n<example>\n```', report)
+
+    def test_ci_declares_all_direct_imports(self):
+        source_files = [path for directory in ('operations', 'formal-specification')
+                        for path in (self.root / directory).glob('*.py')]
+        local_modules = {path.stem for path in source_files}
+        external = set()
+        for path in source_files:
+            for node in ast.walk(ast.parse(path.read_text(encoding='utf-8'))):
+                if isinstance(node, ast.Import):
+                    external.update(alias.name.split('.')[0] for alias in node.names)
+                elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                    external.add(node.module.split('.')[0])
+        external -= set(sys.stdlib_module_names) | local_modules
+        distribution_names = {'yaml': 'pyyaml'}
+        required = {distribution_names.get(name, name.replace('_', '-')).lower() for name in external}
+        lines = (self.root / 'operations/requirements-ci.txt').read_text().splitlines()
+        entries = [line.strip() for line in lines if line.strip() and not line.lstrip().startswith('#')]
+        self.assertTrue(all('==' in entry for entry in entries), 'CI direct dependencies must be pinned')
+        declared = {entry.split('==', 1)[0].lower().replace('_', '-') for entry in entries}
+        self.assertFalse(required - declared, f'Undeclared CI dependencies: {sorted(required - declared)}')
 
     def test_ci_requires_full_history_and_notes(self):
         workflow = checker.load_yaml(self.root / '.github/workflows/validate.yaml')

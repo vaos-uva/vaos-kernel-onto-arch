@@ -199,6 +199,9 @@ def main(argv=None):
         outcome = run_check(check, args.timeout)
         outcomes.append(outcome)
         print(f'{check.name}: ' + ('PASS' if outcome.returncode == 0 else f'FAIL ({outcome.returncode})'), flush=True)
+        if outcome.returncode != 0:
+            print(f'--- {check.name}: captured diagnostic output ---', flush=True)
+            print(outcome.output.rstrip() or '(no captured output)', flush=True)
     if destination:
         write_report(destination, markdown(outcomes, revision, state, started, preflight_error))
         print('Report exported: ' + str(destination))

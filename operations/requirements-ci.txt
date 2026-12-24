@@ -3,3 +3,5 @@
 PyYAML==6.0.3
 jsonschema==4.26.0
 rfc3339-validator==0.1.4
+# Retained historical TRAL/EBNF parser; not the active M2 ABNF implementation.
+lark==1.3.1

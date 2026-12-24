@@ -20,7 +20,7 @@ Exports name existing regular files using context-relative canonical POSIX paths
 
 ## Validate
 
-Dependencies: Python 3.10+, PyYAML, and `jsonschema` with RFC 3339 date-time format support. The checker fails closed if that format support is unavailable; it does not silently omit timestamp validation.
+Dependencies for the filesystem checker: Python 3.10+, PyYAML, and `jsonschema` with RFC 3339 date-time format support. The checker fails closed if that format support is unavailable; it does not silently omit timestamp validation. The **complete suite also requires Lark** for the retained historical TRAL/EBNF parser in `check_model.py`, called by `check_spec.py`. The active M₂ RFC 5234 ABNF recognizer does not use Lark.
 
 From the project root:
 
@@ -36,7 +36,7 @@ To explicitly run **all registered checks** and atomically refresh the external 
 PYTHONDONTWRITEBYTECODE=1 python3 operations/run_validation.py --report "../co-scientist-outputs/TWO-LAYER ONTOLOGY ARCHITECTURE/filesystem-context-validation.md"
 ```
 
-The runner validates the registry first, dispatches only its declared Python validation commands using the current interpreter, uses each owning context as its working directory, and continues collecting outcomes after an individual failure. It returns nonzero for any failed/timed-out check or preflight failure. `--timeout SECONDS` sets a positive finite per-check timeout (default 120). On POSIX, timed-out/interrupted check process groups are terminated. Reports include the revision, pre-run working-tree state, environment, statuses, timings and bounded captured output. Without `--report`, no report is written. Reports must be Markdown files outside the isolated source project; no persistent lifecycle record or scientific result is created.
+The runner validates the registry first, dispatches only its declared Python validation commands using the current interpreter, uses each owning context as its working directory, and continues collecting outcomes after an individual failure. It returns nonzero for any failed/timed-out check or preflight failure. `--timeout SECONDS` sets a positive finite per-check timeout (default 120). On POSIX, timed-out/interrupted check process groups are terminated. Reports include the revision, pre-run working-tree state, environment, statuses, timings and bounded captured output. Failed-check diagnostics are also printed directly in console/CI logs, so the exception is visible without downloading an artifact. Without `--report`, no report is written. Reports must be Markdown files outside the isolated source project; no persistent lifecycle record or scientific result is created.
 
 This is an explicit trusted-code execution command, not a sandbox or a mechanism for running untrusted registries. The underlying static checker remains read-only. Parser validation is not source-code authentication.
 
@@ -66,7 +66,7 @@ Within each lifecycle context, every regular file must be a record, a uniquely c
 
 ## Continuous integration and review
 
-The [CI workflow](../.github/workflows/validate.yaml) runs the same suite on pushes, pull requests and explicit dispatch. It uses read-only repository permissions, immutable action commit references, a job timeout, a fixed Python version and [pinned direct dependencies](requirements-ci.txt). The dependency list is **not** a complete transitive lockfile. The workflow uploads its report from the runner's temporary directory; it neither deploys nor promotes results.
+The [CI workflow](../.github/workflows/validate.yaml) runs the same suite on pushes, pull requests and explicit dispatch. It uses read-only repository permissions, immutable action commit references, a job timeout, a fixed Python version and [pinned direct dependencies](requirements-ci.txt). The dependency list is **not** a complete transitive lockfile. A regression test compares direct Python imports in the specification/operations source and tests against the pinned direct dependencies; dynamic imports and transitive dependency resolution are outside this guard. The workflow uploads its report from the runner's temporary directory; it neither deploys nor promotes results.
 
 The historical audit requires full Git history **and** `refs/notes/source-manuscript`. Checkout alone does not fetch Git notes; the workflow fetches that note ref explicitly with a step-scoped read-only GitHub token and the hosted runner's GitHub CLI credential helper. It fails rather than skipping the preservation audit if the remote note is missing. Ensure the required note ref is available on the remote before expecting a hosted pass; this work does not push it.
 

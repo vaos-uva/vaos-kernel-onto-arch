@@ -23,6 +23,10 @@
 
 After a failed check, changed context boundary or substantive user feedback: record the observation in an issue or commit, reproduce it, add a focused regression test, make the smallest justified change, rerun the suite and review the evidence. Use test failures and measured check durations to identify improvements; duration differences between machines are not performance claims. Review practices when requirements or supported tooling change, not on an invented recurring meeting schedule.
 
+## Hosted CI finding
+
+The first hosted `validate` run at `a63cdeb` passed filesystem, core, semantic-profile and document/history validation, but failed the retained supplementary check. The CI dependency list omitted Lark, which `check_model.py` imports. Blocking that import locally reproduces `FAILED: No module named 'lark'`. The repair pins `lark==1.3.1`, adds direct-import dependency coverage, and prints failed-check diagnostics in CI logs. A hosted rerun is still required to verify the repaired environment.
+
 ## CI limits
 
-The checked-in workflow is a configuration, not evidence that a hosted run has occurred. Repository settings, remote Git notes and required status checks must be verified by an administrator. No remote was changed, no branch protection was enabled and no deployment target or credentials were configured by this work. Local use does not require GitHub: the same runner works from a trusted POSIX checkout.
+The checked-in workflow has run on the published repository; its first validation run failed as described above. A repaired local pass is not evidence of a repaired hosted pass. Repository settings, remote Git notes and required status checks must be verified by an administrator. No remote was changed, no branch protection was enabled and no deployment target or credentials were configured by this work. Local use does not require GitHub: the same runner works from a trusted POSIX checkout.
