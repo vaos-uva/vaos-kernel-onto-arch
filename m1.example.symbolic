@@ -1,0 +1,13 @@
+M₁ Pair ⊨ M2 ≔ {
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"urn:two-layer:m1:Pair:1.0.0","title":"Pair",
+  "x-name":"Pair","x-layer":"M1","x-meta":"urn:two-layer:m2:1.0.0",
+  "type":"object","properties":{"left":{"type":"string"},"right":{"type":"string"}},
+  "required":["left","right"],"additionalProperties":false,
+  "x-witness":{"left":"a","right":"b"},
+  "x-bridges":{
+    "ontology":{"source":"#","target":"urn:example:ontology:Pair","relation":"denotes","status":"declared"},
+    "computation":{"source":"#","target":"urn:example:computation:PairRecord","relation":"can_be_realized_as","status":"declared"},
+    "metaphysics":{"source":"#","target":"urn:example:metaphysics:PairRole","relation":"interpreted_under","status":"declared"}
+  }
+}

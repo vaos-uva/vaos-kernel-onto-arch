@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Audit the manuscript partition; does not prove natural-language equivalence.
+"""Audit corrected M2/M1 core and explicitly retained historical source.
 
-Reads the committed source note, content map, current documents, and protected
-artifacts. Produces only a console summary; writes no files and makes no network calls.
+The previous partition's routes refer to its fixed Git revision, not to the
+rewritten active prose. No natural-language semantic-equivalence proof is claimed.
 """
 from pathlib import Path
 import hashlib
@@ -10,111 +10,89 @@ import re
 import subprocess
 import sys
 from urllib.parse import unquote
-from check_spec import load, check, parse_text
-from check_model import Lark, Lower, collect
+from check_m2 import Core, M2Error, load, parse, require
 
 ROOT=Path(__file__).resolve().parent
 
-def digest(data):
-    return hashlib.sha256(data).hexdigest()
+def sha(data):return hashlib.sha256(data).hexdigest()
+def git(*args):return subprocess.check_output(['git',*args],cwd=ROOT)
+def note(ref,commit):return git('notes','--ref='+ref,'show',commit)
+def references(text):return text.split('## References\n\n',1)[1].split('\n## ',1)[0].split('<a id="S08"></a>',1)[0].strip()
 
-def text_digest(text):
-    return digest(text.encode('utf-8'))
-
-def validate_links(path):
+def links(path):
     text=path.read_text(encoding='utf-8')
     for target in re.findall(r'\]\(([^)]+)\)',text):
-        if target.startswith(('http:','https:','mailto:')): continue
-        target=unquote(target)
-        filename,sep,anchor=target.partition('#')
-        dest=(path.parent/filename) if filename else path
-        check(dest.is_file(),'Missing local link target: '+str(dest))
-        if sep:
-            value=dest.read_text(encoding='utf-8')
-            check(f'id="{anchor}"' in value,'Missing explicit anchor '+anchor+' in '+str(dest))
+        if target.startswith(('https:','http:','mailto:')):continue
+        file,sep,anchor=unquote(target).partition('#')
+        destination=path.parent/file if file else path
+        require(destination.is_file(),'missing linked file '+file)
+        if sep:require(f'id="{anchor}"' in destination.read_text(encoding='utf-8'),'missing linked anchor '+anchor)
 
 def main():
-    manifest=load(ROOT/'content-map.yaml')
-    history=manifest['source']['history']
-    source_bytes=subprocess.check_output(['git','notes','--ref='+history['notes_ref'],'show',history['annotated_commit']],cwd=ROOT)
-    check(digest(source_bytes)==manifest['source']['sha256_utf8'],'Source history does not match the recorded source bytes')
-    source=source_bytes.decode('utf-8')
-    source_lines=source.splitlines()
-    docs={item['path']:(ROOT/item['path']).read_text(encoding='utf-8') for item in manifest['documents']}
-    units=manifest['units']
-    ids=[u['id'] for u in units]
-    check(len(ids)==len(set(ids)),'Duplicate content unit identifiers')
-    covered=set();units_by_id={u['id']:u for u in units}
-    for u in units:
-        first,last=u['source_lines']
-        check(1<=first<=last<=len(source_lines),'Invalid source line interval')
-        indexes=set(range(first,last+1))
-        check(not covered&indexes,'Overlapping source content intervals')
-        covered|=indexes
-        content='\n'.join(source_lines[first-1:last])
-        check(text_digest(content)==u['source_sha256'],'Changed source unit '+u['id'])
-        check(bool(u['destinations']),'Unrouted source unit '+u['id'])
-        for link in u['destinations']:
-            file,sep,anchor=link.partition('#')
-            dest=ROOT/file
-            check(dest.is_file(),'Missing routed document '+file)
-            if sep: check(f'id="{anchor}"' in dest.read_text(encoding='utf-8'),'Missing routed anchor '+link)
-    nonblank={i+1 for i,line in enumerate(source_lines) if line.strip()}
-    check(nonblank<=covered,'Uncovered nonblank source lines')
-    check(len(nonblank)==manifest['source']['nonblank_line_count'],'Source line count differs')
-    mapped_fences=manifest['verbatim_fenced_blocks']
-    source_fences=re.findall(r'```[^\n]*\n.*?\n```',source,re.S)
-    check(len(mapped_fences)==len(source_fences)==22,'Original fenced-block coverage differs')
-    for item,original in zip(mapped_fences,source_fences):
-        u=units_by_id[item['source_unit']]
-        check(u['kind']=='fenced_block','Fence points to a non-fence source unit')
-        first,last=u['source_lines']
-        check('\n'.join(source_lines[first-1:last])==original,'Fence inventory order/content differs')
-        check(text_digest(original)==item['source_sha256'],'Fence fingerprint differs')
-        check(original in docs[item['exact_destination_document']],'Original symbolic block was altered or removed')
-    source_refs=source.split('## References\n\n',1)[1].split('\n## Appendix A.',1)[0].strip()
-    scientific=docs['../two_realm_ontology_revised_manuscript.md']
-    current_refs=scientific.split('## References\n\n',1)[1].split('<a id="S08"></a>',1)[0].strip()
-    check(source_refs==current_refs,'Bibliography was altered')
-    refs=[x.strip() for x in re.split(r'\n\s*\n',source_refs) if x.strip()]
-    check(len(refs)==7 and [text_digest(r) for r in refs]==manifest['reference_sha256'],'Reference fingerprint mismatch')
-    for filename,expected in manifest['protected_artifact_sha256'].items():
-        check(digest((ROOT/filename).read_bytes())==expected,'Protected machine-readable/source/checker file changed: '+filename)
-    check(len(manifest['protected_artifact_sha256'])==12,'Protected artifact inventory differs')
-    for filename,text in docs.items():
-        check(text.count('```')%2==0,'Unbalanced fences in '+filename)
-        check(not re.search(r'\\(?:\[|\]|\(|\)|Omega|Gamma|frac|tag|mathrm|mathcal|begin|end|forall|vdash)',text),'LaTeX remains in '+filename)
-        validate_links(ROOT/filename)
-    validate_links(ROOT/'README.md')
-    implementation=docs['implementation.md']
-    publication=re.search(r'```yaml\n(id: publish\n.*?)\n```',implementation,re.S).group(1)
-    model=load(ROOT/'closed-model.json')
-    check(parse_text(publication,'yaml')==next(t for t in model['computation']['transitions'] if t['id']=='publish'),'Relocated publication record differs from the machine contract')
-    template_source=re.search(r'```text\n(Ω‡ Vector@1\.0\.0.*?\n})\n```',implementation,re.S).group(1)
-    parser=Lark((ROOT/'symbolic-language.ebnf').read_text(encoding='utf-8'),parser='lalr',start='start',maybe_placeholders=False)
-    template_tree=Lower().transform(parser.parse(template_source))
-    template=next(a for a in load(ROOT/'vector.bundle.json')['artifacts'] if a['kind']=='Ω‡')
-    for entry,field in [('derived','derived'),('predicate','predicates')]:
-        actual=[{k:v for k,v in d.items() if k!='entry'} for d in collect(template_tree,entry)]
-        check(actual==template[field],'Relocated vector source differs from candidate ASTs')
-    kernel=docs['formal-kernel.md']
-    for concrete in ['Float64','F64StrictV1','Python','Lark','check_spec.py','jsonschema']:
-        check(concrete not in kernel,'Concrete implementation leaked into abstract kernel: '+concrete)
-    check(scientific.splitlines()[0]==source.splitlines()[0],'Manuscript title changed')
-    counts=manifest['narrative_word_counts']
-    check(counts['original']==len(source.split()),'Original word count mismatch')
-    for file,text in docs.items(): check(len(text.split())==counts['current_documents'][file],'Current word count mismatch: '+file)
-    check(sum(counts['current_documents'].values())==counts['current_total'],'Total word count mismatch')
-    check(counts['current_total']<counts['original'],'Separated scientific documents are not more compact')
-    print(f'{len(units)} original content units routed; all nonblank source lines inventoried.')
-    print('22 original fenced blocks and 7 reference entries retained verbatim; 12 protected files unchanged.')
-    print('Exact pre-edit source recoverable from committed Git-note history; links, anchors, Unicode, and abstract-kernel boundary pass.')
-    print(f"Scientific document: {counts['original']} → {counts['current_documents']['../two_realm_ontology_revised_manuscript.md']} words ({counts['scientific_reduction_percent']}% shorter).")
-    print(f"Four-document total: {counts['current_total']} words ({counts['combined_reduction_percent']}% shorter than the original).")
-    print('These are coverage/integrity checks, not a proof of natural-language semantic equivalence.')
+    manifest=load('content-map.yaml')
+    require(manifest['map_version']=='2.0.0','old preservation contract is still active')
+    title=manifest['title']
+    main_path=ROOT/'../two_realm_ontology_revised_manuscript.md'
+    current=main_path.read_text(encoding='utf-8')
+    require(current.splitlines()[0]=='# '+title,'corrected title differs')
+    require(manifest['levels']==['M2','M1'] and manifest['bridge_sources']=='M1','wrong core levels/source')
+    require(manifest['bridge_kinds']==['ontology','computation','metaphysics'],'wrong bridge core')
+    meta=load('m2.meta.yaml');example=load('m1.example.yaml');core=Core(meta)
+    require(meta['title']==title,'meta-artefact and manuscript titles differ')
+    require(meta['x-grammar']==(ROOT/'m2-language.ebnf').read_text(encoding='utf-8'),'grammar mirror differs')
+    require(meta['x-witness']==example,'M1 differs from the M2 witness')
+    require(set(meta['$defs']['node']['properties']['x-bridges']['properties'])==set(manifest['bridge_kinds']),'schema bridge vocabulary differs')
+    core.validate(meta);core.validate(example)
+    require(core.source((ROOT/'m1.example.symbolic').read_text(encoding='utf-8'))==example,'symbolic/YAML M1 fixture differs')
+    for name in manifest['active_documents']:
+        path=ROOT/name;require(path.is_file(),'active document absent '+name);links(path)
+        text=path.read_text(encoding='utf-8')
+        require(text.count('```')%2==0,'unbalanced fences in '+name)
+        require(not re.search(r'\\(?:\[|\]|\(|\)|Omega|Gamma|frac|mathrm|mathcal|begin|end|forall|vdash)',text),'LaTeX remains in '+name)
+    for name in manifest['active_core']:require((ROOT/name).is_file(),'core file absent '+name)
+    history=manifest['historical_partition'];revision=history['revision']
+    manuscript=history['source_manuscript']
+    previous=note(manuscript['notes_ref'],manuscript['annotated_commit'])
+    require(sha(previous)==manuscript['sha256_utf8'],'previous manuscript history differs')
+    historical={name:(previous.decode('utf-8') if name.startswith('../') else git('show',revision+':'+name).decode('utf-8')) for name in history['documents']}
+    oldmap_text=git('show',revision+':'+history['content_map_path']).decode('utf-8')
+    oldmap=parse(oldmap_text)
+    origin=manifest['earlier_unpartitioned_source'];origin_history=origin['history']
+    original=note(origin_history['notes_ref'],origin_history['annotated_commit'])
+    require(sha(original)==origin['sha256_utf8']==oldmap['source']['sha256_utf8'],'unpartitioned source bytes differ')
+    source=original.decode('utf-8');source_lines=source.splitlines();covered=set();ids=set()
+    for unit in oldmap['units']:
+        require(unit['id'] not in ids,'duplicate historical unit');ids.add(unit['id'])
+        first,last=unit['source_lines'];require(1<=first<=last<=len(source_lines),'bad historical line interval')
+        indices=set(range(first,last+1));require(not covered&indices,'overlapping historical units');covered|=indices
+        value='\n'.join(source_lines[first-1:last])
+        require(sha(value.encode('utf-8'))==unit['source_sha256'],'historical unit bytes differ')
+        require(bool(unit['destinations']),'historical unit has no route')
+        for destination in unit['destinations']:
+            filename,sep,anchor=destination.partition('#')
+            body=oldmap_text if filename=='content-map.yaml' else historical[filename]
+            if sep:require(f'id="{anchor}"' in body,'historical route anchor missing')
+    require({i+1 for i,line in enumerate(source_lines) if line.strip()}<=covered,'historical source lines lost')
+    require(len(ids)==history['source_units']==192,'historical unit count differs')
+    blocks=re.findall(r'```[^\n]*\n.*?\n```',source,re.S)
+    require(len(blocks)==len(oldmap['verbatim_fenced_blocks'])==history['verbatim_fenced_blocks']==22,'historical block count differs')
+    for block,item in zip(blocks,oldmap['verbatim_fenced_blocks']):
+        require(sha(block.encode('utf-8'))==item['source_sha256'],'historical block fingerprint differs')
+        require(block in historical[item['exact_destination_document']],'historical symbolic block missing')
+    original_refs=references(source)
+    require(original_refs==references(previous.decode('utf-8'))==references(current),'reference entries changed')
+    entries=[r.strip() for r in re.split(r'\n\s*\n',original_refs) if r.strip()]
+    require(len(entries)==history['verbatim_references']==7,'reference count differs')
+    require([sha(r.encode('utf-8')) for r in entries]==oldmap['reference_sha256'],'reference fingerprints differ')
+    protected=manifest['retained_supplementary_artifact_sha256']
+    require(protected==oldmap['protected_artifact_sha256'] and len(protected)==12,'supplementary inventory differs')
+    for name,digest in protected.items():require(sha((ROOT/name).read_bytes())==digest,'supplementary file changed '+name)
+    print('Active title, M2/M1 core, three M1 ports, self/conformance checks and document links pass.')
+    print('Historical preservation: 192 source units, 22 original fenced blocks, 7 unchanged references recovered.')
+    print('All 12 supplementary specification/grammar/fixture/checker files remain byte-identical.')
+    print('Previous prose/map retained at their declared Git revision; not represented as unchanged active prose.')
 
 if __name__=='__main__':
-    try: main()
-    except Exception as exc:
-        print('FAILED: '+str(exc),file=sys.stderr)
-        sys.exit(1)
+    try:main()
+    except (M2Error,KeyError,subprocess.CalledProcessError) as exc:
+        print('FAILED: '+str(exc),file=sys.stderr);sys.exit(1)

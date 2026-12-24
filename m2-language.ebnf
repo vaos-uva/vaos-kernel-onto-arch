@@ -1,0 +1,18 @@
+// M2/M1 core: UTF-8; BNF-form productions in executable Lark EBNF.
+// The body is JSON (therefore JSON-compatible YAML); YAML block form is a separate serialization.
+start: meta | artefact
+meta: "M₂" NAME "≔" object
+artefact: "M₁" NAME "⊨" NAME "≔" object
+object: "{" members "}"
+members: pair more_pairs |
+more_pairs: "," pair more_pairs |
+pair: STRING ":" value
+array: "[" elements "]"
+elements: value more_values |
+more_values: "," value more_values |
+?value: object | array | STRING | NUMBER | "true" | "false" | "null"
+NAME: /[A-Za-z_][A-Za-z0-9_]*/
+STRING: /"(?:[^"\\\x00-\x1f]|\\["\\\/bfnrt]|\\u[0-9a-fA-F]{4})*"/
+NUMBER: /-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?/
+WHITESPACE: /[ \t\r\n]+/
+%ignore WHITESPACE
