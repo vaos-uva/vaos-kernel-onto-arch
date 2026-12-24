@@ -1,9 +1,9 @@
 # A Two-Realm, Four-Category Ontology Architecture for Staged Specification and Materialization
 
-**Manuscript type:** conceptual methods paper with a symbolic language and formal specification
-**Status:** proposed kernel with a parser, typed contract records, and limited conformance checks; no certified runtime, machine-checked metatheory, or measured observations are reported
-**Authors and affiliations:** to be supplied by the authors
-**Notation:** UTF-8 Unicode; no LaTeX
+**Manuscript type:** conceptual methods paper with a symbolic language and formal specification  
+**Status:** proposed kernel with a parser, typed contract records, and limited conformance checks; no certified runtime, machine-checked metatheory, or measured observations are reported  
+**Authors and affiliations:** to be supplied by the authors  
+**Notation:** UTF-8 Unicode; no LaTeX  
 **Specification layers:** architecture contract 1.1.0; TRAL symbolic kernel 1.0.0; optional vector exchange profile 1.0.0; JSON Schema Draft 2020-12
 
 ## Abstract
