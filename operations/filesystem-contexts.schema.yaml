@@ -1,0 +1,444 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: urn:two-layer-ontology:filesystem-contexts:2
+$ref: '#/$defs/registry'
+title: Filesystem contexts, execution records and result records
+$defs:
+  identifier:
+    type: string
+    pattern: ^[a-z][a-z0-9_]*$
+  text:
+    type: string
+    minLength: 1
+    pattern: \S
+  path:
+    type: string
+    minLength: 1
+    pattern: ^[^\\:\x00-\x1f\x7f]+$
+  reference:
+    type: object
+    properties:
+      context:
+        $ref: '#/$defs/identifier'
+      export:
+        $ref: '#/$defs/identifier'
+    required:
+    - context
+    - export
+    additionalProperties: false
+  context:
+    type: object
+    properties:
+      path:
+        $ref: '#/$defs/path'
+      kind:
+        enum:
+        - filesystem_root
+        - specification
+        - operations
+        - execution
+        - results
+        - repository_metadata
+        - support
+      isolated:
+        const: true
+      exports:
+        type: object
+        propertyNames:
+          $ref: '#/$defs/identifier'
+        additionalProperties:
+          $ref: '#/$defs/path'
+      imports:
+        type: array
+        items:
+          type: object
+          properties:
+            context:
+              $ref: '#/$defs/identifier'
+            items:
+              type: array
+              items:
+                $ref: '#/$defs/identifier'
+              minItems: 1
+              uniqueItems: true
+          required:
+          - context
+          - items
+          additionalProperties: false
+        uniqueItems: true
+    required:
+    - path
+    - kind
+    - isolated
+    - exports
+    - imports
+    additionalProperties: false
+  root_item:
+    type: object
+    properties:
+      kind:
+        enum:
+        - file
+        - directory
+      context:
+        $ref: '#/$defs/identifier'
+      role:
+        type: string
+        minLength: 1
+        pattern: \S
+    required:
+    - kind
+    - context
+    - role
+    additionalProperties: false
+  command:
+    type: object
+    properties:
+      context:
+        $ref: '#/$defs/identifier'
+      export:
+        $ref: '#/$defs/identifier'
+      argv:
+        type: array
+        items:
+          type: string
+          minLength: 1
+          pattern: \S
+        minItems: 2
+    required:
+    - context
+    - export
+    - argv
+    additionalProperties: false
+  scope:
+    type: object
+    properties:
+      root:
+        const: .
+      owner_context:
+        const: root
+      meaning:
+        type: string
+        minLength: 1
+        pattern: \S
+      isolation:
+        type: string
+        minLength: 1
+        pattern: \S
+      inheritance:
+        const: none
+      reference_base:
+        type: string
+        minLength: 1
+        pattern: \S
+      enforcement:
+        const: operations/check_root_registry.py
+      limits:
+        type: string
+        minLength: 1
+        pattern: \S
+    required:
+    - root
+    - owner_context
+    - meaning
+    - isolation
+    - inheritance
+    - reference_base
+    - enforcement
+    - limits
+    additionalProperties: false
+  lifecycle:
+    type: object
+    properties:
+      operations:
+        type: object
+        properties:
+          owns:
+            type: string
+            minLength: 1
+            pattern: \S
+          writes_execution_state:
+            type: string
+            minLength: 1
+            pattern: \S
+        required:
+        - owns
+        - writes_execution_state
+        additionalProperties: false
+      execution:
+        type: object
+        properties:
+          owns:
+            type: string
+            minLength: 1
+            pattern: \S
+          record_suffix:
+            const: .execution.yaml
+          contract:
+            const: execution_record
+        required:
+        - owns
+        - record_suffix
+        - contract
+        additionalProperties: false
+      results:
+        type: object
+        properties:
+          owns:
+            type: string
+            minLength: 1
+            pattern: \S
+          record_suffix:
+            const: .result.yaml
+          contract:
+            const: result_record
+          promotion:
+            type: string
+            minLength: 1
+            pattern: \S
+        required:
+        - owns
+        - record_suffix
+        - contract
+        - promotion
+        additionalProperties: false
+    required:
+    - operations
+    - execution
+    - results
+    additionalProperties: false
+  validation:
+    type: object
+    properties:
+      commands:
+        type: array
+        items:
+          $ref: '#/$defs/command'
+        minItems: 1
+        uniqueItems: true
+      command_working_directory:
+        type: string
+        minLength: 1
+        pattern: \S
+      execution_policy:
+        type: string
+        minLength: 1
+        pattern: \S
+    required:
+    - commands
+    - command_working_directory
+    - execution_policy
+    additionalProperties: false
+  time_or_null:
+    oneOf:
+    - type: string
+      format: date-time
+    - type: 'null'
+  registry:
+    type: object
+    properties:
+      registry_version:
+        const: 2.0.0
+      project:
+        const: TWO-LAYER ONTOLOGY ARCHITECTURE
+      concern:
+        const: filesystem_contexts
+      status:
+        const: declarative
+      scope:
+        $ref: '#/$defs/scope'
+      keywords:
+        type: object
+        minProperties: 1
+        additionalProperties:
+          type: string
+          minLength: 1
+          pattern: \S
+      defs:
+        type: object
+        minProperties: 1
+        additionalProperties:
+          type: string
+          minLength: 1
+          pattern: \S
+      enums:
+        const:
+          item_kind:
+          - file
+          - directory
+          context_kind:
+          - filesystem_root
+          - specification
+          - operations
+          - execution
+          - results
+          - repository_metadata
+          - support
+          execution_state:
+          - planned
+          - running
+          - succeeded
+          - failed
+          - cancelled
+          result_state:
+          - candidate
+          - accepted
+          - rejected
+      rules:
+        const:
+          closed_root: true
+          no_implicit_imports: true
+          no_inherited_definitions: true
+          local_ownership: true
+          no_symlinks: true
+          no_hardlinks: true
+          no_special_files: true
+          no_parent_escape: true
+          operations_not_executions: true
+          executions_not_results: true
+          result_promotion: true
+          git_is_internal: true
+          prohibited_extension: .json
+      root_items:
+        type: object
+        minProperties: 1
+        additionalProperties:
+          $ref: '#/$defs/root_item'
+      contexts:
+        type: object
+        minProperties: 6
+        propertyNames:
+          $ref: '#/$defs/identifier'
+        additionalProperties:
+          $ref: '#/$defs/context'
+      lifecycle:
+        $ref: '#/$defs/lifecycle'
+      validation:
+        $ref: '#/$defs/validation'
+    required:
+    - registry_version
+    - project
+    - concern
+    - status
+    - scope
+    - keywords
+    - defs
+    - enums
+    - rules
+    - root_items
+    - contexts
+    - lifecycle
+    - validation
+    additionalProperties: false
+  execution_record:
+    type: object
+    properties:
+      record_version:
+        const: 1.0.0
+      record_type:
+        const: execution
+      id:
+        $ref: '#/$defs/identifier'
+      operation:
+        $ref: '#/$defs/reference'
+      state:
+        enum:
+        - planned
+        - running
+        - succeeded
+        - failed
+        - cancelled
+      inputs:
+        type: array
+        items:
+          $ref: '#/$defs/reference'
+        uniqueItems: true
+      environment:
+        type: object
+        minProperties: 1
+        additionalProperties:
+          type: string
+          minLength: 1
+          pattern: \S
+      started_at:
+        $ref: '#/$defs/time_or_null'
+      finished_at:
+        $ref: '#/$defs/time_or_null'
+      exit_code:
+        type:
+        - integer
+        - 'null'
+      artifacts:
+        type: array
+        items:
+          $ref: '#/$defs/path'
+        uniqueItems: true
+    required:
+    - record_version
+    - record_type
+    - id
+    - operation
+    - state
+    - inputs
+    - environment
+    - started_at
+    - finished_at
+    - exit_code
+    - artifacts
+    additionalProperties: false
+  result_record:
+    type: object
+    properties:
+      record_version:
+        const: 1.0.0
+      record_type:
+        const: result
+      id:
+        $ref: '#/$defs/identifier'
+      state:
+        enum:
+        - candidate
+        - accepted
+        - rejected
+      source_execution:
+        $ref: '#/$defs/reference'
+      artifacts:
+        type: array
+        items:
+          $ref: '#/$defs/path'
+        minItems: 1
+        uniqueItems: true
+      acceptance:
+        type: object
+        properties:
+          criterion:
+            type: string
+            minLength: 1
+            pattern: \S
+          decision:
+            enum:
+            - pending
+            - accepted
+            - rejected
+          decided_at:
+            $ref: '#/$defs/time_or_null'
+          decided_by:
+            type:
+            - string
+            - 'null'
+            minLength: 1
+            pattern: \S
+        required:
+        - criterion
+        - decision
+        - decided_at
+        - decided_by
+        additionalProperties: false
+    required:
+    - record_version
+    - record_type
+    - id
+    - state
+    - source_execution
+    - artifacts
+    - acceptance
+    additionalProperties: false

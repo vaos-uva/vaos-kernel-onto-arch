@@ -59,7 +59,7 @@ The nine supplementary files above still exist by design; they are not stale ent
 - [two_realm_ontology_revised_manuscript.md](../two_realm_ontology_revised_manuscript.md) — current manuscript, one directory above.
 - `.gitattributes`, `.gitignore` — two hidden configuration files; the project-root `.git/` is isolated repository metadata, not an artefact-file count.
 
-Filesystem ownership, explicit imports/exports and the separate operations, execution and results contexts are defined in [project-root-registry.yaml](../project-root-registry.yaml). These are filesystem concerns, not additional M₂/M₁ levels. Run `PYTHONDONTWRITEBYTECODE=1 python3 operations/check_root_registry.py --self-test` from the project root to check them. The checker does not execute registered commands, enforce an OS sandbox, scan arbitrary source dependencies or certify future run/result records.
+Filesystem ownership, explicit imports/exports and the separate operations, execution and results contexts are defined in [project-root-registry.yaml](../project-root-registry.yaml). These are filesystem concerns, not additional M₂/M₁ levels. Run `PYTHONDONTWRITEBYTECODE=1 python3 operations/check_root_registry.py --self-test` from the project root to check them. The [filesystem-context guide](../operations/README.md) defines the typed execution/result records and explicit acceptance gate. Validation checks present records and declared/inline-link references; it does not execute commands, provide an OS sandbox, scan arbitrary code dependencies or authenticate acceptance decisions.
 
 ## Reproduce the review
 
