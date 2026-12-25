@@ -1,3 +1,4 @@
+# Temporary no-op change for pull_request trigger verification.
 name: validate
 
 'on':
